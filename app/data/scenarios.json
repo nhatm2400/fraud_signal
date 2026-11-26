@@ -1,0 +1,107 @@
+[
+  {
+    "id": "gia_cong_an",
+    "name": "Giả công an, viện kiểm sát",
+    "summary": "Xưng công an hoặc viện kiểm sát, nói bạn liên quan vụ án, đòi chuyển tiền vào tài khoản 'tạm giữ' để xác minh, yêu cầu giữ bí mật.",
+    "keywords": ["cong an", "dieu tra", "vien kiem sat", "toa an", "vu an", "rua tien", "ma tuy", "lenh bat", "bat giam", "tam giu", "trong sach", "bi mat", "cccd", "ho so", "tai khoan an toan", "dong tien"],
+    "verify": ["Công an không làm việc qua điện thoại, Zalo và không bao giờ yêu cầu chuyển tiền vào tài khoản 'tạm giữ'.", "Tự tra số trực ban công an phường nơi bạn ở và gọi lại, không dùng số người lạ đưa."]
+  },
+  {
+    "id": "gia_ngan_hang",
+    "name": "Giả nhân viên ngân hàng",
+    "summary": "Xưng ngân hàng, báo nâng hạn mức, khóa thẻ hoặc cập nhật thông tin, rồi xin mã OTP hay bảo bấm link.",
+    "keywords": ["ngan hang", "han muc", "khoa the", "the tin dung", "otp", "ma xac thuc", "nang cap", "cap nhat thong tin", "tai khoan bi khoa", "dong bo"],
+    "verify": ["Ngân hàng không bao giờ xin mã OTP hay mật khẩu.", "Gọi tổng đài in ở mặt sau thẻ để hỏi lại."]
+  },
+  {
+    "id": "gia_shipper",
+    "name": "Giả shipper, phí giao lại",
+    "summary": "Báo đơn hàng giao không thành công, bảo bấm link trả phí giao lại hoặc phí lưu kho.",
+    "keywords": ["shipper", "giao hang", "don hang", "phi ship", "cod", "buu pham", "phat lai", "giao lai", "luu kho", "ma van don", "khong thanh cong"],
+    "verify": ["Kiểm tra đơn trong chính ứng dụng nơi bạn đặt hàng.", "Đơn vị giao hàng không thu phí giao lại qua link lạ."]
+  },
+  {
+    "id": "trung_thuong",
+    "name": "Trúng thưởng, quà tri ân",
+    "summary": "Báo trúng thưởng hoặc nhận quà, nhưng phải nộp phí nhận thưởng, phí vận chuyển hay thuế trước.",
+    "keywords": ["trung thuong", "qua tang", "tri an", "phi nhan thuong", "giai thuong", "may man", "quay so", "nhan qua"],
+    "verify": ["Không có giải thưởng thật nào bắt nộp tiền trước.", "Liên hệ chương trình qua kênh chính thức của doanh nghiệp."]
+  },
+  {
+    "id": "dau_tu",
+    "name": "Đầu tư lợi nhuận cao",
+    "summary": "Mời đầu tư tiền ảo, forex, chứng khoán với lợi nhuận cam kết, có 'chuyên gia' và nhóm kín.",
+    "keywords": ["dau tu", "loi nhuan", "lai suat", "tien ao", "coin", "forex", "chuyen gia", "nhom vip", "cam ket", "hoan von", "san giao dich"],
+    "verify": ["Không có khoản đầu tư hợp pháp nào cam kết lợi nhuận cố định cao.", "Kiểm tra sàn có được cấp phép tại Việt Nam không."]
+  },
+  {
+    "id": "viec_nhe",
+    "name": "Việc nhẹ lương cao, làm nhiệm vụ",
+    "summary": "Tuyển cộng tác viên online làm nhiệm vụ, thả tim, chốt đơn, rồi bắt nạp tiền để 'kích hoạt' hoặc rút hoa hồng.",
+    "keywords": ["viec nhe", "luong cao", "nhiem vu", "chot don", "hoa hong", "cong tac vien", "nap tien", "lam online", "tha tim", "kich hoat"],
+    "verify": ["Việc thật không bắt người làm nạp tiền.", "Không chuyển tiền để 'mở khóa' hoa hồng."]
+  },
+  {
+    "id": "nguoi_than",
+    "name": "Giả người thân mượn tiền",
+    "summary": "Người quen đổi số, mất điện thoại hoặc dùng tài khoản mạng xã hội bị chiếm, nhắn mượn tiền gấp vào tài khoản người khác.",
+    "keywords": ["muon tien", "so moi", "doi so", "hong dien thoai", "mat dien thoai", "chuyen gap", "con day", "chau day", "me oi", "bo oi", "tai khoan ban", "toi gui lai"],
+    "verify": ["Gọi video hoặc gọi vào số cũ của người thân để hỏi trực tiếp.", "Hỏi một chuyện chỉ người thân thật mới biết."]
+  },
+  {
+    "id": "cap_cuu",
+    "name": "Giả giáo viên, bác sĩ báo người nhà cấp cứu",
+    "summary": "Báo con hoặc người thân đang cấp cứu, cần chuyển tiền viện phí, tạm ứng phẫu thuật ngay.",
+    "keywords": ["cap cuu", "benh vien", "giao vien", "nha truong", "phau thuat", "tam ung", "vien phi", "bac si", "tai nan"],
+    "verify": ["Gọi thẳng cho người nhà hoặc số tổng đài bệnh viện tự tra.", "Bệnh viện không yêu cầu chuyển khoản cá nhân để cấp cứu."]
+  },
+  {
+    "id": "dien_nuoc",
+    "name": "Giả điện lực, nhà nước cắt dịch vụ",
+    "summary": "Báo nợ tiền điện, nước, sắp cắt dịch vụ, bảo thanh toán qua link hoặc tài khoản lạ.",
+    "keywords": ["dien luc", "cat dien", "no tien dien", "tien nuoc", "hoa don", "ngung cap", "evn"],
+    "verify": ["Kiểm tra hóa đơn trong ứng dụng chính thức của điện lực hoặc công ty nước.", "Gọi tổng đài chăm sóc khách hàng in trên hóa đơn."]
+  },
+  {
+    "id": "dinh_danh_thue",
+    "name": "Giả cơ quan thuế, BHXH, định danh VNeID",
+    "summary": "Báo tài khoản định danh, thuế hoặc BHXH cần cập nhật, bảo cài ứng dụng lạ hoặc nhập OTP.",
+    "keywords": ["vneid", "dinh danh", "muc 2", "bhxh", "bao hiem xa hoi", "thue", "hoan thue", "cai ung dung", "tai app", "cap nhat", "bi khoa"],
+    "verify": ["Chỉ cập nhật trên ứng dụng VNeID tải từ cửa hàng chính thức.", "Cơ quan nhà nước không gửi link cài ứng dụng qua tin nhắn."]
+  },
+  {
+    "id": "vay_online",
+    "name": "Vay online, phí giải ngân",
+    "summary": "Hứa duyệt vay nhanh không thế chấp, rồi đòi phí hồ sơ, phí bảo hiểm hoặc báo 'sai số tài khoản' phải nộp phí mở khóa.",
+    "keywords": ["vay", "giai ngan", "phi ho so", "duyet ho so", "khoan vay", "khong the chap", "sai so tai khoan", "mo khoa", "bao hiem khoan vay"],
+    "verify": ["Đơn vị cho vay hợp pháp trừ phí vào khoản vay, không thu trước.", "Kiểm tra công ty có giấy phép tín dụng không."]
+  },
+  {
+    "id": "qua_hai_quan",
+    "name": "Quà gửi từ nước ngoài, phí hải quan",
+    "summary": "Người quen qua mạng gửi quà hoặc tiền từ nước ngoài, rồi 'hải quan' đòi phí thông quan.",
+    "keywords": ["hai quan", "kien hang", "phi thong quan", "gui qua", "nuoc ngoai", "ket ban", "quan nhan", "do la", "usd"],
+    "verify": ["Hải quan không liên lạc qua Facebook, Zalo để thu phí.", "Không chuyển tiền cho người chỉ quen qua mạng."]
+  },
+  {
+    "id": "lay_lai_tien",
+    "name": "Hứa lấy lại tiền đã bị lừa",
+    "summary": "Nhắm vào nạn nhân cũ, xưng luật sư hoặc cơ quan, hứa thu hồi tiền bị lừa nếu nộp phí dịch vụ.",
+    "keywords": ["lay lai tien", "thu hoi", "bi lua", "ho tro nan nhan", "luat su", "phi dich vu", "hoan tien bi lua"],
+    "verify": ["Chỉ trình báo tại cơ quan công an nơi cư trú.", "Không ai thu hồi được tiền bị lừa bằng cách bắt nộp phí trước."]
+  },
+  {
+    "id": "hoan_tien_tmdt",
+    "name": "Giả sàn thương mại điện tử hoàn tiền",
+    "summary": "Xưng chăm sóc khách hàng của sàn, báo đơn lỗi được hoàn tiền, dẫn qua link hoặc Zalo để lấy thông tin thẻ.",
+    "keywords": ["hoan tien", "san thuong mai", "shopee", "lazada", "tiki", "don loi", "boi thuong", "khieu nai", "cham soc khach hang"],
+    "verify": ["Hoàn tiền chỉ diễn ra trong ứng dụng của sàn.", "Không cung cấp thông tin thẻ, OTP cho người gọi đến."]
+  },
+  {
+    "id": "chuyen_nham",
+    "name": "Chuyển nhầm tiền rồi đòi lại",
+    "summary": "Ai đó 'chuyển nhầm' tiền vào tài khoản bạn rồi nhờ chuyển trả sang một tài khoản khác; sau đó có thể bị đòi như khoản vay.",
+    "keywords": ["chuyen nham", "nham tai khoan", "chuyen lai", "gui tra", "hoan lai giup", "tra lai tien"],
+    "verify": ["Không tự chuyển trả; báo ngân hàng của bạn để họ hoàn trả đúng giao dịch gốc."]
+  }
+]

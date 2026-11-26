@@ -1,0 +1,181 @@
+import hmac
+import json
+import logging
+import time
+from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
+
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, ConfigDict, Field
+from starlette.middleware.sessions import SessionMiddleware
+
+from . import analyzer, config, db, radar, seed, vietqr
+
+log = logging.getLogger("fraudsignal")
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    db.init()
+    defaults = [n for n, bad in (("SECRET_KEY", not config.SECRET_KEY_SET),
+                                 ("HASH_KEY", config.HASH_KEY == "dev-only-hash-key"),
+                                 ("DEMO_ACCOUNTS", "demo" in config.DEMO_ACCOUNTS)) if bad]
+    if defaults and config.HTTPS_ONLY:  # HTTPS_ONLY=1 nghĩa là đang deploy: không cho chạy với khóa mặc định
+        raise RuntimeError(f"Đang deploy nhưng còn giá trị mặc định: {', '.join(defaults)}. Sửa trong .env.")
+    if defaults:
+        log.warning("Đang dùng giá trị mặc định cho %s. Chỉ chạy trên máy.", ", ".join(defaults))
+    yield
+
+
+app = FastAPI(title="FraudSignal", version="0.1.0", lifespan=lifespan,
+              description="Kiểm tra tin nhắn trước khi chuyển tiền và gom chiến dịch lừa đảo cho chuyên viên rủi ro.")
+app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, same_site="lax",
+                   https_only=config.HTTPS_ONLY, max_age=12 * 3600)
+app.mount("/static", StaticFiles(directory=config.BASE / "static"), name="static")
+
+
+def current_user(request: Request) -> str:
+    u = request.session.get("u")
+    if not u or u not in config.DEMO_ACCOUNTS:
+        raise HTTPException(401, "Chưa đăng nhập")
+    return u
+
+
+class LoginIn(BaseModel):
+    username: str = Field(max_length=64)
+    password: str = Field(max_length=128)
+
+
+class CheckIn(BaseModel):
+    text: str = Field("", max_length=4000)
+    qr: str = Field("", max_length=512)
+
+
+class ApproveIn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    warning: str = Field(min_length=10, max_length=600)
+
+
+@app.get("/")
+def index():
+    return FileResponse(config.BASE / "static" / "index.html")
+
+
+@app.get("/api/health")
+def health():
+    return {"ok": True, "llm": config.llm_enabled()}
+
+
+# shortcut: đếm lần sai trong bộ nhớ, chỉ đúng khi chạy 1 tiến trình; chạy nhiều worker thì chuyển sang DB hoặc proxy.
+_FAILS = {}
+MAX_FAILS, FAIL_WINDOW = 5, 60
+
+
+@app.post("/api/login")
+def login(body: LoginIn, request: Request):
+    key = (request.client.host if request.client else "", body.username)
+    t = time.monotonic()
+    recent = [x for x in _FAILS.get(key, []) if t - x < FAIL_WINDOW]
+    if len(recent) >= MAX_FAILS:
+        raise HTTPException(429, "Sai quá nhiều lần, thử lại sau 1 phút")
+    expected = config.DEMO_ACCOUNTS.get(body.username)
+    if expected is None or not hmac.compare_digest(expected.encode(), body.password.encode()):
+        _FAILS[key] = recent + [t]
+        raise HTTPException(401, "Sai tên đăng nhập hoặc mật khẩu")
+    _FAILS.pop(key, None)
+    request.session["u"] = body.username
+    with db.connect() as c:
+        last = c.execute("SELECT MAX(created_at) FROM checks WHERE ws=?", (body.username,)).fetchone()[0]
+    stale = datetime.now(timezone.utc) - timedelta(days=config.RESEED_AFTER_DAYS)
+    if last is None or datetime.fromisoformat(last) < stale:  # dữ liệu mẫu cũ thì nạp lại để mốc thời gian còn mới
+        seed.reset_workspace(body.username)
+    return {"user": body.username}
+
+
+@app.post("/api/logout")
+def logout(request: Request):
+    request.session.clear()
+    return {"ok": True}
+
+
+@app.get("/api/me")
+def me(user: str = Depends(current_user)):
+    return {"user": user, "llm": config.llm_enabled()}
+
+
+@app.get("/api/samples")
+def samples(user: str = Depends(current_user)):
+    return seed.SAMPLES
+
+
+@app.post("/api/check")
+def check(body: CheckIn, user: str = Depends(current_user)):
+    if not body.text.strip() and not body.qr.strip():
+        raise HTTPException(422, "Hãy dán tin nhắn hoặc mã QR cần kiểm tra")
+    if not body.text.strip():
+        try:
+            vietqr.parse(body.qr)
+        except ValueError as err:
+            raise HTTPException(422, f"Không đọc được mã QR: {err}") from err
+    return analyzer.check_and_store(user, body.text, body.qr)
+
+
+@app.post("/api/reset")
+def reset(user: str = Depends(current_user)):
+    seed.reset_workspace(user)
+    return {"ok": True}
+
+
+@app.get("/api/campaigns")
+def campaigns(user: str = Depends(current_user)):
+    with db.connect() as c:
+        return radar.list_campaigns(c, user)
+
+
+@app.get("/api/campaigns/{cid}")
+def campaign(cid: int, user: str = Depends(current_user)):
+    with db.connect() as c:
+        d = radar.detail(c, user, cid)
+    if not d:
+        raise HTTPException(404, "Không tìm thấy chiến dịch")
+    return d
+
+
+def _act(cid: int, user: str, action: str, warning: str = None):
+    with db.connect() as c:
+        res = radar.set_status(c, user, cid, user, action, warning)
+        if res == "not_found":
+            raise HTTPException(404, "Không tìm thấy chiến dịch")
+        if res == "bad_state":
+            raise HTTPException(409, "Chiến dịch không ở trạng thái cho phép thao tác này")
+        return radar.detail(c, user, cid)
+
+
+@app.post("/api/campaigns/{cid}/approve")
+def approve(cid: int, body: ApproveIn, user: str = Depends(current_user)):
+    return _act(cid, user, "approve", body.warning)
+
+
+@app.post("/api/campaigns/{cid}/dismiss")
+def dismiss(cid: int, user: str = Depends(current_user)):
+    return _act(cid, user, "dismiss")
+
+
+@app.post("/api/campaigns/{cid}/revoke")
+def revoke(cid: int, user: str = Depends(current_user)):
+    return _act(cid, user, "revoke")
+
+
+@app.get("/api/accuracy")
+def accuracy(user: str = Depends(current_user)):
+    """Kết quả đo mới nhất cho mỗi (bộ dữ liệu, chế độ). Chưa đo thì trả rỗng, không có số mặc định."""
+    latest = {}
+    for f in sorted(config.RESULTS_DIR.glob("*.json")):
+        try:
+            r = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        latest[(r.get("kind"), r.get("dataset"), r.get("engine"))] = r
+    return list(latest.values())
