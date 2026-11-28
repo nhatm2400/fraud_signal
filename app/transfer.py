@@ -14,15 +14,20 @@ from .textutil import fold
 
 RANK = {"white": 0, "yellow": 1, "red": 2}
 CHAIN_WINDOW_MIN = 60       # chuỗi chuyển dồn dập cho cùng một tài khoản
-KNOWN_MIN = 3               # chuyển từ 3 lần trở lên thì coi là người nhận quen
-RATIO_MILD, RATIO_HIGH = 2, 5
+KNOWN_MIN = 3               # đã chuyển từ 3 lần trở lên, trước hôm nay, thì coi là người nhận quen
+KNOWN_AGE_H = 24            # các lần chuyển trong 24 giờ qua không làm người nhận thành "quen"
+RATIO_MILD, RATIO_KNOWN = 2, 10
 BIG_AMOUNT = 2_000_000
 
 # Lời nhắn chuyển khoản do kẻ gian đọc cho nạn nhân ghi. So trên chữ đã bỏ dấu.
+# Chỉ khớp cụm từ, không khớp từ lẻ: "nạp tiền học phí", "phí hồ sơ du học", "trả lương NV" là giao dịch thường.
+# Lời nhắn chỉ làm vượt ngưỡng nhẹ (hỏi một câu), không bao giờ tự đẩy lên đỏ.
 NOTE_HINTS = [
-    (re.compile(r"\b(nap|nv\d*|nhiem vu|vip|hoa hong|rut tien|kich hoat)\b"), "viec_nhe", "“nạp”, “nhiệm vụ”"),
-    (re.compile(r"\b(tam giu|xac minh|ho so|dieu tra|phong toa)\b"), "gia_cong_an", "“tạm giữ”, “xác minh”"),
-    (re.compile(r"\b(phi giai ngan|giai ngan|phi ho so)\b"), "vay_online", "“giải ngân”"),
+    (re.compile(r"\b(nap nv\d*|lam nv\d*|nhiem vu \d|nhiem vu vip|rut hoa hong|nhan hoa hong|kich hoat rut)\b"),
+     "viec_nhe", "“nạp nhiệm vụ”, “rút hoa hồng”"),
+    (re.compile(r"\b(tam giu|phong toa|ho so vu an|xac minh dong tien|tai khoan an toan)\b"),
+     "gia_cong_an", "“tạm giữ”, “tài khoản an toàn”"),
+    (re.compile(r"\b(phi giai ngan|giai ngan khoan vay|mo khoa khoan vay)\b"), "vay_online", "“phí giải ngân”"),
 ]
 
 ANSWERS = {
@@ -56,7 +61,7 @@ _REGULAR = [("0371000482916", a, m) for a, m in zip(
     ("1903665521", 210_000, 60 * 24 * 9), ("1903665521", 185_000, 60 * 24 * 39), ("0911222333", 120_000, 60 * 24 * 15)]
 SCENARIOS = {
     "normal": _REGULAR,
-    "task": _REGULAR + [("1029384756", 200_000, 40), ("1029384756", 800_000, 20)],
+    "task": _REGULAR + [("6629104837", 200_000, 40), ("6629104837", 800_000, 20)],
     "deposit": _REGULAR,
     "family": _REGULAR,
 }
@@ -89,30 +94,33 @@ def tier0(history: list, acct_hash: str, amount: int, note: str, now: datetime, 
     others = [h[2] for h in history]
     typical = statistics.median(others) if others else None
     ratio = amount / typical if typical else None
+    known = sum(h[0] < now - timedelta(hours=KNOWN_AGE_H) for h in prior) >= KNOWN_MIN
     since = now - timedelta(minutes=CHAIN_WINDOW_MIN)
     recent = sorted((h for h in prior if h[0] >= since), key=lambda h: h[0])
     chain_amounts = [h[2] for h in recent] + [amount]
-    chain = len(recent) >= 2 and all(a < b for a, b in zip(chain_amounts, chain_amounts[1:]))
+    rising = len(recent) >= 2 and all(a < b for a, b in zip(chain_amounts, chain_amounts[1:]))
+    # Lần thứ 3 trở lên trong một giờ cho người lạ là mạnh, dù số tiền tăng hay giảm: đó là vòng nạp, rút, nạp tiếp.
+    chain = rising or (len(recent) >= 2 and not known)
     hint = next(((sid, words) for rx, sid, words in NOTE_HINTS if rx.search(fold(note or ""))), None)
 
     sig = []
     if campaign:
         sig.append(f"Tài khoản nhận nằm trong chiến dịch “{campaign['name']}” đã được chuyên viên xác nhận.")
-    if len(prior) < KNOWN_MIN:
+    if not known:
         sig.append("Người nhận mới." if not prior else f"Mới chuyển cho người này {len(prior)} lần.")
     if ratio and ratio >= RATIO_MILD:
         sig.append(f"Số tiền gấp {ratio:.0f} lần mức bạn thường chuyển ({typical:,.0f}đ).".replace(",", "."))
     if recent:
         mins = int((now - recent[0][0]).total_seconds() // 60)
         sig.append(f"Lần thứ {len(recent) + 1} chuyển cho tài khoản này trong {max(mins, 1)} phút"
-                   + (", số tiền tăng dần: " + ", ".join(f"{a:,}đ".replace(",", ".") for a in chain_amounts) if chain else "")
+                   + (", số tiền tăng dần: " + ", ".join(f"{a:,}đ".replace(",", ".") for a in chain_amounts) if rising else "")
                    + ".")
     if hint:
         sig.append(f"Lời nhắn có {hint[1]}, mẫu hay gặp ở kịch bản “{BY_ID[hint[0]]['name']}”.")
 
-    known = len(prior) >= KNOWN_MIN
-    strong = bool(campaign) or chain or (not known and hint is not None and (ratio or 0) >= RATIO_HIGH)
-    mild = not known and ((ratio or 0) >= RATIO_MILD or amount >= BIG_AMOUNT) or bool(recent) or hint is not None
+    strong = bool(campaign) or chain
+    mild = (not known and ((ratio or 0) >= RATIO_MILD or amount >= BIG_AMOUNT)
+            or (ratio or 0) >= RATIO_KNOWN or bool(recent) or hint is not None)
     return {"severity": "strong" if strong else "mild" if mild else "none", "signals": sig, "known": known,
             "hint": hint[0] if hint else None, "chain": chain, "campaign": campaign,
             "prior": len(prior), "ratio": round(ratio, 1) if ratio else None}
@@ -179,16 +187,19 @@ def assess(c, ws: str, acct: str, amount: int, note: str, answer: str = None, me
     t2 = None
     if message and message.strip():
         t2 = analyzer.check_and_store(ws, message, c=c, accounts=[acct])
-        n_similar = c.execute("SELECT COUNT(*) FROM checks WHERE campaign_id=?", (t2["campaign_id"],)).fetchone()[0] \
-            if t2["campaign_id"] else 0
-        t2["similar"] = n_similar
+        n, n_syn = c.execute("SELECT COUNT(*), COALESCE(SUM(synthetic), 0) FROM checks WHERE campaign_id=?",
+                             (t2["campaign_id"],)).fetchone() if t2["campaign_id"] else (0, 0)
+        t2["similar"], t2["similar_synthetic"] = n, n_syn
         engine = {"llm": "AI (Gemini)", "llm-cache": "AI, kết quả đã lưu", "offline": "Bộ luật dự phòng, không dùng AI"}
+        why = {"quota": " AI hết hạn mức hôm nay nên dùng bộ luật dự phòng.",
+               "llm_error": " Gọi AI lỗi nên dùng bộ luật dự phòng."}.get(t2.get("fallback_reason"), "")
         rows.append(_row("Tầng 2 · Đọc tin nhắn", "Máy chủ · văn bản đã che số",
                          engine.get(t2["engine"], t2["engine"]), "done",
-                         f"{len(t2['signals'])} dấu hiệu, kịch bản: "
+                         ("Tin này vừa kiểm, dùng lại lượt cũ. " if t2.get("duplicate") else "")
+                         + f"{len(t2['signals'])} dấu hiệu, kịch bản: "
                          f"{t2['scenario']['name'] if t2['scenario'] else 'chưa rõ'}. "
                          f"Câu trích đã kiểm có thật trong tin; bỏ {t2['dropped_quotes']} câu không khớp. "
-                         f"{t2['latency_ms']} ms, {t2['tokens_in'] + t2['tokens_out']} token."))
+                         f"{t2['latency_ms']} ms, {t2['tokens_in'] + t2['tokens_out']} token." + why))
     else:
         rows.append(_row("Tầng 2 · Đọc tin nhắn", "Máy chủ · gọi AI", "Chưa có tin", "wait",
                          "Người dùng dán tin nhắn của người yêu cầu chuyển tiền thì AI mới đọc. Không bắt buộc."))
@@ -201,7 +212,9 @@ def assess(c, ws: str, acct: str, amount: int, note: str, answer: str = None, me
     if t2 and t2["campaign_id"]:
         st = c.execute("SELECT status FROM campaigns WHERE id=?", (t2["campaign_id"],)).fetchone()["status"]
         rows.append(_row("Bàn chiến dịch", "Máy chủ", radar.STATUS_LABEL[st], "done" if st == "approved" else "wait",
-                         f"Gom vào chiến dịch #{t2['campaign_id']}, hiện có {t2['similar']} lượt. "
+                         f"Gom vào chiến dịch #{t2['campaign_id']}, hiện có {t2['similar']} lượt"
+                         + (f", trong đó {t2['similar_synthetic']} lượt là dữ liệu tổng hợp để demo. "
+                            if t2["similar_synthetic"] else ". ")
                          + ("Đã được chuyên viên duyệt." if st == "approved"
                             else "Chưa duyệt nên con số này không làm tăng mức cảnh báo.")))
     sc = BY_ID.get(scenario) if scenario else None
@@ -217,6 +230,7 @@ def assess(c, ws: str, acct: str, amount: int, note: str, answer: str = None, me
         "checkbox": CHECKBOX.get(answer, "Tôi đã tự xác minh người nhận qua kênh khác"),
         "campaign": {"warning": camp["warning"], "name": camp["name"]} if camp and camp.get("warning") else None,
         "similar": t2["similar"] if t2 else 0,
+        "similar_synthetic": t2["similar_synthetic"] if t2 else 0,
         "campaign_id": t2["campaign_id"] if t2 else None,
         "engine": t2["engine"] if t2 else None,
         "tiers": rows,

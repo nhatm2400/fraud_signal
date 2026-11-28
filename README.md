@@ -11,10 +11,9 @@ Hai phía của cùng một hệ thống:
 
 ## Chạy thử trên máy (Windows, PowerShell)
 
-Cần Python 3.10 trở lên.
+Cần Python 3.10 trở lên. Mở PowerShell ở thư mục gốc của repo (thư mục có `requirements.txt`).
 
 ```powershell
-cd fraudsignal
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
@@ -22,9 +21,9 @@ copy .env.example .env      # rồi sửa .env: đổi SECRET_KEY, HASH_KEY, m�
 uvicorn app.main:app --reload --port 8000
 ```
 
-Mở http://localhost:8000/vi để chạy mô phỏng ví (màn điện thoại chuyển tiền và bảng hậu trường), hoặc http://localhost:8000 cho bàn chiến dịch và trang độ chính xác.
+Mở http://localhost:8000/vi, đăng nhập bằng một tài khoản trong `DEMO_ACCOUNTS` (không có `.env` thì là `demo`/`demo`, chỉ để chạy trên máy). Trang này là mô phỏng ví: màn điện thoại chuyển tiền bên trái, bảng hậu trường bên phải. http://localhost:8000 là bàn chiến dịch của chuyên viên và trang độ chính xác.
 
-Mở http://localhost:8000, đăng nhập bằng một tài khoản trong `DEMO_ACCOUNTS`. Không có `.env` thì tài khoản mặc định là `demo`/`demo`, chỉ để chạy trên máy.
+Trên Linux hoặc macOS thì thay hai dòng đầu bằng `python3 -m venv .venv && source .venv/bin/activate` và `cp .env.example .env`. Muốn chạy bằng Docker: `docker compose up -d --build`, xem [DEPLOY.md](DEPLOY.md).
 
 Chạy test: `python -m pytest -q`
 
@@ -37,6 +36,8 @@ Mặc định `LLM_PROVIDER=offline`: hệ thống chỉ dùng bộ luật từ 
 ## Bật AI
 
 Dùng Gemini qua key Google AI Studio: trong `.env` đặt `LLM_PROVIDER=gemini`, `GEMINI_API_KEY=<key>`, và giá `PRICE_IN_PER_1K`, `PRICE_OUT_PER_1K` của model để trang Độ chính xác tính được chi phí. Model mặc định `gemini-3.1-flash-lite`, đổi bằng `GEMINI_MODEL`. Vẫn còn nhánh Amazon Bedrock (`LLM_PROVIDER=bedrock`, `BEDROCK_MODEL_ID`) nếu sau này có tài khoản AWS.
+
+Key gói miễn phí của AI Studio cho phép Google dùng nội dung gửi lên để cải thiện sản phẩm. Hệ thống chỉ gửi tin đã che số, nhưng khi cho giám khảo dùng nên gắn thanh toán cho project để chuyển sang gói trả phí. Gọi AI lỗi hoặc hết hạn mức thì kết quả ghi rõ lý do và dùng bộ luật dự phòng; lỗi được ghi vào log máy chủ.
 
 Đưa lên mạng: xem [DEPLOY.md](DEPLOY.md).
 
@@ -57,7 +58,7 @@ Trang Độ chính xác chỉ hiện số đã đo, đọc từ `eval/results/*.
 python -m eval.run --data data/dev.jsonl --engine pipeline       # tinh chỉnh trên tập dev
 python -m eval.run --data data/test.jsonl --engine pipeline      # chạy chính thức MỘT lần
 python -m eval.run --data data/test.jsonl --engine keyword       # baseline (a): danh sách từ khóa
-python -m eval.run --data data/test.jsonl --engine llm_zero_shot # baseline (b): LLM tự quyết, cần Bedrock
+python -m eval.run --data data/test.jsonl --engine llm_zero_shot # baseline (b): LLM tự quyết, cần bật AI
 python -m eval.radar                                             # gom chiến dịch trên dữ liệu tổng hợp (seed 11)
 python -m eval.radar --noaccent                                  # cùng dữ liệu, gõ không dấu
 python -m eval.perf                                              # tốc độ bộ luật; chạy trên máy chủ deploy
@@ -73,10 +74,11 @@ python -m eval.perf                                              # tốc độ b
 
 Ví gọi `POST /api/transfer/assess` khi người dùng bấm Tiếp tục. Bảng hậu trường hiện đúng kết quả máy chủ trả về.
 
-- Tầng 0, luật giao dịch (không AI): người nhận mới hay quen (từ 3 lần), số tiền so với trung vị lịch sử, chuỗi chuyển dồn dập cho cùng tài khoản trong 60 phút với số tiền tăng dần, lời nhắn kiểu "NAP NV", tài khoản nằm trong chiến dịch đã duyệt. Không vượt ngưỡng thì không hỏi gì.
+- Tầng 0, luật giao dịch (không AI): người nhận mới hay quen (từ 3 lần chuyển trước 24 giờ qua), số tiền so với trung vị lịch sử (gấp 10 lần thì hỏi cả với người quen), chuỗi chuyển dồn dập cho cùng tài khoản trong 60 phút, cụm từ trong lời nhắn kiểu "NAP NV3", tài khoản nằm trong chiến dịch đã duyệt. Không vượt ngưỡng thì không hỏi gì. Lời nhắn chỉ khiến ví hỏi một câu, không tự đẩy lên Dừng lại.
+- Mạnh (Dừng lại ngay): từ lần thứ 3 trong một giờ cho người lạ, hoặc số tiền tăng dần qua các lần, hoặc tài khoản nằm trong chiến dịch đã duyệt.
 - Tầng 1, một câu hỏi (không AI): "Ai yêu cầu bạn chuyển khoản này?". Việc làm, công an/ngân hàng, người thân đổi số thì ra Dừng lại.
-- Tầng 2, đọc tin nhắn (AI): người dùng dán tin của người yêu cầu chuyển tiền; dùng lại toàn bộ luồng kiểm tra bên dưới và gom vào bàn chiến dịch theo cả số tài khoản nhận.
-- Luật gộp 3 tầng; AI chỉ nâng mức. Chuỗi chuyển dồn dập hoặc tài khoản trong chiến dịch đã duyệt thì Dừng lại dù người dùng trả lời gì.
+- Tầng 2, đọc tin nhắn (AI): người dùng dán tin của người yêu cầu chuyển tiền; dùng lại toàn bộ luồng kiểm tra bên dưới và gom vào bàn chiến dịch theo cả số tài khoản nhận. Cùng một tin dán lại trong 10 phút thì dùng lại lượt cũ, không cộng thêm vào chiến dịch. Số lượt trong chiến dịch ghi riêng phần dữ liệu tổng hợp của bản demo.
+- Luật gộp 3 tầng; AI chỉ nâng mức. Chuỗi chuyển dồn dập hoặc tài khoản trong chiến dịch đã duyệt thì Dừng lại dù người dùng trả lời gì. Kết quả AI cũng không hạ được kịch bản hay bỏ được câu trích mà bộ luật đã tìm ra.
 - Mỗi kịch bản nạp sẵn lịch sử của một ví giả (`SCENARIOS` trong `app/transfer.py`). Giao dịch hoàn tất được ghi vào lịch sử, nên chuyển tiếp cho cùng người sẽ thấy tầng 0 đổi.
 
 ## Cách hệ thống quyết định
@@ -97,14 +99,15 @@ docker build -t fraudsignal .
 docker run -d --restart unless-stopped -p 8000:8000 --env-file .env -v fraudsignal-data:/data fraudsignal
 ```
 
-Chạy sau HTTPS (ví dụ một reverse proxy) và đặt `HTTPS_ONLY=1`. Khi `HTTPS_ONLY=1`, ứng dụng từ chối khởi động nếu còn `SECRET_KEY` trống, `HASH_KEY` mặc định hoặc tài khoản `demo`. Chạy 1 tiến trình uvicorn (bộ đếm đăng nhập sai nằm trong bộ nhớ). Một máy nhỏ là đủ cho demo; giá cụ thể chưa kiểm. Từ 03/12 đến hết 11/12 không deploy lại; nếu máy sập chỉ khởi động lại đúng bản đã nộp.
+Bản đưa lên mạng dùng Docker Compose kèm Caddy để có HTTPS, các bước ở [DEPLOY.md](DEPLOY.md). Chạy sau HTTPS và đặt `HTTPS_ONLY=1`. Khi `HTTPS_ONLY=1`, ứng dụng từ chối khởi động nếu còn `SECRET_KEY` trống, `HASH_KEY` mặc định hoặc tài khoản `demo`. Chạy 1 tiến trình uvicorn (bộ đếm đăng nhập sai nằm trong bộ nhớ). Một máy nhỏ là đủ cho demo; giá cụ thể chưa kiểm. Từ 03/12 đến hết 11/12 không deploy lại; nếu máy sập chỉ khởi động lại đúng bản đã nộp.
 
 ## Cấu trúc
 
 ```
 app/main.py         API và trang web
 app/analyzer.py     luồng kiểm tra và luật quyết mức
-app/llm.py          trích tín hiệu bằng Bedrock hoặc bộ luật
+app/llm.py          trích tín hiệu bằng Gemini (hoặc Bedrock) hoặc bộ luật
+app/transfer.py     luồng chuyển tiền trong ví: luật giao dịch, câu hỏi, gộp mức
 app/radar.py        gom chiến dịch, duyệt, nhật ký
 app/recipient.py    kiểm người nhận
 app/vietqr.py       giải mã VietQR
@@ -123,13 +126,14 @@ Mã nguồn mở dùng trong dự án:
 | --- | --- | --- |
 | FastAPI, Starlette, Pydantic | API web | MIT, BSD-3, MIT |
 | Uvicorn | máy chủ ASGI | BSD-3 |
-| httpx | gọi API tra tài khoản | BSD-3 |
+| httpx | gọi Gemini và API tra tài khoản | BSD-3 |
 | itsdangerous | ký cookie phiên đăng nhập | BSD-3 |
-| boto3 | gọi Amazon Bedrock | Apache-2.0 |
+| boto3 | gọi Amazon Bedrock (nhánh dự phòng, mặc định không dùng) | Apache-2.0 |
+| Caddy (ảnh Docker `caddy:2`) | HTTPS khi deploy | Apache-2.0 |
 | jsQR 1.4.0 (đóng gói sẵn ở `app/static/vendor`, kèm giấy phép) | đọc ảnh mã QR trên trình duyệt | Apache-2.0 |
 | pytest | test | MIT |
 
-Dịch vụ bên ngoài: Amazon Bedrock (LLM, khi bật), API tra tên chủ tài khoản (khi cấu hình).
+Dịch vụ bên ngoài: Google Gemini API qua Google AI Studio (LLM, khi bật; chỉ nhận văn bản đã che số), Amazon Bedrock (nếu chọn nhánh này), API tra tên chủ tài khoản (khi cấu hình).
 
 Dữ liệu: toàn bộ tin nhắn, số tài khoản, số điện thoại, tên miền trong `app/seed.py`, `app/data/demo_accounts.json` và `data/dev.jsonl` là giả lập do nhóm viết.
 
@@ -138,7 +142,8 @@ Công cụ AI dùng khi phát triển: Claude (Anthropic) hỗ trợ dựng khun
 ## Việc còn lại
 
 - [ ] Soạn và khóa `data/test.jsonl` (Người 2), chạy đo chính thức ngày 30/11.
-- [ ] Chọn model Bedrock, đo chi phí mỗi lượt, đặt hạn mức.
+- [ ] Chạy thử Gemini với key thật, đo chi phí mỗi lượt, đặt hạn mức.
 - [ ] Thử API tra tên chủ tài khoản thật hoặc giữ chế độ dữ liệu mẫu.
 - [ ] Nên có: đọc ảnh chụp đoạn chat (OCR), Google Safe Browsing cho link, bảng tin người thân.
+- [ ] Nút "Kết quả sai?" trong ví hiện chỉ báo là bản demo chưa lưu phản hồi.
 - [ ] Deploy, tạo tài khoản giám khảo, viết PDF 1 trang.

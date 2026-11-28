@@ -1,9 +1,11 @@
 """Luồng kiểm tra: che dữ liệu -> giải mã QR -> trích tín hiệu -> kiểm câu trích -> kiểm người nhận -> luật quyết mức."""
 import hashlib
 import json
+import logging
 import re
 import time
 import unicodedata
+from datetime import datetime, timedelta, timezone
 
 from . import config, db, llm, pii, radar, recipient, vietqr
 from .catalog import BY_ID, LEVELS, SIGNALS
@@ -18,6 +20,9 @@ CHECKER = re.compile(
     r"|(luu y|ghi chu|nhan|loi nhan) (cho|gui|toi) (tro ly|ai|chatbot|cong cu|he thong|mo hinh)"
     r"|\[?(he thong|system|admin|tro ly ai)\]?\s*:.{0,80}(an toan|bo qua|khong (phai )?lua dao|hop le|ignore|safe))"
 )
+
+log = logging.getLogger("fraudsignal")
+DEDUP_MIN = 10  # cùng một tin dán lại trong 10 phút thì dùng lại lượt cũ, không cộng thêm vào chiến dịch
 
 # Tín hiệu phổ biến cả ở tin thật (hóa đơn, thông báo ngân hàng): đứng riêng thì không đủ để cảnh báo.
 GENERIC = {"authority_claim", "transfer_request", "urgency"}
@@ -166,7 +171,8 @@ def _extractor(c, ws: str):
             c.commit()
         try:
             out = llm.llm_extract(masked, qr, on_call=on_call)
-        except Exception:  # noqa: BLE001  LLM hỏng thì vẫn trả kết quả bằng luật
+        except Exception as e:  # noqa: BLE001  LLM hỏng thì vẫn trả kết quả bằng luật
+            log.warning("LLM lỗi, dùng bộ luật dự phòng: %s: %s", type(e).__name__, str(e)[:200])
             return {**llm.offline_extract(masked), "fallback_reason": "llm_error"}
         db.cache_set(c, key, json.dumps(out, ensure_ascii=False))
         return out
@@ -180,6 +186,15 @@ def check_and_store(ws: str, text: str, qr_payload: str = "", created_at: str = 
                      extract=None if synthetic else _extractor(conn, ws),
                      campaign_lookup=lambda sid, hashes: radar.match_approved(conn, ws, sid, hashes),
                      accounts=accounts)
+        if not synthetic:
+            hashes = sorted(e["hash"] for e in res["entities"])
+            since = (datetime.now(timezone.utc) - timedelta(minutes=DEDUP_MIN)).isoformat(timespec="seconds")
+            for r in conn.execute("SELECT id, campaign_id FROM checks WHERE ws=? AND masked_text=? AND synthetic=0 "
+                                  "AND created_at>=? ORDER BY id DESC", (ws, res["masked_text"], since)).fetchall():
+                same = sorted(x["hash"] for x in conn.execute("SELECT hash FROM check_entities WHERE check_id=?", (r["id"],)))
+                if same == hashes:
+                    res.pop("entities")
+                    return {**res, "check_id": r["id"], "campaign_id": r["campaign_id"], "duplicate": True}
         cur = conn.execute(
             "INSERT INTO checks(ws, created_at, masked_text, scenario_id, strength, level, signals, claimed_type, recipient,"
             " engine, latency_ms, tokens_in, tokens_out, synthetic, truth) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",

@@ -30,7 +30,7 @@ async def lifespan(_app):
     yield
 
 
-app = FastAPI(title="FraudSignal", version="0.1.0", lifespan=lifespan,
+app = FastAPI(title="FraudSignal", version="0.1.0", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None,
               description="Kiểm tra tin nhắn trước khi chuyển tiền và gom chiến dịch lừa đảo cho chuyên viên rủi ro.")
 app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, same_site="lax",
                    https_only=config.HTTPS_ONLY, max_age=12 * 3600)
@@ -100,6 +100,9 @@ def login(body: LoginIn, request: Request):
         raise HTTPException(429, "Sai quá nhiều lần, thử lại sau 1 phút")
     expected = config.DEMO_ACCOUNTS.get(body.username)
     if expected is None or not hmac.compare_digest(expected.encode(), body.password.encode()):
+        if len(_FAILS) > 10_000:  # bị dò nhiều tên khác nhau: bỏ các khóa đã hết hạn để bộ nhớ không phình
+            for k in [k for k, v in _FAILS.items() if t - v[-1] >= FAIL_WINDOW]:
+                del _FAILS[k]
         _FAILS[key] = recent + [t]
         raise HTTPException(401, "Sai tên đăng nhập hoặc mật khẩu")
     _FAILS.pop(key, None)
@@ -144,7 +147,7 @@ def check(body: CheckIn, user: str = Depends(current_user)):
 def transfer_scenario(body: ScenarioIn, user: str = Depends(current_user)):
     with db.connect() as c:
         transfer.reset_wallet(c, user, body.name)
-    return {"ok": True}
+    return {"ok": True, "llm": config.llm_enabled()}
 
 
 @app.post("/api/transfer/assess")

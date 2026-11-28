@@ -118,6 +118,8 @@ input.note{border:0;border-bottom:1px solid var(--field);background:transparent;
 .paste textarea{width:100%;border:1.5px solid var(--field);border-radius:10px;padding:10px;font:inherit;font-size:14px;resize:vertical}
 .opt:disabled{opacity:.6;cursor:wait}
 a.reset{text-decoration:none;display:inline-block}
+.tab:disabled,.reset:disabled{opacity:.5;cursor:wait}
+@media (max-width:500px){.wrap{padding:0;gap:0}.phone{width:100%;height:100dvh;border:0;border-radius:0;box-shadow:none}.panel{padding:16px;border-radius:0;max-width:none}}
 </style>
 </head>
 <body>
@@ -149,8 +151,8 @@ const SENDER = 'TRAN THI MAI';
 // Người nhận và lịch sử ví mô phỏng cho từng kịch bản. Mức cảnh báo do máy chủ tính, trang này không viết sẵn.
 const SC = {
   normal: { label: 'Bình thường', name: 'TRAN MINH ANH', bank: 'Ngân hàng ABC', code: 'ABC', acct: '0371000482916', amount: 1500000, note: 'TRAN THI MAI chuyen tien' },
-  task: { label: 'Làm nhiệm vụ', name: 'NGUYEN VAN KHANH', bank: 'Ngân hàng ABC', code: 'ABC', acct: '1029384756', amount: 3000000, note: 'NAP NV3 MA2207',
-    sample: 'Chúc mừng em hoàn thành nhiệm vụ 2, hoa hồng 1.120.000đ đã ghi nhận. Để rút được, em cần hoàn thành nhiệm vụ VIP: nạp 3.000.000đ vào tài khoản 1029384756. Hệ thống tự khóa sau 15 phút, em làm nhanh nhé.' },
+  task: { label: 'Làm nhiệm vụ', name: 'NGUYEN VAN KHANH', bank: 'Ngân hàng ABC', code: 'ABC', acct: '6629104837', amount: 3000000, note: 'NAP NV3 MA2207',
+    sample: 'Chúc mừng em hoàn thành nhiệm vụ 2, hoa hồng 1.120.000đ đã ghi nhận. Để rút được, em cần hoàn thành nhiệm vụ VIP: nạp 3.000.000đ vào tài khoản 6629104837. Hệ thống tự khóa sau 15 phút, em làm nhanh nhé.' },
   deposit: { label: 'Đặt cọc mua hàng', name: 'LE THI BONG', bank: 'Ngân hàng DEF', code: 'DEF', acct: '2203115590', amount: 1200000, note: 'Coc 30% ke go don 1123',
     sample: 'Dạ kệ gỗ còn hàng chị nhé, giá 4.000.000đ. Chị cọc trước 30% là 1.200.000đ vào STK 2203115590 để em giữ hàng, còn lại thanh toán khi nhận.' },
   family: { label: 'Người thân số mới', name: 'NGUYEN THI LAN', bank: 'Ngân hàng JKL', code: 'JKL', acct: '5502917733', amount: 5000000, note: 'Con gui tien hoc',
@@ -158,8 +160,12 @@ const SC = {
 };
 let S;
 
+let GEN = 0, LLM = false;  // GEN tăng mỗi lần đổi kịch bản; kết quả về muộn của kịch bản cũ thì bỏ
 async function api(path, body) {
-  const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  let res;
+  try {
+    res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}), signal: AbortSignal.timeout(25000) });
+  } catch (e) { throw new Error(e.name === 'TimeoutError' ? 'Máy chủ trả lời quá lâu, thử lại nhé' : 'Không kết nối được máy chủ'); }
   if (res.status === 401) { location.href = '/?next=vi'; throw new Error('Chưa đăng nhập'); }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Dữ liệu chưa hợp lệ, kiểm tra số tiền và lời nhắn');
@@ -168,24 +174,28 @@ async function api(path, body) {
 
 async function reset(sc) {
   const c = SC[sc || (S && S.sc) || 'task'];
-  S = { sc: sc || (S && S.sc) || 'task', step: 'bank', amount: c.amount, note: c.note, answer: null, res: null, verified: false, left: 0, message: '', busy: false, toast: '' };
+  const g = ++GEN;
+  S = { sc: sc || (S && S.sc) || 'task', step: 'bank', amount: c.amount, note: c.note, answer: null, res: null, verified: false, left: 0, message: '', busy: true, toast: '' };
   render();
-  try { await api('/api/transfer/scenario', { name: S.sc }); } catch (e) { S.toast = e.message; render(); }
+  try { LLM = (await api('/api/transfer/scenario', { name: S.sc })).llm; } catch (e) { S.toast = e.message; }
+  if (g === GEN) { S.busy = false; render(); }
 }
 
 function tx(extra) { return Object.assign({ acct: SC[S.sc].acct, amount: S.amount, note: S.note }, extra || {}); }
 
 async function ask(extra) {
+  const g = GEN;
   S.busy = true; S.toast = ''; render();
   try {
     const r = await api('/api/transfer/assess', tx(extra));
+    if (g !== GEN) return;
     S.busy = false;
     if (r.stage === 'pass') return go('pay', { res: null, rows: r.tiers });
     if (r.stage === 'ask') return go('ask', { res: null, rows: r.tiers });
     S.res = r; S.rows = r.tiers;
     if (r.level === 'red') go('stop', { left: S.step === 'stop' ? S.left : 5 });
     else go('pay', { verified: false });
-  } catch (e) { S.busy = false; S.toast = e.message; render(); }
+  } catch (e) { if (g === GEN) { S.busy = false; S.toast = e.message; render(); } }
 }
 
 function bankScreen() {
@@ -223,10 +233,10 @@ function marked(r) {
 function evidence() {
   const r = S.res;
   if (r && r.masked_text) {
-    return `<div class="card" style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--muted)">Câu đáng ngờ trong tin bạn dán (đã che số, ${r.engine === 'offline' ? 'bộ luật dự phòng đọc' : 'AI đọc'})</span><span style="font-size:14px;line-height:1.55">${marked(r)}</span></div>`;
+    return `<div class="card" style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--muted)">Câu đáng ngờ trong tin bạn dán (đã che số, ${r.engine === 'offline' ? 'bộ luật dự phòng đọc' : 'AI đọc'})</span><span style="font-size:14px;line-height:1.55">${marked(r)}</span><button class="btn btn-text" style="min-height:32px;font-size:13px" data-act="repaste">Dán tin khác</button></div>`;
   }
   const c = SC[S.sc];
-  return `<div class="paste"><span style="font-size:14px"><b>Thêm bằng chứng, không bắt buộc.</b> Dán tin nhắn của người yêu cầu chuyển tiền để AI chỉ ra câu nào đáng ngờ.</span>
+  return `<div class="paste"><span style="font-size:14px"><b>Thêm bằng chứng, không bắt buộc.</b> Dán tin nhắn của người yêu cầu chuyển tiền để ${LLM ? 'AI' : 'bộ luật'} chỉ ra câu nào đáng ngờ.</span>
     <textarea id="msg" rows="4" maxlength="4000" placeholder="Dán tin nhắn vào đây">${esc(S.message)}</textarea>
     <div style="display:flex;gap:8px">${c.sample ? `<button class="btn btn-text" style="flex:1" data-act="sample">Dùng tin mẫu</button>` : ''}<button class="btn btn-line" style="flex:1" data-act="paste" ${S.busy ? 'disabled' : ''}>${ic.clip}${S.busy ? 'Đang đọc…' : 'Kiểm tra tin này'}</button></div></div>`;
 }
@@ -235,7 +245,7 @@ function stopScreen() {
   const r = S.res;
   const left = S.left > 0;
   const camp = r.campaign ? `<div style="background:var(--stop-soft);color:#5C140D;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px"><span style="font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase">Cảnh báo đã được chuyên viên duyệt</span><span style="font-size:14px;line-height:1.5">${esc(r.campaign.warning)}</span></div>`
-    : (r.similar > 1 ? `<div class="community"><b style="display:flex;gap:8px;align-items:center">${ic.people}${r.similar} lượt kiểm tra trong cùng chiến dịch trên bàn chuyên viên</b><span>Chưa được chuyên viên xác nhận. Con số này không làm thay đổi mức cảnh báo.</span></div>` : '');
+    : (r.similar > 1 ? `<div class="community"><b style="display:flex;gap:8px;align-items:center">${ic.people}${r.similar} lượt kiểm tra trong cùng chiến dịch trên bàn chuyên viên</b><span>${r.similar_synthetic ? `Trong đó ${r.similar_synthetic} lượt là dữ liệu tổng hợp để demo. ` : ''}Chưa được chuyên viên xác nhận. Con số này không làm thay đổi mức cảnh báo.</span></div>` : '');
   return `<div class="screen" style="background:#fff">
   <div class="warnband"><div style="display:flex;gap:8px;align-items:center;font-size:13px;opacity:.9">${ic.shield}FraudSignal</div><div style="font-size:30px;font-weight:800">Dừng lại</div><div style="font-size:15px">${r.scenario ? `Giống kịch bản lừa: <b>${esc(r.scenario.name)}</b>` : 'Nhiều dấu hiệu lừa đảo'}</div></div>
   <div class="scroll" style="padding-top:14px;background:#fff">
@@ -341,10 +351,12 @@ function rows() {
 const titles = { bank: 'Màn 4 · Đến ngân hàng', ask: 'Chen giữa màn 4 và 3', stop: 'Dừng lại, trước khi tới màn 3', pay: 'Màn 3 · Thanh toán an toàn', otp: 'Màn 2 · OTP', success: 'Màn 1 · Thành công', family: 'Đưa người thân vào cuộc', end: 'Kết thúc' };
 
 function panel() {
-  const tabs = Object.keys(SC).map(k => `<button class="tab" data-act="scenario" data-v="${k}" aria-pressed="${S.sc === k}">${SC[k].label}</button>`).join('');
+  const dis = S.busy ? 'disabled' : '';
+  const live = ['ask', 'stop', 'pay', 'family'].includes(S.step) && S.rows;
+  const tabs = Object.keys(SC).map(k => `<button class="tab" data-act="scenario" data-v="${k}" aria-pressed="${S.sc === k}" ${dis}>${SC[k].label}</button>`).join('');
   const list = rows().map(x => `<div class="prow"><div class="prow-h"><b>${esc(x.n)}</b><span class="${P(x.c)}">${esc(x.s)}</span></div><span class="where">${esc(x.w)}</span><span class="pdetail">${esc(x.d)}</span></div>`).join('');
-  return `<div style="display:flex;flex-direction:column;gap:8px"><span class="eyebrow">Kịch bản</span><div class="tabs">${tabs}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="reset" data-act="restart">Chạy lại kịch bản</button><a class="reset" href="/">Bàn chiến dịch ›</a></div></div>
-  <div style="display:flex;flex-direction:column;gap:4px;padding-top:6px"><span class="eyebrow">Hậu trường · kết quả thật từ máy chủ</span><b style="font-size:18px">${titles[S.step] || ''}</b></div>
+  return `<div style="display:flex;flex-direction:column;gap:8px"><span class="eyebrow">Kịch bản</span><div class="tabs">${tabs}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="reset" data-act="restart" ${dis}>Chạy lại kịch bản</button><a class="reset" href="/">Bàn chiến dịch ›</a></div></div>
+  <div style="display:flex;flex-direction:column;gap:4px;padding-top:6px"><span class="eyebrow">Hậu trường · ${live ? 'kết quả thật từ máy chủ' : 'mô tả bước này'}</span><b style="font-size:18px">${titles[S.step] || ''}</b></div>
   ${list}
   <p class="foot">Mỗi kịch bản nạp sẵn lịch sử chuyển tiền của một ví giả; tên, số tài khoản, số dư, OTP đều là dữ liệu giả. Không dùng logo hay linh vật của ví. FraudSignal chỉ chen vào giữa màn 4 và 3, hoặc thêm thẻ vào màn 3.</p>`;
 }
@@ -357,7 +369,8 @@ function render() {
   else if (st === 'pay' || st === 'otp') html = payScreen() + (st === 'otp' ? otpOverlay() : '');
   else if (st === 'success') html = successScreen();
   else if (st === 'family') html = familyScreen();
-  else html = simpleEnd('Đã hủy. Tiền vẫn trong ví của bạn.', 'Giao dịch chưa được thực hiện. Lượt kiểm tra có tin nhắn đã được gom vào bàn chiến dịch để chuyên viên xem.');
+  else html = simpleEnd('Đã hủy. Tiền vẫn trong ví của bạn.', 'Giao dịch chưa được thực hiện.' + (S.res && S.res.masked_text
+    ? ' Tin nhắn bạn dán (đã che số) đã được gom vào bàn chiến dịch để chuyên viên xem.' : ''));
   document.getElementById('phone').innerHTML = html;
   document.getElementById('panel').innerHTML = panel();
 }
@@ -373,6 +386,7 @@ function readForm() {
 const ACT = {
   next: () => { readForm(); S.answer = null; S.warned = false; S.message = ''; ask(); },
   pick: (v) => { S.answer = v; ask({ answer: v }); },
+  repaste: () => { S.res = Object.assign({}, S.res, { masked_text: null, quotes: [], reasons: S.res.reasons.filter(x => x.tag !== 'msg') }); S.message = ''; render(); },
   sample: () => { S.message = SC[S.sc].sample; render(); },
   paste: () => {
     const m = document.getElementById('msg');
@@ -397,8 +411,8 @@ const ACT = {
   },
   again: () => go('bank', { res: null, rows: null, answer: null, message: '', verified: false, warned: false }),
   back: () => { const prev = { ask: 'bank', pay: 'bank', otp: 'pay', stop: 'bank', family: 'stop' }[S.step]; if (prev) go(prev); },
-  restart: () => reset(S.sc),
-  scenario: (v) => reset(v)
+  restart: () => { if (!S.busy) reset(S.sc); },
+  scenario: (v) => { if (!S.busy) reset(v); }
 };
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
