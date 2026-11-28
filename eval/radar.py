@@ -18,12 +18,19 @@ from app import analyzer, config, db, seed
 from app.textutil import fold
 
 
-def run(seed_value: int = 11, noaccent: bool = False) -> dict:
+def load_rows(path: str) -> list:
+    """Đọc JSONL {at, text, truth, ...}, trả (at, text, truth) theo thứ tự thời gian."""
+    rows = [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+    return sorted(((r["at"], r["text"], r["truth"]) for r in rows), key=lambda x: datetime.fromisoformat(x[0]))
+
+
+def run(seed_value: int = 11, noaccent: bool = False, rows: list = None, dataset: str = None) -> dict:
     tmp = Path(tempfile.mkdtemp()) / "radar_eval.db"
     db.init(str(tmp))
     seen_n, detected = Counter(), {}
+    source = rows if rows is not None else seed.generate(seed_value)
     with db.connect(str(tmp)) as c:
-        for at, text, truth in seed.generate(seed_value):
+        for at, text, truth in source:
             seen_n[truth] += 1
             res = analyzer.check_and_store("eval", fold(text) if noaccent else text, created_at=at,
                                            synthetic=True, truth=truth, c=c)
@@ -76,8 +83,9 @@ def run(seed_value: int = 11, noaccent: bool = False) -> dict:
                                           + (f" (khoảng {len(rows) / len(review):.0f} lượt cho mỗi quyết định)" if review else ""),
         **metrics,
     }
+    name = dataset or f"tong-hop-seed{seed_value}"
     return {
-        "kind": "radar", "dataset": f"tong-hop-seed{seed_value}{'-khongdau' if noaccent else ''}",
+        "kind": "radar", "dataset": f"{name}{'-khongdau' if noaccent else ''}",
         "engine": "Bàn chiến dịch (luật gom cụm + bộ trích offline)",
         "n": len(rows), "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "metrics": metrics, "errors": errors,
@@ -91,10 +99,17 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=11)
     ap.add_argument("--noaccent", action="store_true")
+    ap.add_argument("--data", help="JSONL {at, text, truth}. Bỏ trống thì dùng dữ liệu tổng hợp trong app/seed.py")
+    ap.add_argument("--out", default=str(config.RESULTS_DIR),
+                    help="Thư mục ghi kết quả. Bộ test nội bộ dùng eval/internal để web app không hiển thị.")
     args = ap.parse_args()
-    out = run(args.seed, args.noaccent)
-    config.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    f = config.RESULTS_DIR / f"radar-{out['dataset']}.json"
+    if args.data:
+        out = run(noaccent=args.noaccent, rows=load_rows(args.data), dataset=Path(args.data).stem)
+    else:
+        out = run(args.seed, args.noaccent)
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    f = out_dir / f"radar-{out['dataset']}.json"
     f.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(out["metrics"], ensure_ascii=False, indent=2))
     print(f"Đã ghi {f}")

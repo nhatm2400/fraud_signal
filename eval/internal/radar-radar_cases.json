@@ -1,0 +1,22 @@
+{
+  "kind": "radar",
+  "dataset": "radar_cases",
+  "engine": "Bàn chiến dịch (luật gom cụm + bộ trích offline)",
+  "n": 120,
+  "run_at": "2026-11-28T10:02:03+00:00",
+  "metrics": {
+    "Độ tinh khiết cụm (purity)": "62/62 (100%)",
+    "Tin thật bị gom vào chiến dịch": "2/40",
+    "Cụm Cần duyệt mà đa số là tin thật (báo nhầm)": "0/5",
+    "Khối lượng việc của chuyên viên": "120 lượt hỏi gom thành 7 cụm, 5 cụm cần duyệt (khoảng 24 lượt cho mỗi quyết định)",
+    "dat_coc_gia (20 lượt)": "gom 0/20 vào một cụm; hệ thống phát hiện ở lượt không; luật 3 báo cáo cùng số TK: lượt 8",
+    "gia_cong_an_moi (20 lượt)": "gom 20/20 vào một cụm; hệ thống phát hiện ở lượt 6; luật 3 báo cáo cùng số TK: lượt 9, chênh +13 giờ",
+    "hoan_tien_san (20 lượt)": "gom 7/20 vào một cụm; hệ thống phát hiện ở lượt 4; luật 3 báo cáo cùng số TK: không kích hoạt",
+    "lam_nhiem_vu (20 lượt)": "gom 20/20 vào một cụm; hệ thống phát hiện ở lượt 6; luật 3 báo cáo cùng số TK: lượt 7, chênh +4 giờ"
+  },
+  "errors": [
+    "dat_coc_gia: 20 lượt nằm ngoài cụm chính",
+    "hoan_tien_san: 13 lượt nằm ngoài cụm chính"
+  ],
+  "note": "Dữ liệu tổng hợp do chính nhóm sinh (app/seed.py) nên chỉ chứng minh cơ chế, không phải hiệu quả ngoài đời. Seed khác dữ liệu demo. Kẻ gian ngoài đời viết đa dạng hơn nhiều."
+}

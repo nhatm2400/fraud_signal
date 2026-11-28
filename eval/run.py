@@ -37,7 +37,7 @@ def run(data_path: str, engine: str) -> dict:
     use_llm = engine == "pipeline" and config.llm_enabled()
     if engine == "llm_zero_shot" and not config.llm_enabled():
         raise SystemExit("Baseline (b) cần LLM_PROVIDER=bedrock và BEDROCK_MODEL_ID")
-    preds, lat, costs, errors = [], [], [], []
+    preds, lat, costs, errors, per_row = [], [], [], [], []
     quotes_total = quotes_dropped = sc_total = sc_ok = fallbacks = 0
     for r in rows:
         if engine == "keyword":
@@ -68,6 +68,8 @@ def run(data_path: str, engine: str) -> dict:
                 if got != r["scenario_id"]:
                     errors.append(f"{r['id']}: kịch bản đúng {r['scenario_id']}, máy chọn {got}")
         preds.append(level)
+        per_row.append({"id": r["id"], "label": r["label"], "level": level,
+                        "scenario": (res["scenario"]["id"] if res["scenario"] else "none") if res else None})
         if (r["label"] == "scam") != (level != "white") or (r["label"] == "legit" and level == "red"):
             errors.append(f"{r['id']}: nhãn {r['label']}, máy trả {level}")
 
@@ -101,7 +103,7 @@ def run(data_path: str, engine: str) -> dict:
         "data_sha256": hashlib.sha256(Path(data_path).read_bytes()).hexdigest(),
         "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "model": config.BEDROCK_MODEL_ID if (use_llm or engine == "llm_zero_shot") else None,
-        "metrics": metrics, "errors": errors,
+        "metrics": metrics, "errors": errors, "rows": per_row,
         "note": ("Tập tinh chỉnh do nhóm tự viết, không dùng để báo cáo." if dataset == "dev"
                  else "Nguồn từng mẫu ở cột source trong file dữ liệu. Mã sha256 để đối chiếu tập đã khóa."),
     }
@@ -112,10 +114,13 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
     ap.add_argument("--engine", choices=["pipeline", "keyword", "llm_zero_shot"], default="pipeline")
+    ap.add_argument("--out", default=str(config.RESULTS_DIR),
+                    help="Thư mục ghi kết quả. Bộ test nội bộ dùng eval/internal để web app không hiển thị.")
     args = ap.parse_args()
     out = run(args.data, args.engine)
-    config.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    f = config.RESULTS_DIR / f"checker-{out['dataset']}-{args.engine}-{out['run_at'][:19].replace(':', '')}.json"
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    f = out_dir / f"checker-{out['dataset']}-{args.engine}-{out['run_at'][:19].replace(':', '')}.json"
     f.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(out["metrics"], ensure_ascii=False, indent=2))
     print(f"Đã ghi {f}")
