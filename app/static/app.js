@@ -40,6 +40,7 @@ $("#login-form").onsubmit = async (e) => {
   $("#login-error").textContent = "";
   try {
     const r = await api("/api/login", { method: "POST", body: JSON.stringify({ username: f.get("username"), password: f.get("password") }) });
+    if (new URLSearchParams(location.search).get("next") === "vi") { location.href = "/vi"; return; }
     showApp(r.user);
   } catch (err) { $("#login-error").textContent = err.message; }
 };

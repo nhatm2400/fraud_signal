@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<title>FraudSignal · Mô phỏng ví</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: phone mockup (bám luồng chuyển tiền đến ngân hàng của ví) bên trái, bảng kịch bản + hậu trường bên phải. Một giao diện sáng có chủ đích. */
+:root{
+  --pink:#EB2F8F; --pink-press:#D4227C; --pink-ink:#E2338A; --pink-soft:#FDE8F2; --pink-wash:#FFF4F9;
+  --bg:#F3F2F7; --card:#FFFFFF; --ink:#26282C; --muted:#6E7178; --line:#ECEBF1; --field:#D9D8E0;
+  --green:#1F9A47; --green-soft:#E9F7EE; --stop:#C8241A; --stop-press:#A81D15; --stop-soft:#FDECEA; --stop-ink:#7A1A12;
+  --amber-soft:#FFF3E0; --amber-ink:#6E3604; --info-soft:#EAF0F7; --info-ink:#23406B;
+  --navy:#14202E; --navy-line:#26364A; --navy-ink:#E6EBF2; --navy-muted:#9FB0C3; --teal:#7FE3CB;
+  --page:#E8E6ED;
+  --font:'Inter',-apple-system,'SF Pro Text',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font);font-size:15px}
+button,input{font-family:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #2E6BD6;outline-offset:2px}
+.wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start;padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.phone{width:min(390px,100%);height:844px;flex:none;border-radius:44px;background:var(--bg);overflow:hidden;position:relative;box-shadow:0 1px 2px rgba(16,24,40,.08),0 20px 48px rgba(16,24,40,.16);border:8px solid #1A1B1F}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.scroll{flex:1;overflow-y:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;gap:12px;padding:28px 16px 12px}
+.top h1{font-size:19px;font-weight:700;margin:0;flex:1}
+.round{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px var(--line)}
+.pillnav{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.85);border-radius:999px;padding:8px 12px;box-shadow:0 0 0 1px var(--line)}
+.pillnav span{width:1px;height:18px;background:var(--field)}
+.wash{background:linear-gradient(180deg,#FCE3EF 0%,var(--bg) 120px)}
+.card{background:var(--card);border-radius:16px;padding:14px 16px}
+.rcard{background:#0B0B0C;color:#fff;border-radius:16px 16px 0 0;padding:16px;display:flex;gap:14px;align-items:center}
+.bank{width:54px;height:54px;border-radius:50%;background:#fff;color:#1F3A5F;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:none;box-shadow:0 0 0 1px var(--line)}
+.bank.sm{width:40px;height:40px;font-size:13px}
+.strip{display:flex;align-items:center;gap:8px;border-radius:0 0 16px 16px;padding:10px 12px;font-size:14px}
+.strip.ok{background:var(--green-soft);color:#24302A}
+.strip.stop{background:var(--stop-soft);color:var(--stop-ink);font-weight:600}
+.ai{font-size:11px;font-weight:600;border-radius:999px;padding:3px 8px;background:linear-gradient(90deg,#F1E7FF,#FFE3F0);color:#7B3FC4;white-space:nowrap}
+.fs-line{display:flex;gap:8px;align-items:flex-start;background:var(--card);border:1.5px solid var(--stop);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--stop-ink)}
+.lbl{font-size:14px;color:var(--muted)}
+.amount{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--field);padding:6px 0 8px}
+.dcircle{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--field);color:#B7B6BE;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
+.words{font-size:14px;color:var(--muted);padding-top:8px}
+.note{font-size:18px;padding:6px 0 8px;border-bottom:1px solid var(--field)}
+.info{font-size:13px;color:var(--muted);display:flex;gap:6px;line-height:1.45}
+.info b{color:#1E73D8;font-weight:600}
+.bottom{background:var(--card);padding:12px 16px 20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 -1px 0 var(--line)}
+.btn{border:0;border-radius:12px;min-height:52px;padding:0 18px;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.btn-pink{background:var(--pink);color:#fff}.btn-pink:hover{background:var(--pink-press)}
+.btn-pink:disabled{background:#F3A9CE;cursor:not-allowed}
+.btn-soft{background:var(--pink-soft);color:var(--pink-ink)}
+.btn-stop{background:var(--stop);color:#fff}.btn-stop:hover{background:var(--stop-press)}
+.btn-line{background:#fff;color:var(--ink);border:1.5px solid var(--field);font-size:15px;min-height:48px}
+.btn-text{background:transparent;color:var(--muted);font-size:14px;font-weight:500;min-height:40px}
+.btn-text:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:7px 0}
+.row span:first-child{color:var(--muted)}
+.row span:last-child{font-weight:600;text-align:right}
+.src{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:14px;padding:12px;background:#fff;width:100%;text-align:left;color:var(--ink)}
+.src.on{border-color:var(--pink)}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid #A9A8B1;flex:none;margin-left:auto}
+.src.on .radio{border:6px solid var(--pink)}
+.src[disabled]{opacity:.5;cursor:not-allowed}
+.glyph{width:34px;height:34px;border-radius:50%;background:var(--pink-soft);color:var(--pink-ink);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none}
+.overlay{position:absolute;inset:0;background:rgba(20,16,24,.5);display:flex;align-items:flex-end;z-index:5}
+.overlay.center{align-items:center;padding:16px}
+.sheet{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:18px 16px 22px;display:flex;flex-direction:column;gap:10px}
+.handle{width:40px;height:4px;border-radius:2px;background:var(--field);align-self:center}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:12px;min-height:50px;padding:0 14px;font-size:15px;font-weight:500;text-align:left;color:var(--ink);width:100%}
+.opt:hover{border-color:var(--pink);background:var(--pink-wash)}
+.otp{background:#fff;border-radius:22px;overflow:hidden;width:100%}
+.otp-hero{height:150px;background:radial-gradient(circle at 80% 30%,#FF7DBE 0,#EB2F8F 45%,#D0177A 100%);display:flex;align-items:center;justify-content:center}
+.otp-box{border:1.5px solid #9A99A3;border-radius:12px;padding:16px;display:flex;align-items:center;justify-content:center;gap:16px;font-size:24px;font-weight:700;letter-spacing:2px;position:relative;font-variant-numeric:tabular-nums}
+.otp-box legend{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:0;padding:0 6px}
+.warnband{background:var(--stop);color:#fff;padding:28px 16px 18px;display:flex;flex-direction:column;gap:6px}
+.tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.t-ans{background:#F0E6FF;color:#5B2BA3}.t-tx{background:#EEF0F3;color:#3A404C}.t-msg{background:var(--stop-soft);color:var(--stop-ink)}.t-ok{background:var(--green-soft);color:#14612F}
+.reason{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.45}
+mark{background:#FFDCD6;color:var(--stop-ink);border-radius:4px;padding:0 2px}
+.community{background:var(--info-soft);color:var(--info-ink);border-radius:14px;padding:12px 14px;font-size:13px;display:flex;flex-direction:column;gap:2px}
+.community b{font-size:14px}
+.caution{background:var(--amber-soft);color:var(--amber-ink);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.45}
+.check{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:12px;padding:10px 12px;color:var(--ink);cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--pink);margin:1px 0 0;flex:none}
+.success-top{background:linear-gradient(180deg,#FDDDEC 0%,#FFF6FA 70%,#fff 100%);padding:28px 16px 8px}
+.ticket{background:#fff;border-radius:16px;border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px}
+.dash{border:1.5px dashed #F2A8CB;border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px;font-size:14px}
+.toast{position:absolute;left:16px;right:16px;bottom:96px;background:#26282C;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;z-index:6}
+.lock{background:#141A22;color:#F2F5F9}
+.notif{background:rgba(255,255,255,.13);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.45}
+.toggle{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;color:var(--ink)}
+.box{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid #A9A8B1;margin-top:1px;display:flex;align-items:center;justify-content:center}
+.toggle[aria-pressed="true"] .box{background:var(--pink);border-color:var(--pink)}
+
+.panel{flex:1 1 320px;max-width:440px;min-width:0;background:var(--navy);color:var(--navy-ink);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{border:1px solid var(--navy-line);background:transparent;color:var(--navy-ink);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600}
+.tab[aria-pressed="true"]{background:var(--navy-ink);color:var(--navy)}
+.prow{border-top:1px solid var(--navy-line);padding-top:12px;display:flex;flex-direction:column;gap:5px}
+.prow-h{display:flex;align-items:center;gap:8px}
+.prow-h b{flex:1;font-size:14px}
+.pill{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.p-done{background:#0E4D43;color:var(--teal)}.p-run{background:#5A3D0A;color:#FFD27A}.p-wait{background:#26364A;color:#A9B8CA}.p-off{color:#8295AB;border:1px dashed #4A5D74}
+.where{font-size:12px;color:var(--navy-muted)}
+.pdetail{font-size:13px;line-height:1.5;color:#D3DCE7}
+.reset{border:1px solid var(--navy-line);background:transparent;color:var(--navy-ink);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600}
+.foot{font-size:12px;color:var(--navy-muted);line-height:1.5}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.legacy{font-size:11px;font-weight:600;border-radius:999px;padding:3px 8px;background:#fff;color:#3A404C;white-space:nowrap}
+.amount input{border:0;background:transparent;font:inherit;font-weight:700;width:100%;min-width:0;color:var(--ink);padding:0}
+input.note{border:0;border-bottom:1px solid var(--field);background:transparent;width:100%;color:var(--ink)}
+.paste{background:#fff;border:1.5px dashed var(--field);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.paste textarea{width:100%;border:1.5px solid var(--field);border-radius:10px;padding:10px;font:inherit;font-size:14px;resize:vertical}
+.opt:disabled{opacity:.6;cursor:wait}
+a.reset{text-decoration:none;display:inline-block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone" id="phone" aria-live="polite"></div>
+  <aside class="panel" id="panel"></aside>
+</div>
+<script>
+"use strict";
+const ic = {
+  back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>',
+  home: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
+  help: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0v3a2 2 0 0 1-2 2h-1v-6h3"/><path d="M4 13v3a2 2 0 0 0 2 2h1v-6H4"/></svg>',
+  chev: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  okc: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F9A47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>',
+  stopc: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8241A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M12 8v5"/><path d="M12 16.5v.01"/></svg>',
+  shield: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>',
+  lockic: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8v.01"/></svg>',
+  people: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 15c3 0 5 2 5 5"/></svg>',
+  clip: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg>',
+  share: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l7 7-7 7"/><path d="M21 12H9a6 6 0 0 0-6 6"/></svg>'
+};
+const topbar = (title, extra) => `<div class="top"><button class="round" data-act="back" aria-label="Quay lại">${ic.back}</button><h1>${title}</h1>${extra || ''}</div>`;
+const navpill = `<div class="pillnav" aria-hidden="true">${ic.help}<span></span>${ic.home}</div>`;
+const fmt = (n) => n.toLocaleString('vi-VN') + 'đ';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SENDER = 'TRAN THI MAI';
+// Người nhận và lịch sử ví mô phỏng cho từng kịch bản. Mức cảnh báo do máy chủ tính, trang này không viết sẵn.
+const SC = {
+  normal: { label: 'Bình thường', name: 'TRAN MINH ANH', bank: 'Ngân hàng ABC', code: 'ABC', acct: '0371000482916', amount: 1500000, note: 'TRAN THI MAI chuyen tien' },
+  task: { label: 'Làm nhiệm vụ', name: 'NGUYEN VAN KHANH', bank: 'Ngân hàng ABC', code: 'ABC', acct: '1029384756', amount: 3000000, note: 'NAP NV3 MA2207',
+    sample: 'Chúc mừng em hoàn thành nhiệm vụ 2, hoa hồng 1.120.000đ đã ghi nhận. Để rút được, em cần hoàn thành nhiệm vụ VIP: nạp 3.000.000đ vào tài khoản 1029384756. Hệ thống tự khóa sau 15 phút, em làm nhanh nhé.' },
+  deposit: { label: 'Đặt cọc mua hàng', name: 'LE THI BONG', bank: 'Ngân hàng DEF', code: 'DEF', acct: '2203115590', amount: 1200000, note: 'Coc 30% ke go don 1123',
+    sample: 'Dạ kệ gỗ còn hàng chị nhé, giá 4.000.000đ. Chị cọc trước 30% là 1.200.000đ vào STK 2203115590 để em giữ hàng, còn lại thanh toán khi nhận.' },
+  family: { label: 'Người thân số mới', name: 'NGUYEN THI LAN', bank: 'Ngân hàng JKL', code: 'JKL', acct: '5502917733', amount: 5000000, note: 'Con gui tien hoc',
+    sample: 'Mẹ ơi con đây, điện thoại con bị hỏng nên con dùng số mới này. Con đang cần gấp 5.000.000đ để đóng tiền học, mẹ chuyển giúp con vào tài khoản bạn con 5502917733 nhé, tối con gửi lại.' }
+};
+let S;
+
+async function api(path, body) {
+  const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  if (res.status === 401) { location.href = '/?next=vi'; throw new Error('Chưa đăng nhập'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Dữ liệu chưa hợp lệ, kiểm tra số tiền và lời nhắn');
+  return data;
+}
+
+async function reset(sc) {
+  const c = SC[sc || (S && S.sc) || 'task'];
+  S = { sc: sc || (S && S.sc) || 'task', step: 'bank', amount: c.amount, note: c.note, answer: null, res: null, verified: false, left: 0, message: '', busy: false, toast: '' };
+  render();
+  try { await api('/api/transfer/scenario', { name: S.sc }); } catch (e) { S.toast = e.message; render(); }
+}
+
+function tx(extra) { return Object.assign({ acct: SC[S.sc].acct, amount: S.amount, note: S.note }, extra || {}); }
+
+async function ask(extra) {
+  S.busy = true; S.toast = ''; render();
+  try {
+    const r = await api('/api/transfer/assess', tx(extra));
+    S.busy = false;
+    if (r.stage === 'pass') return go('pay', { res: null, rows: r.tiers });
+    if (r.stage === 'ask') return go('ask', { res: null, rows: r.tiers });
+    S.res = r; S.rows = r.tiers;
+    if (r.level === 'red') go('stop', { left: S.step === 'stop' ? S.left : 5 });
+    else go('pay', { verified: false });
+  } catch (e) { S.busy = false; S.toast = e.message; render(); }
+}
+
+function bankScreen() {
+  const c = SC[S.sc];
+  return `<div class="screen wash">${topbar('Đến ngân hàng', navpill)}
+  <div class="scroll">
+    <div><div class="rcard"><div class="bank">${c.code}</div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><b style="font-size:17px">${c.name}</b><span style="font-size:14px;opacity:.85">${c.acct} - ${c.bank}</span></div>${ic.chev}</div>
+    <div class="strip ok">${ic.okc}<span style="flex:1">Chưa ghi nhận báo cáo lừa đảo</span><span class="legacy">Lớp sẵn có của ví</span></div></div>
+    <label class="card"><div class="lbl">Số tiền chuyển <span style="color:#E0463F">*</span></div><div class="amount"><input id="amount" inputmode="numeric" value="${S.amount.toLocaleString('vi-VN')}" aria-label="Số tiền chuyển"><span class="dcircle">đ</span></div></label>
+    <label class="card"><div class="lbl">Lời nhắn (tối đa 70 ký tự)</div><input id="note" class="note" maxlength="70" value="${esc(S.note)}" aria-label="Lời nhắn"></label>
+    <div class="info">${ic.info}<span>Bạn có thể sửa số tiền và lời nhắn. Mỗi lần bấm Tiếp tục, máy chủ FraudSignal chấm lại thật.</span></div>
+  </div>
+  <div class="bottom"><button class="btn btn-pink" data-act="next" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Đang kiểm tra…' : 'Tiếp tục'}</button></div>${toast()}</div>`;
+}
+
+function askSheet() {
+  const opts = [['buy', 'Tôi tự mua hàng online'], ['deposit', 'Người bán yêu cầu đặt cọc'], ['task', 'Bên tuyển dụng, giao nhiệm vụ'], ['gov', 'Người xưng công an, ngân hàng'], ['family', 'Người thân nhắn từ số mới'], ['self', 'Không ai yêu cầu, tôi tự chuyển']];
+  return `<div class="overlay"><div class="sheet" role="dialog" aria-label="Ai yêu cầu bạn chuyển khoản này?"><div class="handle"></div>
+  <div style="display:flex;gap:8px;align-items:center;color:var(--pink-ink);font-size:13px;font-weight:600">${ic.shield}FraudSignal · hỏi nhanh</div>
+  <div style="font-size:20px;font-weight:700;line-height:1.3">Ai yêu cầu bạn chuyển khoản này?</div>
+  <div style="font-size:13px;color:var(--muted)">Chỉ hỏi khi giao dịch khác thói quen của bạn. Một chạm là xong.</div>
+  ${opts.map(o => `<button class="opt" data-act="pick" data-v="${o[0]}" ${S.busy ? 'disabled' : ''}>${o[1]}</button>`).join('')}
+  <button class="btn btn-text" data-act="pick" data-v="skip" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Đang kiểm tra…' : 'Bỏ qua câu hỏi'}</button></div></div>`;
+}
+
+const TAG = { ans: ['t-ans', 'Bạn trả lời'], tx: ['t-tx', 'Giao dịch'], msg: ['t-msg', 'Tin nhắn'] };
+const reasons = (r) => r.reasons.map(x => `<div class="reason"><span class="tag ${TAG[x.tag][0]}">${TAG[x.tag][1]}</span><span>${esc(x.text)}</span></div>`).join('');
+
+function marked(r) {
+  let html = esc(r.masked_text);
+  for (const q of r.quotes) { const e = esc(q); if (e) html = html.split(e).join(`<mark>${e}</mark>`); }
+  return html;
+}
+
+function evidence() {
+  const r = S.res;
+  if (r && r.masked_text) {
+    return `<div class="card" style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--muted)">Câu đáng ngờ trong tin bạn dán (đã che số, ${r.engine === 'offline' ? 'bộ luật dự phòng đọc' : 'AI đọc'})</span><span style="font-size:14px;line-height:1.55">${marked(r)}</span></div>`;
+  }
+  const c = SC[S.sc];
+  return `<div class="paste"><span style="font-size:14px"><b>Thêm bằng chứng, không bắt buộc.</b> Dán tin nhắn của người yêu cầu chuyển tiền để AI chỉ ra câu nào đáng ngờ.</span>
+    <textarea id="msg" rows="4" maxlength="4000" placeholder="Dán tin nhắn vào đây">${esc(S.message)}</textarea>
+    <div style="display:flex;gap:8px">${c.sample ? `<button class="btn btn-text" style="flex:1" data-act="sample">Dùng tin mẫu</button>` : ''}<button class="btn btn-line" style="flex:1" data-act="paste" ${S.busy ? 'disabled' : ''}>${ic.clip}${S.busy ? 'Đang đọc…' : 'Kiểm tra tin này'}</button></div></div>`;
+}
+
+function stopScreen() {
+  const r = S.res;
+  const left = S.left > 0;
+  const camp = r.campaign ? `<div style="background:var(--stop-soft);color:#5C140D;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px"><span style="font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase">Cảnh báo đã được chuyên viên duyệt</span><span style="font-size:14px;line-height:1.5">${esc(r.campaign.warning)}</span></div>`
+    : (r.similar > 1 ? `<div class="community"><b style="display:flex;gap:8px;align-items:center">${ic.people}${r.similar} lượt kiểm tra trong cùng chiến dịch trên bàn chuyên viên</b><span>Chưa được chuyên viên xác nhận. Con số này không làm thay đổi mức cảnh báo.</span></div>` : '');
+  return `<div class="screen" style="background:#fff">
+  <div class="warnband"><div style="display:flex;gap:8px;align-items:center;font-size:13px;opacity:.9">${ic.shield}FraudSignal</div><div style="font-size:30px;font-weight:800">Dừng lại</div><div style="font-size:15px">${r.scenario ? `Giống kịch bản lừa: <b>${esc(r.scenario.name)}</b>` : 'Nhiều dấu hiệu lừa đảo'}</div></div>
+  <div class="scroll" style="padding-top:14px;background:#fff">
+    ${camp}
+    <div style="font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)">Vì sao</div>
+    ${reasons(r)}
+    ${evidence()}
+    <div style="background:var(--amber-soft);color:var(--amber-ink);border-radius:12px;padding:12px 14px;font-size:14px"><b>Nên làm:</b> ${esc(r.advice)}</div>
+  </div>
+  <div class="bottom">
+    <button class="btn btn-stop" data-act="cancel">Hủy chuyển</button>
+    <div style="display:flex;gap:8px"><button class="btn btn-line" style="white-space:nowrap;font-size:14px" data-act="family">${ic.share}Gửi người thân</button><button class="btn btn-text" data-act="proceed" data-countdown ${left ? 'disabled' : ''}>${left ? 'Vẫn chuyển (' + S.left + 's)' : 'Vẫn chuyển'}</button></div>
+    <button class="btn btn-text" style="min-height:32px;font-size:13px" data-act="notscam">Kết quả sai? Báo không phải lừa đảo</button>
+  </div>${toast()}</div>`;
+}
+
+function payScreen() {
+  const c = SC[S.sc];
+  const r = S.res;
+  const caution = r && r.level === 'yellow' && !S.warned;
+  const needCheck = caution && !S.verified;
+  const card = caution ? `<div class="caution">
+      <div style="display:flex;gap:8px;align-items:center;font-weight:700;font-size:16px">${ic.shield}Cẩn thận${r.scenario ? ` · ${esc(r.scenario.name)}` : ''}</div>
+      ${reasons(r)}
+      <div style="font-size:14px"><b>Nên làm:</b> ${esc(r.advice)}</div>
+      <label class="check"><input type="checkbox" id="verify" ${S.verified ? 'checked' : ''}><span style="font-size:14px">${esc(r.checkbox)}</span></label>
+    </div>${evidence()}` : '';
+  const warned = S.warned ? `<div style="background:var(--stop-soft);color:var(--stop-ink);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;gap:8px">${ic.stopc}<span>Bạn đã được cảnh báo Dừng lại cho giao dịch này. Bạn vẫn có thể quay lại hủy.</span></div>` : '';
+  return `<div class="screen wash">${topbar('Thanh toán an toàn')}
+  <div class="scroll">
+    ${warned}${card}
+    <div class="card"><div style="display:flex;gap:12px;align-items:center;padding-bottom:12px;border-bottom:1.5px dashed var(--field)"><div class="bank sm">${c.code}</div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:17px">${c.name}</b><span style="font-size:15px">${c.bank} - ${c.acct}</span></div></div>
+      <div class="row" style="padding-top:12px"><span>Số tiền</span><span>${fmt(S.amount)}</span></div>
+      <div class="row"><span>Tin nhắn</span><span>${esc(S.note)}</span></div>
+      <div class="row"><span>Phí giao dịch</span><span>Miễn phí</span></div></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px"><b style="font-size:17px">Trả ngay</b>
+      <button class="src on" aria-pressed="true"><span class="glyph">Ví</span><span style="display:flex;flex-direction:column"><span style="font-size:13px;color:var(--muted)">Số dư ví</span><b>19.450.000đ</b></span><span class="radio"></span></button>
+    </div>
+  </div>
+  <div class="bottom"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="color:var(--muted)">Tổng tiền</span><b style="font-size:26px;font-variant-numeric:tabular-nums">${fmt(S.amount)}</b></div>
+  <button class="btn btn-pink" data-act="confirm" ${needCheck ? 'disabled' : ''}>${ic.lockic}Xác nhận</button>
+  ${needCheck ? '<div style="font-size:12px;color:var(--muted);text-align:center">Đánh dấu ô xác minh ở trên để tiếp tục</div>' : ''}</div>${toast()}</div>`;
+}
+
+function otpOverlay() {
+  return `<div class="overlay center"><div class="otp" role="dialog" aria-label="Xác thực OTP">
+  <div class="otp-hero"><svg width="86" height="86" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+  <div style="padding:20px 18px 22px;display:flex;flex-direction:column;gap:14px">
+    <b style="font-size:19px">Xác thực OTP</b>
+    <span style="font-size:15px;line-height:1.45">Theo quy định của Ngân hàng Nhà nước, bạn cần xác thực mật khẩu ứng dụng cho giao dịch này.</span>
+    <fieldset class="otp-box"><legend>Mã xác thực OTP</legend><span>4 8 1 0 7 3</span></fieldset>
+    <button class="btn btn-pink" data-act="otp">Xác thực</button>
+    <span style="font-size:12px;color:var(--muted);text-align:center">Mã OTP mô phỏng</span>
+  </div></div></div>`;
+}
+
+function successScreen() {
+  const c = SC[S.sc];
+  const at = new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+  return `<div class="screen" style="background:var(--bg)">
+  <div class="success-top"><div style="display:flex;justify-content:space-between;align-items:center"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#8CC63F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-7"/></svg>${navpill}</div>
+    <div style="padding-top:12px"><b style="font-size:24px">Giao dịch thành công</b></div>
+    <div style="font-size:46px;font-weight:800;color:var(--pink-ink);padding-top:6px;font-variant-numeric:tabular-nums">${S.amount.toLocaleString('vi-VN')} <span style="color:#BDBCC4;font-size:28px">đ</span></div>
+    <div style="font-size:14px;color:var(--muted);padding-top:6px">${at} · giao dịch mô phỏng</div></div>
+  <div class="scroll" style="padding-top:12px">
+    <div class="ticket">
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">Từ</span><div style="display:flex;gap:12px;align-items:center"><span class="glyph" style="width:44px;height:44px">Ví</span><div style="display:flex;flex-direction:column;gap:2px"><b>${SENDER}</b><span style="font-size:14px;color:var(--muted)">“${esc(S.note)}”</span></div></div></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">Tới</span><div style="display:flex;gap:12px;align-items:center"><div class="bank sm">${c.code}</div><div style="display:flex;flex-direction:column;gap:2px"><b>${c.name}</b><span style="font-size:14px;color:var(--muted)">${c.bank} - ${c.acct}</span></div></div></div>
+    </div>
+    <div class="community">Giao dịch đã ghi vào lịch sử ví mô phỏng. Chuyển tiếp cho cùng người nhận thì tầng 0 sẽ thấy chuỗi chuyển dồn dập.</div>
+    <button class="btn btn-soft" data-act="again">Chuyển tiếp cho người này</button>
+  </div></div>`;
+}
+
+function shareText() {
+  const r = S.res;
+  return `Mình vừa được cảnh báo ${r.label.toUpperCase()} khi định chuyển ${fmt(S.amount)}.${r.scenario ? ' Giống kịch bản: ' + r.scenario.name + '.' : ''} Tài khoản nhận ****${SC[S.sc].acct.slice(-4)}. Gọi cho mình trước khi mình chuyển nhé.`;
+}
+
+function familyScreen() {
+  return `<div class="screen wash">${topbar('Gửi cho người thân')}<div class="scroll">
+  <span style="font-size:14px;color:#3A404C">Tin soạn sẵn từ kết quả vừa rồi, số tài khoản đã che. Bạn chọn người nhận trong Zalo hoặc Tin nhắn.</span>
+  <div class="card" style="font-size:14px;line-height:1.55">${esc(shareText())}</div>
+  </div><div class="bottom"><button class="btn btn-pink" data-act="openshare">${ic.share}Chọn người nhận</button><button class="btn btn-text" data-act="tostop">Quay lại cảnh báo</button></div>${toast()}</div>`;
+}
+
+function simpleEnd(title, body) {
+  return `<div class="screen wash">${topbar('Chuyển tiền')}<div class="scroll"><div class="card" style="display:flex;flex-direction:column;gap:10px"><b style="font-size:20px">${title}</b><span style="font-size:14px;line-height:1.5;color:#3A404C">${body}</span></div></div><div class="bottom"><button class="btn btn-soft" data-act="restart">Chạy lại kịch bản</button></div></div>`;
+}
+
+const toast = () => S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '';
+const P = (cls) => 'pill p-' + cls;
+const STATIC = {
+  bank: [{ n: 'Lớp sẵn có của ví', w: 'Kiểm theo số tài khoản bị báo cáo', s: 'Xanh', c: 'done', d: 'Tài khoản mới đổi thường còn “sạch”. Đây là chỗ hở FraudSignal lấp vào.' },
+    { n: 'Tầng 0 · Luật giao dịch', w: 'Máy chủ FraudSignal', s: 'Chờ', c: 'wait', d: 'Chạy khi bấm Tiếp tục.' }],
+  otp: [{ n: 'Luồng của ví', w: 'Không đổi', s: 'Như cũ', c: 'done', d: 'OTP và màn thành công giữ nguyên. FraudSignal không thêm gì ở đây.' }],
+  end: [{ n: 'Kết thúc', w: 'Trong ví', s: 'Xong', c: 'done', d: 'FraudSignal không bao giờ tự chặn giao dịch. Người dùng luôn là người quyết định.' }]
+};
+function rows() {
+  if (['ask', 'stop', 'pay', 'family'].includes(S.step) && S.rows) return S.rows;
+  return STATIC[S.step === 'success' ? 'otp' : S.step] || STATIC.end;
+}
+const titles = { bank: 'Màn 4 · Đến ngân hàng', ask: 'Chen giữa màn 4 và 3', stop: 'Dừng lại, trước khi tới màn 3', pay: 'Màn 3 · Thanh toán an toàn', otp: 'Màn 2 · OTP', success: 'Màn 1 · Thành công', family: 'Đưa người thân vào cuộc', end: 'Kết thúc' };
+
+function panel() {
+  const tabs = Object.keys(SC).map(k => `<button class="tab" data-act="scenario" data-v="${k}" aria-pressed="${S.sc === k}">${SC[k].label}</button>`).join('');
+  const list = rows().map(x => `<div class="prow"><div class="prow-h"><b>${esc(x.n)}</b><span class="${P(x.c)}">${esc(x.s)}</span></div><span class="where">${esc(x.w)}</span><span class="pdetail">${esc(x.d)}</span></div>`).join('');
+  return `<div style="display:flex;flex-direction:column;gap:8px"><span class="eyebrow">Kịch bản</span><div class="tabs">${tabs}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="reset" data-act="restart">Chạy lại kịch bản</button><a class="reset" href="/">Bàn chiến dịch ›</a></div></div>
+  <div style="display:flex;flex-direction:column;gap:4px;padding-top:6px"><span class="eyebrow">Hậu trường · kết quả thật từ máy chủ</span><b style="font-size:18px">${titles[S.step] || ''}</b></div>
+  ${list}
+  <p class="foot">Mỗi kịch bản nạp sẵn lịch sử chuyển tiền của một ví giả; tên, số tài khoản, số dư, OTP đều là dữ liệu giả. Không dùng logo hay linh vật của ví. FraudSignal chỉ chen vào giữa màn 4 và 3, hoặc thêm thẻ vào màn 3.</p>`;
+}
+
+function render() {
+  const st = S.step;
+  let html;
+  if (st === 'bank' || st === 'ask') html = bankScreen() + (st === 'ask' ? askSheet() : '');
+  else if (st === 'stop') html = stopScreen();
+  else if (st === 'pay' || st === 'otp') html = payScreen() + (st === 'otp' ? otpOverlay() : '');
+  else if (st === 'success') html = successScreen();
+  else if (st === 'family') html = familyScreen();
+  else html = simpleEnd('Đã hủy. Tiền vẫn trong ví của bạn.', 'Giao dịch chưa được thực hiện. Lượt kiểm tra có tin nhắn đã được gom vào bàn chiến dịch để chuyên viên xem.');
+  document.getElementById('phone').innerHTML = html;
+  document.getElementById('panel').innerHTML = panel();
+}
+
+function go(step, extra) { Object.assign(S, extra || {}, { step: step, toast: '' }); render(); }
+
+function readForm() {
+  const a = document.getElementById('amount'), n = document.getElementById('note');
+  if (a) S.amount = parseInt(a.value.replace(/\D/g, ''), 10) || 0;
+  if (n) S.note = n.value;
+}
+
+const ACT = {
+  next: () => { readForm(); S.answer = null; S.warned = false; S.message = ''; ask(); },
+  pick: (v) => { S.answer = v; ask({ answer: v }); },
+  sample: () => { S.message = SC[S.sc].sample; render(); },
+  paste: () => {
+    const m = document.getElementById('msg');
+    S.message = m ? m.value : '';
+    if (!S.message.trim()) { S.toast = 'Dán tin nhắn trước đã'; render(); return; }
+    ask({ answer: S.answer, message: S.message });
+  },
+  cancel: () => go('end'),
+  proceed: () => go('pay', { warned: true }),
+  notscam: () => { S.toast = 'Bản demo chưa lưu phản hồi báo nhầm. Quyết định vẫn là của bạn.'; render(); },
+  family: () => go('family'),
+  openshare: async () => {
+    try {
+      if (navigator.share) await navigator.share({ text: shareText() });
+      else { await navigator.clipboard.writeText(shareText()); S.toast = 'Đã chép tin, dán vào Zalo hoặc Tin nhắn để gửi.'; render(); }
+    } catch (e) { /* người dùng đóng bảng chia sẻ */ }
+  },
+  tostop: () => go('stop'),
+  confirm: () => go('otp'),
+  otp: async () => {
+    try { await api('/api/transfer/complete', tx()); go('success'); } catch (e) { S.toast = e.message; go('pay'); }
+  },
+  again: () => go('bank', { res: null, rows: null, answer: null, message: '', verified: false, warned: false }),
+  back: () => { const prev = { ask: 'bank', pay: 'bank', otp: 'pay', stop: 'bank', family: 'stop' }[S.step]; if (prev) go(prev); },
+  restart: () => reset(S.sc),
+  scenario: (v) => reset(v)
+};
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  if (ACT[el.dataset.act]) ACT[el.dataset.act](el.dataset.v);
+});
+document.addEventListener('change', (e) => {
+  if (e.target.id === 'verify') { S.verified = e.target.checked; render(); }
+});
+setInterval(() => {
+  if (S && S.step === 'stop' && S.left > 0) {
+    S.left -= 1;
+    const b = document.querySelector('[data-countdown]');
+    if (b) { b.textContent = S.left > 0 ? 'Vẫn chuyển (' + S.left + 's)' : 'Vẫn chuyển'; b.disabled = S.left > 0; }
+  }
+}, 1000);
+reset('task');
+</script>
+</body>
+</html>

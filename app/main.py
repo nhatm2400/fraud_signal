@@ -2,6 +2,7 @@ import hmac
 import json
 import logging
 import time
+from typing import Literal, Optional
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 
@@ -11,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import analyzer, config, db, radar, seed, vietqr
+from . import analyzer, config, db, radar, seed, transfer, vietqr
 
 log = logging.getLogger("fraudsignal")
 
@@ -53,6 +54,18 @@ class CheckIn(BaseModel):
     qr: str = Field("", max_length=512)
 
 
+class TransferIn(BaseModel):
+    acct: str = Field(pattern=r"^\d{6,19}$")
+    amount: int = Field(gt=0, le=500_000_000)
+    note: str = Field("", max_length=70)
+    answer: Optional[Literal[tuple(transfer.ANSWERS)]] = None
+    message: str = Field("", max_length=4000)
+
+
+class ScenarioIn(BaseModel):
+    name: Literal[tuple(transfer.SCENARIOS)]
+
+
 class ApproveIn(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     warning: str = Field(min_length=10, max_length=600)
@@ -61,6 +74,11 @@ class ApproveIn(BaseModel):
 @app.get("/")
 def index():
     return FileResponse(config.BASE / "static" / "index.html")
+
+
+@app.get("/vi")
+def wallet_page():
+    return FileResponse(config.BASE / "static" / "transfer.html")
 
 
 @app.get("/api/health")
@@ -120,6 +138,26 @@ def check(body: CheckIn, user: str = Depends(current_user)):
         except ValueError as err:
             raise HTTPException(422, f"Không đọc được mã QR: {err}") from err
     return analyzer.check_and_store(user, body.text, body.qr)
+
+
+@app.post("/api/transfer/scenario")
+def transfer_scenario(body: ScenarioIn, user: str = Depends(current_user)):
+    with db.connect() as c:
+        transfer.reset_wallet(c, user, body.name)
+    return {"ok": True}
+
+
+@app.post("/api/transfer/assess")
+def transfer_assess(body: TransferIn, user: str = Depends(current_user)):
+    with db.connect() as c:
+        return transfer.assess(c, user, body.acct, body.amount, body.note, body.answer, body.message)
+
+
+@app.post("/api/transfer/complete")
+def transfer_complete(body: TransferIn, user: str = Depends(current_user)):
+    with db.connect() as c:
+        transfer.record(c, user, body.acct, body.amount)
+    return {"ok": True}
 
 
 @app.post("/api/reset")

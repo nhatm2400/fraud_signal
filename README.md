@@ -22,6 +22,8 @@ copy .env.example .env      # rồi sửa .env: đổi SECRET_KEY, HASH_KEY, m�
 uvicorn app.main:app --reload --port 8000
 ```
 
+Mở http://localhost:8000/vi để chạy mô phỏng ví (màn điện thoại chuyển tiền và bảng hậu trường), hoặc http://localhost:8000 cho bàn chiến dịch và trang độ chính xác.
+
 Mở http://localhost:8000, đăng nhập bằng một tài khoản trong `DEMO_ACCOUNTS`. Không có `.env` thì tài khoản mặc định là `demo`/`demo`, chỉ để chạy trên máy.
 
 Chạy test: `python -m pytest -q`
@@ -66,6 +68,16 @@ python -m eval.perf                                              # tốc độ b
 - `data/dev.jsonl` là 22 mẫu khởi đầu do nhóm tự viết để chạy thử luồng, không phải tập test.
 - `data/test.jsonl` chưa có. Người không viết prompt soạn và khóa tập này (khoảng 200 mẫu: 100 lừa đảo viết lại từ cảnh báo công khai có link nguồn, 80 tin thật dễ nhầm, 20 tin chèn lệnh). Định dạng mỗi dòng giống `data/dev.jsonl`.
 - Số đo bàn chiến dịch chạy trên dữ liệu tổng hợp do chính nhóm sinh (seed khác bản demo) nên chỉ chứng minh cơ chế, không phải hiệu quả ngoài đời. Mốc "phát hiện" được ghi ngay lúc chạy, và có đếm cụm báo nhầm.
+
+## Luồng chuyển tiền trong ví (`/vi`, `app/transfer.py`)
+
+Ví gọi `POST /api/transfer/assess` khi người dùng bấm Tiếp tục. Bảng hậu trường hiện đúng kết quả máy chủ trả về.
+
+- Tầng 0, luật giao dịch (không AI): người nhận mới hay quen (từ 3 lần), số tiền so với trung vị lịch sử, chuỗi chuyển dồn dập cho cùng tài khoản trong 60 phút với số tiền tăng dần, lời nhắn kiểu "NAP NV", tài khoản nằm trong chiến dịch đã duyệt. Không vượt ngưỡng thì không hỏi gì.
+- Tầng 1, một câu hỏi (không AI): "Ai yêu cầu bạn chuyển khoản này?". Việc làm, công an/ngân hàng, người thân đổi số thì ra Dừng lại.
+- Tầng 2, đọc tin nhắn (AI): người dùng dán tin của người yêu cầu chuyển tiền; dùng lại toàn bộ luồng kiểm tra bên dưới và gom vào bàn chiến dịch theo cả số tài khoản nhận.
+- Luật gộp 3 tầng; AI chỉ nâng mức. Chuỗi chuyển dồn dập hoặc tài khoản trong chiến dịch đã duyệt thì Dừng lại dù người dùng trả lời gì.
+- Mỗi kịch bản nạp sẵn lịch sử của một ví giả (`SCENARIOS` trong `app/transfer.py`). Giao dịch hoàn tất được ghi vào lịch sử, nên chuyển tiếp cho cùng người sẽ thấy tầng 0 đổi.
 
 ## Cách hệ thống quyết định
 

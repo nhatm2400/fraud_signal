@@ -76,7 +76,7 @@ def _quote_ok(quote: str, hay: str) -> bool:
     return len(q) >= 8 and len(q.split()) >= 2 and q in hay
 
 
-def assess(text: str, qr_payload: str = "", extract=None, campaign_lookup=None) -> dict:
+def assess(text: str, qr_payload: str = "", extract=None, campaign_lookup=None, accounts: list = None) -> dict:
     """Hàm thuần, không ghi DB. extract(masked, qr) trả dict tín hiệu; mặc định là bộ offline."""
     t0 = time.perf_counter()
     text = unicodedata.normalize("NFC", text or "")
@@ -90,8 +90,9 @@ def assess(text: str, qr_payload: str = "", extract=None, campaign_lookup=None) 
         # Nội dung chuyển khoản cũng là chữ do kẻ gian viết: đưa vào cùng luồng che số, kiểm tra, trích tín hiệu.
         text += f"\n[Nội dung ghi trong mã QR]: {unicodedata.normalize('NFC', qr['purpose'])}"
     masked, entities = pii.mask(text)
-    if qr:
-        e = pii.entity("account", qr["account"])
+    # Số tài khoản lấy từ mã QR hoặc từ màn chuyển tiền của ví: nối cụm theo tài khoản dù tin không ghi số.
+    for acct in ([qr["account"]] if qr else []) + (accounts or []):
+        e = pii.entity("account", acct)
         if e["hash"] not in {x["hash"] for x in entities}:
             entities.append(e)
 
@@ -173,11 +174,12 @@ def _extractor(c, ws: str):
 
 
 def check_and_store(ws: str, text: str, qr_payload: str = "", created_at: str = None,
-                    synthetic: bool = False, truth: str = None, c=None) -> dict:
+                    synthetic: bool = False, truth: str = None, c=None, accounts: list = None) -> dict:
     def go(conn):
         res = assess(text, qr_payload,
                      extract=None if synthetic else _extractor(conn, ws),
-                     campaign_lookup=lambda sid, hashes: radar.match_approved(conn, ws, sid, hashes))
+                     campaign_lookup=lambda sid, hashes: radar.match_approved(conn, ws, sid, hashes),
+                     accounts=accounts)
         cur = conn.execute(
             "INSERT INTO checks(ws, created_at, masked_text, scenario_id, strength, level, signals, claimed_type, recipient,"
             " engine, latency_ms, tokens_in, tokens_out, synthetic, truth) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
