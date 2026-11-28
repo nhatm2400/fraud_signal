@@ -1,8 +1,8 @@
 # FraudSignal
 
-Phát hiện sớm chiến dịch lừa đảo từ chính câu hỏi của người dùng. Bài dự thi MoMo Tech Contest 2026, chủ đề Chống lừa đảo.
+Phát hiện sớm chiến dịch lừa đảo từ chính câu hỏi của người dùng.
 
-**Imagine the Future Workspace:** chỗ làm việc của chuyên viên chống gian lận, nơi AI đọc hàng nghìn lượt người dùng hỏi, đề xuất chiến dịch và soạn nháp cảnh báo, còn con người quyết định và chịu trách nhiệm. AI không bao giờ tự phát cảnh báo ra ngoài.
+Chỗ làm việc của chuyên viên chống gian lận, nơi AI đọc hàng nghìn lượt người dùng hỏi, đề xuất chiến dịch và soạn nháp cảnh báo, còn con người quyết định và chịu trách nhiệm. AI không bao giờ tự phát cảnh báo ra ngoài.
 
 Hai phía của cùng một hệ thống:
 
