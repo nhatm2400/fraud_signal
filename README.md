@@ -32,14 +32,11 @@ Dữ liệu mẫu trên bàn chiến dịch tự nạp khi đăng nhập lần �
 
 Mặc định `LLM_PROVIDER=offline`: hệ thống chỉ dùng bộ luật từ khóa, không gọi AI, không tốn tiền. Giao diện ghi rõ "Bộ luật dự phòng, không dùng AI" để không ai nhầm.
 
-## Bật AI qua Amazon Bedrock
+## Bật AI
 
-1. Trong AWS Console, mở Bedrock ở region bạn chọn, xin quyền dùng model (Model access) và chép đúng model ID hoặc inference profile ID.
-2. Đặt credential AWS như bình thường (`aws configure`, hoặc IAM role khi chạy trên AWS).
-3. Trong `.env`: `LLM_PROVIDER=bedrock`, `BEDROCK_MODEL_ID=<id vừa chép>`, `AWS_REGION=<region>`, và giá `PRICE_IN_PER_1K`, `PRICE_OUT_PER_1K` tra trên trang giá Bedrock để trang Độ chính xác tính được chi phí.
-4. Bật AWS Budgets cảnh báo ở 10, 15, 20 USD trước khi mở cho giám khảo.
+Dùng Gemini qua key Google AI Studio: trong `.env` đặt `LLM_PROVIDER=gemini`, `GEMINI_API_KEY=<key>`, và giá `PRICE_IN_PER_1K`, `PRICE_OUT_PER_1K` của model để trang Độ chính xác tính được chi phí. Model mặc định `gemini-3.1-flash-lite`, đổi bằng `GEMINI_MODEL`. Vẫn còn nhánh Amazon Bedrock (`LLM_PROVIDER=bedrock`, `BEDROCK_MODEL_ID`) nếu sau này có tài khoản AWS.
 
-Code gọi Converse API nên đổi model chỉ cần đổi `BEDROCK_MODEL_ID`. Chưa kiểm: credit AWS của nhóm có trả cho model bên thứ ba trên Bedrock hay không, cần gọi thử và xem Billing.
+Đưa lên mạng: xem [DEPLOY.md](DEPLOY.md).
 
 Hạn mức: mỗi tài khoản `LLM_DAILY_PER_ACCOUNT` lượt AI mỗi ngày, toàn hệ thống `LLM_DAILY_GLOBAL`. Hết hạn mức thì tự chuyển sang bộ luật và ghi rõ trên kết quả. Kết quả AI được lưu đệm theo nội dung đã che, nên bấm lại kịch bản mẫu không tốn thêm lượt.
 

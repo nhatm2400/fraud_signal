@@ -2,7 +2,7 @@
 
     python -m eval.run --data data/dev.jsonl --engine pipeline
     python -m eval.run --data data/test.jsonl --engine keyword        # baseline (a)
-    python -m eval.run --data data/test.jsonl --engine llm_zero_shot  # baseline (b), cần Bedrock
+    python -m eval.run --data data/test.jsonl --engine llm_zero_shot  # baseline (b), cần bật AI
 
 Mỗi dòng JSONL: {"id", "text", "qr" (tùy chọn), "label": "scam"|"legit", "scenario_id" (tùy chọn),
 "injection": true|false, "source": "link nguồn hoặc ghi chú"}.
@@ -36,7 +36,7 @@ def run(data_path: str, engine: str) -> dict:
     rows = [json.loads(line) for line in Path(data_path).read_text(encoding="utf-8").splitlines() if line.strip()]
     use_llm = engine == "pipeline" and config.llm_enabled()
     if engine == "llm_zero_shot" and not config.llm_enabled():
-        raise SystemExit("Baseline (b) cần LLM_PROVIDER=bedrock và BEDROCK_MODEL_ID")
+        raise SystemExit("Baseline (b) cần bật AI: LLM_PROVIDER=gemini + GEMINI_API_KEY, hoặc bedrock + BEDROCK_MODEL_ID")
     preds, lat, costs, errors = [], [], [], []
     quotes_total = quotes_dropped = sc_total = sc_ok = fallbacks = 0
     for r in rows:
@@ -100,7 +100,7 @@ def run(data_path: str, engine: str) -> dict:
         "kind": "checker", "dataset": dataset, "engine": name, "n": len(rows),
         "data_sha256": hashlib.sha256(Path(data_path).read_bytes()).hexdigest(),
         "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "model": config.BEDROCK_MODEL_ID if (use_llm or engine == "llm_zero_shot") else None,
+        "model": config.model_id() if (use_llm or engine == "llm_zero_shot") else None,
         "metrics": metrics, "errors": errors,
         "note": ("Tập tinh chỉnh do nhóm tự viết, không dùng để báo cáo." if dataset == "dev"
                  else "Nguồn từng mẫu ở cột source trong file dữ liệu. Mã sha256 để đối chiếu tập đã khóa."),

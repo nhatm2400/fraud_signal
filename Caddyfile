@@ -1,0 +1,5 @@
+# Caddy tự xin và gia hạn chứng chỉ HTTPS cho DOMAIN (đặt trong .env).
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy app:8000
+}

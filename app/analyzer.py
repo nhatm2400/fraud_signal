@@ -153,7 +153,7 @@ def _extractor(c, ws: str):
         if not config.llm_enabled():
             return llm.offline_extract(masked)
         qr_key = json.dumps({k: qr[k] for k in ("bank", "amount")} if qr else None)
-        key = hashlib.sha256(f"{config.BEDROCK_MODEL_ID}|{masked}|{qr_key}".encode()).hexdigest()
+        key = hashlib.sha256(f"{config.model_id()}|{masked}|{qr_key}".encode()).hexdigest()
         cached = db.cache_get(c, key)
         if cached:
             return {**json.loads(cached), "tokens_in": 0, "tokens_out": 0, "engine": "llm-cache"}
