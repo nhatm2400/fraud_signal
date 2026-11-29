@@ -177,10 +177,11 @@ def _clean(d: dict) -> dict:
 
 def with_floor(primary: dict, floor: dict) -> dict:
     """Bộ luật làm sàn: tín hiệu LLM bỏ sót mà luật bắt được thì vẫn giữ, để LLM không thể tự hạ mức."""
-    have = {s["type"] for s in primary["signals"]}
     out = dict(primary)
-    out["signals"] = primary["signals"] + [s for s in floor["signals"] if s["type"] not in have]
-    if primary["scenario"]["id"] == "none":
+    # Giữ cả tín hiệu của luật cùng loại: câu trích của LLM có thể bị loại vì không nguyên văn, khi đó câu của luật thay vào.
+    out["signals"] = primary["signals"] + floor["signals"]
+    if primary["scenario"]["id"] == "none" or (floor["scenario"]["strength"] == "strong"
+                                               and primary["scenario"]["strength"] != "strong"):
         out["scenario"] = floor["scenario"]
     if primary["claimed_identity"]["type"] == "unknown":
         out["claimed_identity"] = floor["claimed_identity"]

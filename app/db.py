@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS campaigns(
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, ws TEXT, at TEXT, actor TEXT, action TEXT, campaign_id INTEGER, note TEXT);
 CREATE TABLE IF NOT EXISTS usage(day TEXT, ws TEXT, calls INTEGER, PRIMARY KEY(day, ws));
 CREATE TABLE IF NOT EXISTS cache(key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS transfers(ws TEXT, at TEXT, acct_hash TEXT, amount INTEGER);
 """
 
 
@@ -44,7 +45,7 @@ def init(path: str = None):
 
 
 def wipe_workspace(c, ws: str):
-    for t in ("checks", "check_entities", "campaigns", "audit"):
+    for t in ("checks", "check_entities", "campaigns", "audit", "transfers"):
         c.execute(f"DELETE FROM {t} WHERE ws=?", (ws,))
 
 

@@ -19,3 +19,14 @@ def test_gemini_reads_answer_and_counts_thinking_tokens(monkeypatch):
     assert llm._converse("sys", "tin", 50) == ('{"level":"red"}', 120, 13)
     assert sent["key"] == "k" and config.GEMINI_MODEL in sent["url"]
     assert sent["body"]["generationConfig"]["maxOutputTokens"] == 50
+
+
+def test_floor_keeps_rule_quotes_and_strong_scenario():
+    from app import llm
+    primary = {"signals": [{"type": "threat", "quote": "câu AI viết lại"}],
+               "scenario": {"id": "mua_hang", "strength": "weak"}, "claimed_identity": {"type": "unknown"}}
+    floor = {"signals": [{"type": "threat", "quote": "nguyên văn"}, {"type": "advance_fee", "quote": "phí"}],
+             "scenario": {"id": "gia_cong_an", "strength": "strong"}, "claimed_identity": {"type": "police"}}
+    out = llm.with_floor(primary, floor)
+    assert [s["quote"] for s in out["signals"]] == ["câu AI viết lại", "nguyên văn", "phí"]
+    assert out["scenario"]["id"] == "gia_cong_an" and out["claimed_identity"]["type"] == "police"
