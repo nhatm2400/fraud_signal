@@ -35,7 +35,11 @@ DEMO_ACCOUNTS = dict(
     p.split(":", 1) for p in _env("DEMO_ACCOUNTS", "demo:demo").split(",") if ":" in p
 )
 
-LLM_PROVIDER = _env("LLM_PROVIDER", "offline")  # offline | bedrock
+LLM_PROVIDER = _env("LLM_PROVIDER", "offline")  # offline | gemini | bedrock
+# Gemini qua key Google AI Studio. Đổi model thì kiểm thinkingLevel model đó nhận (Gemini 2.5 không nhận).
+GEMINI_API_KEY = _env("GEMINI_API_KEY", "")
+GEMINI_MODEL = _env("GEMINI_MODEL", "gemini-3.1-flash-lite")
+GEMINI_THINKING = _env("GEMINI_THINKING", "minimal")
 BEDROCK_MODEL_ID = _env("BEDROCK_MODEL_ID", "")
 AWS_REGION = _env("AWS_REGION", "ap-southeast-1")
 LLM_DAILY_PER_ACCOUNT = int(_env("LLM_DAILY_PER_ACCOUNT", "150"))
@@ -54,5 +58,11 @@ CAMPAIGN_WINDOW_DAYS = 14  # chỉ gom với lượt hỏi trong khoảng này
 SCRIPT_SIMILARITY = 0.3    # Jaccard trên cặp từ để coi là cùng kịch bản viết sẵn
 
 
+def model_id() -> str:
+    return GEMINI_MODEL if LLM_PROVIDER == "gemini" else BEDROCK_MODEL_ID
+
+
 def llm_enabled() -> bool:
+    if LLM_PROVIDER == "gemini":
+        return bool(GEMINI_API_KEY)
     return LLM_PROVIDER == "bedrock" and bool(BEDROCK_MODEL_ID)
