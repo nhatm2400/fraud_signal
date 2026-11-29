@@ -1,0 +1,38 @@
+# Chạy trên máy chủ: docker compose up -d --build  (xem DEPLOY.md)
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Chỉ Caddy gọi được app (cổng 8000 không mở ra ngoài), nên tin header IP do Caddy gửi để chặn đăng nhập sai theo đúng IP người dùng.
+      FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      - app-data:/data
+      - ./eval/results:/srv/eval/results
+      - ./data:/srv/data:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Thiếu DOMAIN trong .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  app-data:
+  caddy-data:
+  caddy-config:

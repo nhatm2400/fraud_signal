@@ -1,7 +1,7 @@
-"""Hai bộ trích tín hiệu: LLM qua Amazon Bedrock (Converse API) và bộ luật từ khóa chạy offline.
+"""Hai bộ trích tín hiệu: LLM (Gemini qua Google AI Studio, hoặc Amazon Bedrock) và bộ luật từ khóa chạy offline.
 
 LLM chỉ trích tín hiệu, chọn kịch bản, nhận danh tính tự xưng. LLM không quyết định mức rủi ro.
-Bộ offline dùng khi chưa cấu hình Bedrock, khi hết hạn mức gọi, hoặc khi LLM lỗi.
+Bộ offline dùng khi chưa cấu hình AI, khi hết hạn mức gọi, hoặc khi LLM lỗi.
 """
 import json
 import re
@@ -74,13 +74,36 @@ def offline_extract(masked: str) -> dict:
     }
 
 
-# ---------- Bedrock ----------
+# ---------- LLM: Gemini hoặc Bedrock ----------
 
 _client = None
 
 
+def _gemini(system: str, user: str, max_tokens: int):
+    import httpx
+    r = httpx.post(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{config.GEMINI_MODEL}:generateContent",
+        headers={"x-goog-api-key": config.GEMINI_API_KEY}, timeout=15,
+        json={
+            "systemInstruction": {"parts": [{"text": system}]},
+            "contents": [{"role": "user", "parts": [{"text": user}]}],
+            # Không đặt temperature: Gemini 3 khuyên giữ mặc định. "minimal" gần như tắt suy luận, đỡ token và độ trễ.
+            "generationConfig": {"maxOutputTokens": max_tokens, "responseMimeType": "application/json",
+                                 "thinkingConfig": {"thinkingLevel": config.GEMINI_THINKING}},
+        })
+    r.raise_for_status()
+    d = r.json()
+    parts = (d.get("candidates") or [{}])[0].get("content", {}).get("parts", [])
+    text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+    u = d.get("usageMetadata", {})
+    # Token suy luận cũng tính tiền như token ra.
+    return text, u.get("promptTokenCount", 0), u.get("candidatesTokenCount", 0) + u.get("thoughtsTokenCount", 0)
+
+
 def _converse(system: str, user: str, max_tokens: int = 900):
     global _client
+    if config.LLM_PROVIDER == "gemini":
+        return _gemini(system, user, max_tokens)
     if _client is None:
         import boto3
         from botocore.config import Config
@@ -154,10 +177,11 @@ def _clean(d: dict) -> dict:
 
 def with_floor(primary: dict, floor: dict) -> dict:
     """Bộ luật làm sàn: tín hiệu LLM bỏ sót mà luật bắt được thì vẫn giữ, để LLM không thể tự hạ mức."""
-    have = {s["type"] for s in primary["signals"]}
     out = dict(primary)
-    out["signals"] = primary["signals"] + [s for s in floor["signals"] if s["type"] not in have]
-    if primary["scenario"]["id"] == "none":
+    # Giữ cả tín hiệu của luật cùng loại: câu trích của LLM có thể bị loại vì không nguyên văn, khi đó câu của luật thay vào.
+    out["signals"] = primary["signals"] + floor["signals"]
+    if primary["scenario"]["id"] == "none" or (floor["scenario"]["strength"] == "strong"
+                                               and primary["scenario"]["strength"] != "strong"):
         out["scenario"] = floor["scenario"]
     if primary["claimed_identity"]["type"] == "unknown":
         out["claimed_identity"] = floor["claimed_identity"]

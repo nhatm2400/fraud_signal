@@ -5,7 +5,7 @@
 Hai phép đo trên dữ liệu tổng hợp (seed 11) và 7 kịch bản mẫu:
 - Chỉ phần chấm (analyzer.assess): che số, đọc QR, trích tín hiệu bằng bộ luật, quyết mức. Không ghi DB.
 - Cả luồng (analyzer.check_and_store): như trên, cộng ghi SQLite và gom chiến dịch, một tiến trình ghi.
-Lượt có gọi AI chậm hơn nhiều và tốn tiền theo token; số đó đo riêng sau khi chọn model Bedrock.
+Lượt có gọi AI chậm hơn nhiều và tốn tiền theo token; số đó đo riêng sau khi chọn model.
 """
 import json
 import os

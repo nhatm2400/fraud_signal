@@ -3,7 +3,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (iso) => iso ? new Date(iso).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
 const LEVEL = { red: "Dừng lại", yellow: "Cẩn thận", white: "Chưa thấy dấu hiệu" };
-const ENGINE = { llm: "AI (Bedrock)", "llm-cache": "AI, kết quả đã lưu", offline: "Bộ luật dự phòng, không dùng AI" };
+const ENGINE = { llm: "AI", "llm-cache": "AI, kết quả đã lưu", offline: "Bộ luật dự phòng, không dùng AI" };
 const FALLBACK = { quota: "Đã hết hạn mức gọi AI hôm nay", llm_error: "AI lỗi, đã chuyển sang bộ luật" };
 const HOLDER = { individual: "đứng tên cá nhân", organization: "đứng tên tổ chức", unknown: "chưa tra được chủ tài khoản" };
 
@@ -40,6 +40,7 @@ $("#login-form").onsubmit = async (e) => {
   $("#login-error").textContent = "";
   try {
     const r = await api("/api/login", { method: "POST", body: JSON.stringify({ username: f.get("username"), password: f.get("password") }) });
+    if (new URLSearchParams(location.search).get("next") === "vi") { location.href = "/vi"; return; }
     showApp(r.user);
   } catch (err) { $("#login-error").textContent = err.message; }
 };

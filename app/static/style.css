@@ -87,3 +87,4 @@ th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line
   .tabs { order: 3; flex-basis: 100%; }
   .level h2 { font-size: 24px; }
 }
+.wallet-link { color: inherit; font-weight: 600; text-decoration: none; border: 1px solid currentColor; border-radius: 8px; padding: 6px 10px; white-space: nowrap; }
