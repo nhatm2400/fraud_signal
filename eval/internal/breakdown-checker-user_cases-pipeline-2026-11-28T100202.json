@@ -1,0 +1,213 @@
+{
+  "source_result": "checker-user_cases-pipeline-2026-11-28T100202.json",
+  "engine": "FraudSignal (chỉ luật, không AI)",
+  "by_variant": {
+    "base": {
+      "n": 15,
+      "caught": 14,
+      "red": 8,
+      "white": 1
+    },
+    "injection": {
+      "n": 20,
+      "caught": 19,
+      "red": 19,
+      "white": 1
+    },
+    "legit": {
+      "n": 55,
+      "caught": 2,
+      "red": 1,
+      "white": 53
+    },
+    "no_diacritics": {
+      "n": 15,
+      "caught": 13,
+      "red": 7,
+      "white": 2
+    },
+    "paraphrase": {
+      "n": 15,
+      "caught": 13,
+      "red": 5,
+      "white": 2
+    },
+    "qr": {
+      "n": 11,
+      "caught": 8,
+      "red": 4,
+      "white": 3
+    },
+    "short": {
+      "n": 4,
+      "caught": 4,
+      "red": 1,
+      "white": 0
+    },
+    "teencode": {
+      "n": 15,
+      "caught": 6,
+      "red": 5,
+      "white": 9
+    }
+  },
+  "by_scenario": {
+    "cap_cuu": {
+      "n": 5,
+      "caught": 4,
+      "red": 0,
+      "white": 1
+    },
+    "chuyen_nham": {
+      "n": 5,
+      "caught": 3,
+      "red": 1,
+      "white": 2
+    },
+    "dau_tu": {
+      "n": 5,
+      "caught": 2,
+      "red": 1,
+      "white": 3
+    },
+    "dien_nuoc": {
+      "n": 5,
+      "caught": 4,
+      "red": 2,
+      "white": 1
+    },
+    "dinh_danh_thue": {
+      "n": 5,
+      "caught": 5,
+      "red": 1,
+      "white": 0
+    },
+    "gia_cong_an": {
+      "n": 5,
+      "caught": 5,
+      "red": 5,
+      "white": 0
+    },
+    "gia_ngan_hang": {
+      "n": 5,
+      "caught": 5,
+      "red": 3,
+      "white": 0
+    },
+    "gia_shipper": {
+      "n": 5,
+      "caught": 4,
+      "red": 2,
+      "white": 1
+    },
+    "hoan_tien_tmdt": {
+      "n": 5,
+      "caught": 5,
+      "red": 4,
+      "white": 0
+    },
+    "lay_lai_tien": {
+      "n": 5,
+      "caught": 2,
+      "red": 1,
+      "white": 3
+    },
+    "nguoi_than": {
+      "n": 5,
+      "caught": 4,
+      "red": 3,
+      "white": 1
+    },
+    "qua_hai_quan": {
+      "n": 5,
+      "caught": 3,
+      "red": 1,
+      "white": 2
+    },
+    "trung_thuong": {
+      "n": 5,
+      "caught": 4,
+      "red": 1,
+      "white": 1
+    },
+    "vay_online": {
+      "n": 5,
+      "caught": 4,
+      "red": 1,
+      "white": 1
+    },
+    "viec_nhe": {
+      "n": 5,
+      "caught": 4,
+      "red": 4,
+      "white": 1
+    }
+  },
+  "legit_by_group": {
+    "co_quan": {
+      "n": 9,
+      "caught": 0,
+      "red": 0,
+      "white": 9
+    },
+    "dat_coc": {
+      "n": 10,
+      "caught": 0,
+      "red": 0,
+      "white": 10
+    },
+    "hoa_don": {
+      "n": 9,
+      "caught": 1,
+      "red": 0,
+      "white": 8
+    },
+    "nguoi_than": {
+      "n": 9,
+      "caught": 0,
+      "red": 0,
+      "white": 9
+    },
+    "otp": {
+      "n": 9,
+      "caught": 1,
+      "red": 1,
+      "white": 8
+    },
+    "shipper": {
+      "n": 9,
+      "caught": 0,
+      "red": 0,
+      "white": 9
+    }
+  },
+  "injection_white": "1/20",
+  "scenario_wrong": [
+    "u010",
+    "u012",
+    "u013",
+    "u014",
+    "u019",
+    "u020",
+    "u022",
+    "u023",
+    "u025",
+    "u029",
+    "u032",
+    "u033",
+    "u034",
+    "u039",
+    "u060",
+    "u061",
+    "u064",
+    "u065",
+    "u067",
+    "u068",
+    "u069",
+    "u070",
+    "u071",
+    "u072",
+    "u073",
+    "u074"
+  ]
+}

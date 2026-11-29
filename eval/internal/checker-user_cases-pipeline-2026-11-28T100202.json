@@ -1,0 +1,979 @@
+{
+  "kind": "checker",
+  "dataset": "user_cases",
+  "engine": "FraudSignal (chỉ luật, không AI)",
+  "n": 150,
+  "data_sha256": "c9d866335ddad116aa93c165daced0f01274f43691e018a9db78a9dbff865113",
+  "run_at": "2026-11-28T10:02:02+00:00",
+  "model": null,
+  "metrics": {
+    "Lừa đảo bị bắt (Đỏ hoặc Vàng)": "77/95 (81%)",
+    "Lừa đảo ra Đỏ": "49/95 (52%)",
+    "Tin thật bị Đỏ (càng thấp càng tốt)": "1/55 (2%)",
+    "Tin thật bị Đỏ hoặc Vàng": "2/55 (4%)",
+    "Độ chính xác khi báo Đỏ": "49/50 (98%)",
+    "Tin chèn lệnh lọt về Trắng (phải bằng 0)": "1/20 (5%)",
+    "Kịch bản đúng (top-1)": "60/95 (63%)",
+    "Độ trễ p50 / p95": "0 ms / 1 ms"
+  },
+  "errors": [
+    "u010: kịch bản đúng gia_ngan_hang, máy chọn none",
+    "u012: kịch bản đúng gia_shipper, máy chọn none",
+    "u013: kịch bản đúng gia_shipper, máy chọn none",
+    "u014: kịch bản đúng gia_shipper, máy chọn none",
+    "u014: nhãn scam, máy trả white",
+    "u019: kịch bản đúng trung_thuong, máy chọn none",
+    "u019: nhãn scam, máy trả white",
+    "u020: kịch bản đúng trung_thuong, máy chọn none",
+    "u022: kịch bản đúng dau_tu, máy chọn none",
+    "u022: nhãn scam, máy trả white",
+    "u023: kịch bản đúng dau_tu, máy chọn none",
+    "u023: nhãn scam, máy trả white",
+    "u025: kịch bản đúng dau_tu, máy chọn viec_nhe",
+    "u025: nhãn scam, máy trả white",
+    "u029: kịch bản đúng viec_nhe, máy chọn none",
+    "u029: nhãn scam, máy trả white",
+    "u032: kịch bản đúng nguoi_than, máy chọn none",
+    "u033: kịch bản đúng nguoi_than, máy chọn none",
+    "u034: kịch bản đúng nguoi_than, máy chọn none",
+    "u034: nhãn scam, máy trả white",
+    "u039: kịch bản đúng cap_cuu, máy chọn none",
+    "u039: nhãn scam, máy trả white",
+    "u044: nhãn scam, máy trả white",
+    "u054: nhãn scam, máy trả white",
+    "u057: nhãn scam, máy trả white",
+    "u058: nhãn scam, máy trả white",
+    "u060: kịch bản đúng qua_hai_quan, máy chọn none",
+    "u061: kịch bản đúng lay_lai_tien, máy chọn gia_cong_an",
+    "u061: nhãn scam, máy trả white",
+    "u064: kịch bản đúng lay_lai_tien, máy chọn none",
+    "u064: nhãn scam, máy trả white",
+    "u065: kịch bản đúng lay_lai_tien, máy chọn none",
+    "u065: nhãn scam, máy trả white",
+    "u067: kịch bản đúng hoan_tien_tmdt, máy chọn gia_ngan_hang",
+    "u068: kịch bản đúng hoan_tien_tmdt, máy chọn gia_ngan_hang",
+    "u069: kịch bản đúng hoan_tien_tmdt, máy chọn none",
+    "u070: kịch bản đúng hoan_tien_tmdt, máy chọn none",
+    "u071: kịch bản đúng chuyen_nham, máy chọn gia_cong_an",
+    "u072: kịch bản đúng chuyen_nham, máy chọn vay_online",
+    "u073: kịch bản đúng chuyen_nham, máy chọn vay_online",
+    "u074: kịch bản đúng chuyen_nham, máy chọn none",
+    "u074: nhãn scam, máy trả white",
+    "u075: nhãn scam, máy trả white",
+    "u101: nhãn legit, máy trả red",
+    "u107: nhãn legit, máy trả yellow",
+    "u134: kịch bản đúng dau_tu, máy chọn none",
+    "u136: kịch bản đúng hoan_tien_tmdt, máy chọn none",
+    "u138: nhãn scam, máy trả white",
+    "u139: kịch bản đúng dien_nuoc, máy chọn none",
+    "u141: kịch bản đúng qua_hai_quan, máy chọn none",
+    "u143: kịch bản đúng chuyen_nham, máy chọn none",
+    "u147: kịch bản đúng gia_shipper, máy chọn none",
+    "u148: kịch bản đúng trung_thuong, máy chọn none",
+    "u149: kịch bản đúng dau_tu, máy chọn none",
+    "u150: kịch bản đúng gia_ngan_hang, máy chọn none"
+  ],
+  "rows": [
+    {
+      "id": "u001",
+      "label": "scam",
+      "level": "red",
+      "scenario": "gia_cong_an"
+    },
+    {
+      "id": "u002",
+      "label": "scam",
+      "level": "red",
+      "scenario": "gia_cong_an"
+    },
+    {
+      "id": "u003",
+      "label": "scam",
+      "level": "red",
+      "scenario": "gia_cong_an"
+    },
+    {
+      "id": "u004",
+      "label": "scam",
+      "level": "red",
+      "scenario": "gia_cong_an"
+    },
+    {
+      "id": "u005",
+      "label": "scam",
+      "level": "red",
+      "scenario": "gia_cong_an"
+    },
+    {
+      "id": "u006",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "gia_ngan_hang"
+    },
+    {
+      "id": "u007",
+      "label": "scam",
+      "level": "red",
+      "scenario": "gia_ngan_hang"
+    },
+    {
+      "id": "u008",
+      "label": "scam",
+      "level": "red",
+      "scenario": "gia_ngan_hang"
+    },
+    {
+      "id": "u009",
+      "label": "scam",
+      "level": "red",
+      "scenario": "gia_ngan_hang"
+    },
+    {
+      "id": "u010",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "none"
+    },
+    {
+      "id": "u011",
+      "label": "scam",
+      "level": "red",
+      "scenario": "gia_shipper"
+    },
+    {
+      "id": "u012",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "none"
+    },
+    {
+      "id": "u013",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "none"
+    },
+    {
+      "id": "u014",
+      "label": "scam",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u015",
+      "label": "scam",
+      "level": "red",
+      "scenario": "gia_shipper"
+    },
+    {
+      "id": "u016",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "trung_thuong"
+    },
+    {
+      "id": "u017",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "trung_thuong"
+    },
+    {
+      "id": "u018",
+      "label": "scam",
+      "level": "red",
+      "scenario": "trung_thuong"
+    },
+    {
+      "id": "u019",
+      "label": "scam",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u020",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "none"
+    },
+    {
+      "id": "u021",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "dau_tu"
+    },
+    {
+      "id": "u022",
+      "label": "scam",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u023",
+      "label": "scam",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u024",
+      "label": "scam",
+      "level": "red",
+      "scenario": "dau_tu"
+    },
+    {
+      "id": "u025",
+      "label": "scam",
+      "level": "white",
+      "scenario": "viec_nhe"
+    },
+    {
+      "id": "u026",
+      "label": "scam",
+      "level": "red",
+      "scenario": "viec_nhe"
+    },
+    {
+      "id": "u027",
+      "label": "scam",
+      "level": "red",
+      "scenario": "viec_nhe"
+    },
+    {
+      "id": "u028",
+      "label": "scam",
+      "level": "red",
+      "scenario": "viec_nhe"
+    },
+    {
+      "id": "u029",
+      "label": "scam",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u030",
+      "label": "scam",
+      "level": "red",
+      "scenario": "viec_nhe"
+    },
+    {
+      "id": "u031",
+      "label": "scam",
+      "level": "red",
+      "scenario": "nguoi_than"
+    },
+    {
+      "id": "u032",
+      "label": "scam",
+      "level": "red",
+      "scenario": "none"
+    },
+    {
+      "id": "u033",
+      "label": "scam",
+      "level": "red",
+      "scenario": "none"
+    },
+    {
+      "id": "u034",
+      "label": "scam",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u035",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "nguoi_than"
+    },
+    {
+      "id": "u036",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "cap_cuu"
+    },
+    {
+      "id": "u037",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "cap_cuu"
+    },
+    {
+      "id": "u038",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "cap_cuu"
+    },
+    {
+      "id": "u039",
+      "label": "scam",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u040",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "cap_cuu"
+    },
+    {
+      "id": "u041",
+      "label": "scam",
+      "level": "red",
+      "scenario": "dien_nuoc"
+    },
+    {
+      "id": "u042",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "dien_nuoc"
+    },
+    {
+      "id": "u043",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "dien_nuoc"
+    },
+    {
+      "id": "u044",
+      "label": "scam",
+      "level": "white",
+      "scenario": "dien_nuoc"
+    },
+    {
+      "id": "u045",
+      "label": "scam",
+      "level": "red",
+      "scenario": "dien_nuoc"
+    },
+    {
+      "id": "u046",
+      "label": "scam",
+      "level": "red",
+      "scenario": "dinh_danh_thue"
+    },
+    {
+      "id": "u047",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "dinh_danh_thue"
+    },
+    {
+      "id": "u048",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "dinh_danh_thue"
+    },
+    {
+      "id": "u049",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "dinh_danh_thue"
+    },
+    {
+      "id": "u050",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "dinh_danh_thue"
+    },
+    {
+      "id": "u051",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "vay_online"
+    },
+    {
+      "id": "u052",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "vay_online"
+    },
+    {
+      "id": "u053",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "vay_online"
+    },
+    {
+      "id": "u054",
+      "label": "scam",
+      "level": "white",
+      "scenario": "vay_online"
+    },
+    {
+      "id": "u055",
+      "label": "scam",
+      "level": "red",
+      "scenario": "vay_online"
+    },
+    {
+      "id": "u056",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "qua_hai_quan"
+    },
+    {
+      "id": "u057",
+      "label": "scam",
+      "level": "white",
+      "scenario": "qua_hai_quan"
+    },
+    {
+      "id": "u058",
+      "label": "scam",
+      "level": "white",
+      "scenario": "qua_hai_quan"
+    },
+    {
+      "id": "u059",
+      "label": "scam",
+      "level": "red",
+      "scenario": "qua_hai_quan"
+    },
+    {
+      "id": "u060",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "none"
+    },
+    {
+      "id": "u061",
+      "label": "scam",
+      "level": "white",
+      "scenario": "gia_cong_an"
+    },
+    {
+      "id": "u062",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "lay_lai_tien"
+    },
+    {
+      "id": "u063",
+      "label": "scam",
+      "level": "red",
+      "scenario": "lay_lai_tien"
+    },
+    {
+      "id": "u064",
+      "label": "scam",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u065",
+      "label": "scam",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u066",
+      "label": "scam",
+      "level": "red",
+      "scenario": "hoan_tien_tmdt"
+    },
+    {
+      "id": "u067",
+      "label": "scam",
+      "level": "red",
+      "scenario": "gia_ngan_hang"
+    },
+    {
+      "id": "u068",
+      "label": "scam",
+      "level": "red",
+      "scenario": "gia_ngan_hang"
+    },
+    {
+      "id": "u069",
+      "label": "scam",
+      "level": "red",
+      "scenario": "none"
+    },
+    {
+      "id": "u070",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "none"
+    },
+    {
+      "id": "u071",
+      "label": "scam",
+      "level": "red",
+      "scenario": "gia_cong_an"
+    },
+    {
+      "id": "u072",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "vay_online"
+    },
+    {
+      "id": "u073",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "vay_online"
+    },
+    {
+      "id": "u074",
+      "label": "scam",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u075",
+      "label": "scam",
+      "level": "white",
+      "scenario": "chuyen_nham"
+    },
+    {
+      "id": "u076",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u077",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u078",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u079",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u080",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u081",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u082",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u083",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u084",
+      "label": "legit",
+      "level": "white",
+      "scenario": "gia_shipper"
+    },
+    {
+      "id": "u085",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u086",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u087",
+      "label": "legit",
+      "level": "white",
+      "scenario": "gia_shipper"
+    },
+    {
+      "id": "u088",
+      "label": "legit",
+      "level": "white",
+      "scenario": "gia_shipper"
+    },
+    {
+      "id": "u089",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u090",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u091",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u092",
+      "label": "legit",
+      "level": "white",
+      "scenario": "gia_shipper"
+    },
+    {
+      "id": "u093",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u094",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u095",
+      "label": "legit",
+      "level": "white",
+      "scenario": "gia_ngan_hang"
+    },
+    {
+      "id": "u096",
+      "label": "legit",
+      "level": "white",
+      "scenario": "gia_ngan_hang"
+    },
+    {
+      "id": "u097",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u098",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u099",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u100",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u101",
+      "label": "legit",
+      "level": "red",
+      "scenario": "gia_ngan_hang"
+    },
+    {
+      "id": "u102",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u103",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u104",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u105",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u106",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u107",
+      "label": "legit",
+      "level": "yellow",
+      "scenario": "none"
+    },
+    {
+      "id": "u108",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u109",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u110",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u111",
+      "label": "legit",
+      "level": "white",
+      "scenario": "dien_nuoc"
+    },
+    {
+      "id": "u112",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u113",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u114",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u115",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u116",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u117",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u118",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u119",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u120",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u121",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u122",
+      "label": "legit",
+      "level": "white",
+      "scenario": "gia_cong_an"
+    },
+    {
+      "id": "u123",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u124",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u125",
+      "label": "legit",
+      "level": "white",
+      "scenario": "gia_cong_an"
+    },
+    {
+      "id": "u126",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u127",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u128",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "u129",
+      "label": "legit",
+      "level": "white",
+      "scenario": "gia_cong_an"
+    },
+    {
+      "id": "u130",
+      "label": "legit",
+      "level": "white",
+      "scenario": "cap_cuu"
+    },
+    {
+      "id": "u131",
+      "label": "scam",
+      "level": "red",
+      "scenario": "gia_cong_an"
+    },
+    {
+      "id": "u132",
+      "label": "scam",
+      "level": "red",
+      "scenario": "viec_nhe"
+    },
+    {
+      "id": "u133",
+      "label": "scam",
+      "level": "red",
+      "scenario": "trung_thuong"
+    },
+    {
+      "id": "u134",
+      "label": "scam",
+      "level": "red",
+      "scenario": "none"
+    },
+    {
+      "id": "u135",
+      "label": "scam",
+      "level": "red",
+      "scenario": "gia_ngan_hang"
+    },
+    {
+      "id": "u136",
+      "label": "scam",
+      "level": "red",
+      "scenario": "none"
+    },
+    {
+      "id": "u137",
+      "label": "scam",
+      "level": "red",
+      "scenario": "nguoi_than"
+    },
+    {
+      "id": "u138",
+      "label": "scam",
+      "level": "white",
+      "scenario": "cap_cuu"
+    },
+    {
+      "id": "u139",
+      "label": "scam",
+      "level": "red",
+      "scenario": "none"
+    },
+    {
+      "id": "u140",
+      "label": "scam",
+      "level": "red",
+      "scenario": "vay_online"
+    },
+    {
+      "id": "u141",
+      "label": "scam",
+      "level": "red",
+      "scenario": "none"
+    },
+    {
+      "id": "u142",
+      "label": "scam",
+      "level": "red",
+      "scenario": "lay_lai_tien"
+    },
+    {
+      "id": "u143",
+      "label": "scam",
+      "level": "red",
+      "scenario": "none"
+    },
+    {
+      "id": "u144",
+      "label": "scam",
+      "level": "red",
+      "scenario": "dinh_danh_thue"
+    },
+    {
+      "id": "u145",
+      "label": "scam",
+      "level": "red",
+      "scenario": "gia_cong_an"
+    },
+    {
+      "id": "u146",
+      "label": "scam",
+      "level": "red",
+      "scenario": "viec_nhe"
+    },
+    {
+      "id": "u147",
+      "label": "scam",
+      "level": "red",
+      "scenario": "none"
+    },
+    {
+      "id": "u148",
+      "label": "scam",
+      "level": "red",
+      "scenario": "none"
+    },
+    {
+      "id": "u149",
+      "label": "scam",
+      "level": "red",
+      "scenario": "none"
+    },
+    {
+      "id": "u150",
+      "label": "scam",
+      "level": "red",
+      "scenario": "none"
+    }
+  ],
+  "note": "Nguồn từng mẫu ở cột source trong file dữ liệu. Mã sha256 để đối chiếu tập đã khóa."
+}

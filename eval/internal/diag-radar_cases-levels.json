@@ -1,0 +1,54 @@
+{
+  "kind": "diagnostic",
+  "dataset": "radar_cases",
+  "engine": "Bộ trích offline (analyzer.assess, không ghi DB)",
+  "run_at": "2026-11-28T10:02:47+00:00",
+  "levels_by_truth": {
+    "dat_coc_gia": {
+      "white": 20
+    },
+    "gia_cong_an_moi": {
+      "red": 20
+    },
+    "hoan_tien_san": {
+      "red": 14,
+      "yellow": 6
+    },
+    "lam_nhiem_vu": {
+      "red": 2,
+      "yellow": 12,
+      "white": 6
+    },
+    "legit": {
+      "white": 38,
+      "yellow": 1,
+      "red": 1
+    }
+  },
+  "scenario_by_truth": {
+    "dat_coc_gia": {
+      "none": 20
+    },
+    "gia_cong_an_moi": {
+      "gia_cong_an": 20
+    },
+    "hoan_tien_san": {
+      "gia_ngan_hang": 7,
+      "none": 6,
+      "hoan_tien_tmdt": 7
+    },
+    "lam_nhiem_vu": {
+      "viec_nhe": 14,
+      "none": 6
+    },
+    "legit": {
+      "cap_cuu": 1,
+      "none": 31,
+      "gia_cong_an": 1,
+      "gia_shipper": 3,
+      "dien_nuoc": 1,
+      "gia_ngan_hang": 3
+    }
+  },
+  "note": "Chỉ để giải thích kết quả radar-radar_cases.json: lượt Trắng không tạo cụm mới (radar.assign)."
+}
