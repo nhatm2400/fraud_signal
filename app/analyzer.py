@@ -81,6 +81,10 @@ def _actions(level: str, scenario_id: str) -> list:
     return first + verify + ["Gọi lại qua số bạn tự tra, không dùng số có trong tin nhắn."]
 
 
+def _cost(tin: int, tout: int) -> float:
+    return round((tin * config.PRICE_IN_PER_1K + tout * config.PRICE_OUT_PER_1K) / 1000, 7)
+
+
 def _quote_ok(quote: str, hay: str) -> bool:
     q = squash(unicodedata.normalize("NFC", quote))
     return len(q) >= 8 and len(re.findall(r"[^\W\d_]+", q)) >= 2 and q in hay
@@ -106,32 +110,68 @@ def assess(text: str, qr_payload: str = "", extract=None, campaign_lookup=None, 
         if e["hash"] not in {x["hash"] for x in entities}:
             entities.append(e)
 
-    floor = llm.offline_extract(masked)
-    ext = extract(masked, qr) if extract else floor
-    if ext.get("engine", "offline") != "offline":
-        ext = llm.with_floor(ext, floor)
-
-    hay, kept, seen, dropped = squash(masked), [], set(), 0
-    for s in ext["signals"]:
-        if s["type"] in seen:
-            continue
-        if _quote_ok(s["quote"], hay):
-            kept.append(s)
-            seen.add(s["type"])
-        else:
-            dropped += 1
+    hay = squash(masked)
+    hashes = [e["hash"] for e in entities if not (e["kind"] == "domain" and e["display"] in radar.COMMON_DOMAINS)]
     folded, pos = rule_text(masked)
     m = CHECKER.search(folded)
-    if m and "checker_manipulation" not in seen:
-        kept.append({"type": "checker_manipulation", "quote": clause_at(masked, pos[m.start()], pos[m.end() - 1] + 1)})
+    checker = {"type": "checker_manipulation", "quote": clause_at(masked, pos[m.start()], pos[m.end() - 1] + 1)} if m else None
 
-    scenario = ext["scenario"]
-    rcp = recipient.check(qr, ext["claimed_identity"]) if qr else None
-    hashes = [e["hash"] for e in entities if not (e["kind"] == "domain" and e["display"] in radar.COMMON_DOMAINS)]
-    hit = campaign_lookup(scenario["id"], hashes) if campaign_lookup else None
-    if hit and not hit["entity_match"] and not kept:
-        hit = None  # chỉ cảnh báo theo kịch bản khi tin có ít nhất một dấu hiệu
-    level, reasons = decide(kept, scenario, rcp, hit, qr["crc_ok"] if qr else True)
+    def judge(ext):
+        kept, seen, dropped = [], set(), 0
+        for s in ext["signals"]:
+            if s["type"] in seen:
+                continue
+            if _quote_ok(s["quote"], hay):
+                kept.append(s)
+                seen.add(s["type"])
+            else:
+                dropped += 1
+        if checker and "checker_manipulation" not in seen:
+            kept.append(checker)
+        scenario = ext["scenario"]
+        rcp = recipient.check(qr, ext["claimed_identity"]) if qr else None
+        hit = campaign_lookup(scenario["id"], hashes) if campaign_lookup else None
+        if hit and not hit["entity_match"] and not kept:
+            hit = None  # chỉ cảnh báo theo kịch bản khi tin có ít nhất một dấu hiệu
+        level, reasons = decide(kept, scenario, rcp, hit, qr["crc_ok"] if qr else True)
+        return kept, dropped, scenario, rcp, hit, level, reasons
+
+    t1 = time.perf_counter()
+    floor = llm.offline_extract(masked)
+    first = judge(floor)
+    rules_ms = (time.perf_counter() - t1) * 1000
+    trace = [
+        {"step": "Che dữ liệu cá nhân", "by": "Máy chủ, không dùng AI", "ms": round((t1 - t0) * 1000, 1), "cost_usd": 0,
+         "detail": f"Che {len(entities)} số tài khoản, số điện thoại, email, tên miền. Chỉ lưu mã băm và 4 số cuối."
+                   + (f" Đọc mã VietQR: {qr['bank']}, CRC {'đúng' if qr['crc_ok'] else 'sai'}." if qr else "")},
+        {"step": "Bộ luật", "by": "Máy chủ, không dùng AI", "ms": round(rules_ms, 1), "cost_usd": 0,
+         "detail": f"{len(first[0])} dấu hiệu, mức theo luật: {LEVELS[first[5]]}."},
+    ]
+    # Luật đã ra Đỏ thì AI không đổi được kết quả (AI không hạ mức): bỏ qua lượt gọi để tiết kiệm.
+    if extract and first[5] == "red":
+        ext, verdict = {**floor, "engine": "rules", "fallback_reason": "rules_red"}, first
+    else:
+        t2 = time.perf_counter()
+        ext = extract(masked, qr) if extract else floor
+        if ext.get("engine", "offline") != "offline":
+            ext = llm.with_floor(ext, floor)
+        verdict = judge(ext) if extract else first
+        if extract:
+            tin, tout = ext.get("tokens_in", 0), ext.get("tokens_out", 0)
+            trace.append({"step": "AI đọc tin", "by": f"{config.model_id() or 'AI'}, chỉ thấy bản đã che số",
+                          "ms": round((time.perf_counter() - t2) * 1000, 1), "cost_usd": _cost(tin, tout),
+                          "detail": {"llm": f"{tin} token vào, {tout} token ra. AI chỉ trích dấu hiệu và chọn kịch bản, không quyết mức.",
+                                     "llm-cache": "Tin này đã có kết quả AI lưu sẵn, không gọi lại.",
+                                     }.get(ext.get("engine"), "Không gọi AI: "
+                                           + {"quota": "hết hạn mức hôm nay.", "llm_error": "AI lỗi, dùng bộ luật."}
+                                           .get(ext.get("fallback_reason"), "chưa cấu hình AI."))})
+    if ext.get("fallback_reason") == "rules_red":
+        trace.append({"step": "AI đọc tin", "by": "Bỏ qua", "ms": 0, "cost_usd": 0,
+                      "detail": "Bộ luật đã ra Đỏ, AI không hạ được mức nên không cần gọi. Tiết kiệm một lượt gọi AI."})
+    kept, dropped, scenario, rcp, hit, level, reasons = verdict
+    trace.append({"step": "Luật quyết mức", "by": "Máy chủ, không dùng AI", "ms": 0, "cost_usd": 0,
+                  "detail": f"{LEVELS[level]}. " + (" ".join(reasons) or "Không luật cảnh báo nào khớp.")
+                            + (f" Bỏ {dropped} câu trích AI đưa ra không có trong tin." if dropped else "")})
     sc = BY_ID.get(scenario["id"])
     tin, tout = ext.get("tokens_in", 0), ext.get("tokens_out", 0)
     return {
@@ -154,7 +194,8 @@ def assess(text: str, qr_payload: str = "", extract=None, campaign_lookup=None, 
         "dropped_quotes": dropped,
         "tokens_in": tin,
         "tokens_out": tout,
-        "cost_usd": round((tin * config.PRICE_IN_PER_1K + tout * config.PRICE_OUT_PER_1K) / 1000, 6),
+        "cost_usd": _cost(tin, tout),
+        "trace": trace,
         "latency_ms": int((time.perf_counter() - t0) * 1000),
     }
 
@@ -215,6 +256,13 @@ def check_and_store(ws: str, text: str, qr_payload: str = "", created_at: str = 
                          [(check_id, ws, e["kind"], e["hash"], e["display"]) for e in res["entities"]])
         res["check_id"] = check_id
         res["campaign_id"] = radar.assign(conn, ws, check_id)
+        if res["campaign_id"]:
+            n = conn.execute("SELECT COUNT(*) FROM checks WHERE campaign_id=?", (res["campaign_id"],)).fetchone()[0]
+            res["trace"].append({"step": "Bàn chiến dịch", "by": "Máy chủ, không dùng AI", "ms": 0, "cost_usd": 0,
+                                 "detail": (f"Gom vào cụm #{res['campaign_id']} cùng {n - 1} lượt hỏi khác "
+                                            "(cùng kịch bản và câu chữ, hoặc cùng tài khoản nhận)." if n > 1 else
+                                            f"Mở cụm #{res['campaign_id']}, chờ thêm lượt hỏi giống để thành chiến dịch.")
+                                           + " Chuyên viên duyệt rồi mới cảnh báo hàng loạt."})
         res.pop("entities")
         return res
 

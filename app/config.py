@@ -44,9 +44,11 @@ BEDROCK_MODEL_ID = _env("BEDROCK_MODEL_ID", "")
 AWS_REGION = _env("AWS_REGION", "ap-southeast-1")
 LLM_DAILY_PER_ACCOUNT = int(_env("LLM_DAILY_PER_ACCOUNT", "150"))
 LLM_DAILY_GLOBAL = int(_env("LLM_DAILY_GLOBAL", "300"))
-# Giá USD cho 1.000 token, tra theo model và region trên trang giá Bedrock rồi điền vào.
-PRICE_IN_PER_1K = float(_env("PRICE_IN_PER_1K", "0"))
-PRICE_OUT_PER_1K = float(_env("PRICE_OUT_PER_1K", "0"))
+# Giá USD cho 1.000 token. Mặc định là giá trả phí của gemini-3.1-flash-lite (0,25 / 1,50 USD mỗi 1 triệu token,
+# tra ngày 28/11/2026); đổi model thì điền lại.
+PRICE_IN_PER_1K = float(_env("PRICE_IN_PER_1K", "0.00025"))
+PRICE_OUT_PER_1K = float(_env("PRICE_OUT_PER_1K", "0.0015"))
+USD_VND = float(_env("USD_VND", "26000"))  # chỉ để hiển thị ước tính
 
 VIETQR_LOOKUP_URL = _env("VIETQR_LOOKUP_URL", "")
 VIETQR_CLIENT_ID = _env("VIETQR_CLIENT_ID", "")

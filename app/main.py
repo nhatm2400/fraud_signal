@@ -220,3 +220,24 @@ def accuracy(user: str = Depends(current_user)):
             continue
         latest[(r.get("kind"), r.get("dataset"), r.get("engine"))] = r
     return list(latest.values())
+
+
+@app.get("/api/cost")
+def cost(user: str = Depends(current_user)):
+    """Chi phí thật của các lượt kiểm tra trong workspace này (không tính dữ liệu tổng hợp)."""
+    with db.connect() as c:
+        rows = c.execute("SELECT engine, COUNT(*) n, COALESCE(SUM(tokens_in),0) tin, COALESCE(SUM(tokens_out),0) tout, "
+                         "AVG(latency_ms) ms FROM checks WHERE ws=? AND synthetic=0 GROUP BY engine", (user,)).fetchall()
+    by = {r["engine"]: dict(r) for r in rows}
+    n = sum(r["n"] for r in by.values())
+    usd = sum(analyzer._cost(r["tin"], r["tout"]) for r in by.values())
+    calls = by.get("llm", {}).get("n", 0)
+    return {
+        "checks": n, "ai_calls": calls, "cache_hits": by.get("llm-cache", {}).get("n", 0),
+        "rules_only": n - calls - by.get("llm-cache", {}).get("n", 0),
+        "usd": round(usd, 6), "vnd": round(usd * config.USD_VND),
+        "usd_per_1000": round(usd / n * 1000, 4) if n else None,
+        "avg_ms": {k: round(v["ms"] or 0) for k, v in by.items()},
+        "model": config.model_id() if config.llm_enabled() else None,
+        "price_per_1m": [config.PRICE_IN_PER_1K * 1000, config.PRICE_OUT_PER_1K * 1000], "usd_vnd": config.USD_VND,
+    }

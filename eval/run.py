@@ -38,7 +38,7 @@ def run(data_path: str, engine: str) -> dict:
     if engine == "llm_zero_shot" and not config.llm_enabled():
         raise SystemExit("Baseline (b) cần bật AI: LLM_PROVIDER=gemini + GEMINI_API_KEY, hoặc bedrock + BEDROCK_MODEL_ID")
     preds, lat, costs, errors, per_row = [], [], [], [], []
-    quotes_total = quotes_dropped = sc_total = sc_ok = fallbacks = 0
+    quotes_total = quotes_dropped = sc_total = sc_ok = fallbacks = ai_calls = 0
     for r in rows:
         if engine == "keyword":
             level, res = keyword_level(r["text"]), None
@@ -60,7 +60,8 @@ def run(data_path: str, engine: str) -> dict:
             costs.append(res["cost_usd"])
             quotes_total += len(res["signals"]) + res["dropped_quotes"]
             quotes_dropped += res["dropped_quotes"]
-            fallbacks += bool(res["fallback_reason"])
+            fallbacks += res["fallback_reason"] in ("llm_error", "quota")
+            ai_calls += res["engine"] == "llm"
             if r.get("scenario_id"):
                 sc_total += 1
                 got = res["scenario"]["id"] if res["scenario"] else "none"
@@ -90,8 +91,10 @@ def run(data_path: str, engine: str) -> dict:
         if use_llm:  # bộ luật không bịa câu trích và không tốn tiền, chỉ đo khi có AI
             metrics["Câu trích bịa bị lọc bỏ"] = frac(quotes_dropped, quotes_total)
             metrics["Lượt AI lỗi phải dùng luật"] = frac(fallbacks, len(rows))
+            metrics["Lượt phải gọi AI (còn lại luật tự quyết)"] = frac(ai_calls, len(rows))
             if config.PRICE_IN_PER_1K or config.PRICE_OUT_PER_1K:
-                metrics["Chi phí trung bình mỗi lượt"] = f"{statistics.mean(costs):.5f} USD"
+                metrics["Chi phí trung bình mỗi lượt"] = f"{statistics.mean(costs):.6f} USD"
+                metrics["Chi phí cho 1.000 lượt"] = f"{sum(costs) / len(rows) * 1000:.3f} USD (~{sum(costs) / len(rows) * 1000 * config.USD_VND:,.0f} đồng)".replace(",", ".")
     if lat:
         q = statistics.quantiles(lat, n=20) if len(lat) >= 2 else [lat[0]] * 19
         metrics["Độ trễ p50 / p95"] = f"{statistics.median(lat):.0f} ms / {q[18]:.0f} ms"
