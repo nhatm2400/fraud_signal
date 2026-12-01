@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T08:06:55.719451+00:00",
+  "generated_at": "2026-12-01T17:50:08.728687+00:00",
   "engine": "offline",
   "fixture_now": "2026-11-28T12:00:00+00:00",
   "items": {
@@ -228,10 +228,10 @@
       "tier0": {
         "severity": "strong",
         "signals": [
-          "Mới chuyển cho người này 2 lần.",
-          "Số tiền gấp 6 lần mức bạn thường chuyển (500.000đ).",
           "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ.",
-          "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+          "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”.",
+          "Số tiền gấp 6 lần mức bạn thường chuyển (500.000đ).",
+          "Mới chuyển cho người này 2 lần."
         ],
         "known": false,
         "hint": "viec_nhe",
@@ -248,7 +248,11 @@
           "reasons": [
             [
               "tx",
-              "Mới chuyển cho người này 2 lần."
+              "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+            ],
+            [
+              "tx",
+              "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
             ],
             [
               "tx",
@@ -256,11 +260,7 @@
             ],
             [
               "tx",
-              "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
-            ],
-            [
-              "tx",
-              "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+              "Mới chuyển cho người này 2 lần."
             ]
           ]
         },
@@ -270,7 +270,11 @@
           "reasons": [
             [
               "tx",
-              "Mới chuyển cho người này 2 lần."
+              "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+            ],
+            [
+              "tx",
+              "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
             ],
             [
               "tx",
@@ -278,11 +282,7 @@
             ],
             [
               "tx",
-              "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
-            ],
-            [
-              "tx",
-              "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+              "Mới chuyển cho người này 2 lần."
             ],
             [
               "msg",
@@ -298,12 +298,12 @@
             "scenarioId": "viec_nhe",
             "reasons": [
               [
-                "ans",
-                "Tôi tự mua hàng online."
+                "tx",
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
               ],
               [
                 "tx",
-                "Mới chuyển cho người này 2 lần."
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
               ],
               [
                 "tx",
@@ -311,11 +311,11 @@
               ],
               [
                 "tx",
-                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+                "Mới chuyển cho người này 2 lần."
               ],
               [
-                "tx",
-                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+                "ans",
+                "Tôi tự mua hàng online."
               ]
             ]
           },
@@ -324,12 +324,12 @@
             "scenarioId": "viec_nhe",
             "reasons": [
               [
-                "ans",
-                "Tôi tự mua hàng online."
+                "tx",
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
               ],
               [
                 "tx",
-                "Mới chuyển cho người này 2 lần."
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
               ],
               [
                 "tx",
@@ -337,11 +337,11 @@
               ],
               [
                 "tx",
-                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+                "Mới chuyển cho người này 2 lần."
               ],
               [
-                "tx",
-                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+                "ans",
+                "Tôi tự mua hàng online."
               ],
               [
                 "msg",
@@ -356,12 +356,12 @@
             "scenarioId": "viec_nhe",
             "reasons": [
               [
-                "ans",
-                "Người bán yêu cầu đặt cọc."
+                "tx",
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
               ],
               [
                 "tx",
-                "Mới chuyển cho người này 2 lần."
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
               ],
               [
                 "tx",
@@ -369,11 +369,11 @@
               ],
               [
                 "tx",
-                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+                "Mới chuyển cho người này 2 lần."
               ],
               [
-                "tx",
-                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+                "ans",
+                "Người bán yêu cầu đặt cọc."
               ]
             ]
           },
@@ -382,12 +382,12 @@
             "scenarioId": "viec_nhe",
             "reasons": [
               [
-                "ans",
-                "Người bán yêu cầu đặt cọc."
+                "tx",
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
               ],
               [
                 "tx",
-                "Mới chuyển cho người này 2 lần."
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
               ],
               [
                 "tx",
@@ -395,11 +395,11 @@
               ],
               [
                 "tx",
-                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+                "Mới chuyển cho người này 2 lần."
               ],
               [
-                "tx",
-                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+                "ans",
+                "Người bán yêu cầu đặt cọc."
               ],
               [
                 "msg",
@@ -419,7 +419,11 @@
               ],
               [
                 "tx",
-                "Mới chuyển cho người này 2 lần."
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
               ],
               [
                 "tx",
@@ -427,11 +431,7 @@
               ],
               [
                 "tx",
-                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
-              ],
-              [
-                "tx",
-                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+                "Mới chuyển cho người này 2 lần."
               ]
             ]
           },
@@ -445,7 +445,11 @@
               ],
               [
                 "tx",
-                "Mới chuyển cho người này 2 lần."
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
               ],
               [
                 "tx",
@@ -453,11 +457,7 @@
               ],
               [
                 "tx",
-                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
-              ],
-              [
-                "tx",
-                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+                "Mới chuyển cho người này 2 lần."
               ],
               [
                 "msg",
@@ -477,7 +477,11 @@
               ],
               [
                 "tx",
-                "Mới chuyển cho người này 2 lần."
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
               ],
               [
                 "tx",
@@ -485,11 +489,7 @@
               ],
               [
                 "tx",
-                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
-              ],
-              [
-                "tx",
-                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+                "Mới chuyển cho người này 2 lần."
               ]
             ]
           },
@@ -503,7 +503,11 @@
               ],
               [
                 "tx",
-                "Mới chuyển cho người này 2 lần."
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
               ],
               [
                 "tx",
@@ -511,11 +515,7 @@
               ],
               [
                 "tx",
-                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
-              ],
-              [
-                "tx",
-                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+                "Mới chuyển cho người này 2 lần."
               ],
               [
                 "msg",
@@ -535,7 +535,11 @@
               ],
               [
                 "tx",
-                "Mới chuyển cho người này 2 lần."
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
               ],
               [
                 "tx",
@@ -543,11 +547,7 @@
               ],
               [
                 "tx",
-                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
-              ],
-              [
-                "tx",
-                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+                "Mới chuyển cho người này 2 lần."
               ]
             ]
           },
@@ -561,7 +561,11 @@
               ],
               [
                 "tx",
-                "Mới chuyển cho người này 2 lần."
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
               ],
               [
                 "tx",
@@ -569,11 +573,7 @@
               ],
               [
                 "tx",
-                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
-              ],
-              [
-                "tx",
-                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+                "Mới chuyển cho người này 2 lần."
               ],
               [
                 "msg",
@@ -588,12 +588,12 @@
             "scenarioId": "viec_nhe",
             "reasons": [
               [
-                "ans",
-                "Không ai yêu cầu, tôi tự chuyển."
+                "tx",
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
               ],
               [
                 "tx",
-                "Mới chuyển cho người này 2 lần."
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
               ],
               [
                 "tx",
@@ -601,11 +601,11 @@
               ],
               [
                 "tx",
-                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+                "Mới chuyển cho người này 2 lần."
               ],
               [
-                "tx",
-                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+                "ans",
+                "Không ai yêu cầu, tôi tự chuyển."
               ]
             ]
           },
@@ -614,12 +614,12 @@
             "scenarioId": "viec_nhe",
             "reasons": [
               [
-                "ans",
-                "Không ai yêu cầu, tôi tự chuyển."
+                "tx",
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
               ],
               [
                 "tx",
-                "Mới chuyển cho người này 2 lần."
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
               ],
               [
                 "tx",
@@ -627,11 +627,11 @@
               ],
               [
                 "tx",
-                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+                "Mới chuyển cho người này 2 lần."
               ],
               [
-                "tx",
-                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+                "ans",
+                "Không ai yêu cầu, tôi tự chuyển."
               ],
               [
                 "msg",
@@ -647,7 +647,11 @@
             "reasons": [
               [
                 "tx",
-                "Mới chuyển cho người này 2 lần."
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
               ],
               [
                 "tx",
@@ -655,11 +659,7 @@
               ],
               [
                 "tx",
-                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
-              ],
-              [
-                "tx",
-                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+                "Mới chuyển cho người này 2 lần."
               ]
             ]
           },
@@ -669,7 +669,11 @@
             "reasons": [
               [
                 "tx",
-                "Mới chuyển cho người này 2 lần."
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
               ],
               [
                 "tx",
@@ -677,11 +681,7 @@
               ],
               [
                 "tx",
-                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
-              ],
-              [
-                "tx",
-                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+                "Mới chuyển cho người này 2 lần."
               ],
               [
                 "msg",
@@ -711,8 +711,8 @@
         "severity": "strong",
         "signals": [
           "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận.",
-          "Người nhận mới.",
-          "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+          "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ).",
+          "Người nhận mới."
         ],
         "known": false,
         "hint": null,
@@ -737,11 +737,11 @@
             ],
             [
               "tx",
-              "Người nhận mới."
+              "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
             ],
             [
               "tx",
-              "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+              "Người nhận mới."
             ]
           ]
         },
@@ -755,11 +755,11 @@
             ],
             [
               "tx",
-              "Người nhận mới."
+              "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
             ],
             [
               "tx",
-              "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+              "Người nhận mới."
             ]
           ]
         }
@@ -771,20 +771,20 @@
             "scenarioId": null,
             "reasons": [
               [
-                "ans",
-                "Tôi tự mua hàng online."
+                "tx",
+                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
               ],
               [
                 "tx",
-                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
                 "Người nhận mới."
               ],
               [
-                "tx",
-                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+                "ans",
+                "Tôi tự mua hàng online."
               ]
             ]
           },
@@ -793,20 +793,20 @@
             "scenarioId": null,
             "reasons": [
               [
-                "ans",
-                "Tôi tự mua hàng online."
+                "tx",
+                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
               ],
               [
                 "tx",
-                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
                 "Người nhận mới."
               ],
               [
-                "tx",
-                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+                "ans",
+                "Tôi tự mua hàng online."
               ]
             ]
           }
@@ -817,20 +817,20 @@
             "scenarioId": null,
             "reasons": [
               [
-                "ans",
-                "Người bán yêu cầu đặt cọc."
+                "tx",
+                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
               ],
               [
                 "tx",
-                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
                 "Người nhận mới."
               ],
               [
-                "tx",
-                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+                "ans",
+                "Người bán yêu cầu đặt cọc."
               ]
             ]
           },
@@ -839,20 +839,20 @@
             "scenarioId": null,
             "reasons": [
               [
-                "ans",
-                "Người bán yêu cầu đặt cọc."
+                "tx",
+                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
               ],
               [
                 "tx",
-                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
                 "Người nhận mới."
               ],
               [
-                "tx",
-                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+                "ans",
+                "Người bán yêu cầu đặt cọc."
               ]
             ]
           }
@@ -872,11 +872,11 @@
               ],
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           },
@@ -894,11 +894,11 @@
               ],
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           }
@@ -918,11 +918,11 @@
               ],
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           },
@@ -940,11 +940,11 @@
               ],
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           }
@@ -964,11 +964,11 @@
               ],
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           },
@@ -986,11 +986,11 @@
               ],
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           }
@@ -1001,20 +1001,20 @@
             "scenarioId": null,
             "reasons": [
               [
-                "ans",
-                "Không ai yêu cầu, tôi tự chuyển."
+                "tx",
+                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
               ],
               [
                 "tx",
-                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
                 "Người nhận mới."
               ],
               [
-                "tx",
-                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+                "ans",
+                "Không ai yêu cầu, tôi tự chuyển."
               ]
             ]
           },
@@ -1023,20 +1023,20 @@
             "scenarioId": null,
             "reasons": [
               [
-                "ans",
-                "Không ai yêu cầu, tôi tự chuyển."
+                "tx",
+                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
               ],
               [
                 "tx",
-                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
                 "Người nhận mới."
               ],
               [
-                "tx",
-                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+                "ans",
+                "Không ai yêu cầu, tôi tự chuyển."
               ]
             ]
           }
@@ -1052,11 +1052,11 @@
               ],
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           },
@@ -1070,11 +1070,11 @@
               ],
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           }
@@ -1095,8 +1095,8 @@
       "tier0": {
         "severity": "mild",
         "signals": [
-          "Người nhận mới.",
-          "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+          "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ).",
+          "Người nhận mới."
         ],
         "known": false,
         "hint": null,
@@ -1113,11 +1113,11 @@
           "reasons": [
             [
               "tx",
-              "Người nhận mới."
+              "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
             ],
             [
               "tx",
-              "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+              "Người nhận mới."
             ]
           ]
         },
@@ -1127,11 +1127,11 @@
           "reasons": [
             [
               "tx",
-              "Người nhận mới."
+              "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
             ],
             [
               "tx",
-              "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+              "Người nhận mới."
             ]
           ]
         }
@@ -1148,11 +1148,11 @@
               ],
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           },
@@ -1166,11 +1166,11 @@
               ],
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           }
@@ -1186,11 +1186,11 @@
               ],
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           },
@@ -1204,11 +1204,11 @@
               ],
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           }
@@ -1224,11 +1224,11 @@
               ],
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           },
@@ -1242,11 +1242,11 @@
               ],
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           }
@@ -1262,11 +1262,11 @@
               ],
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           },
@@ -1280,11 +1280,11 @@
               ],
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           }
@@ -1300,11 +1300,11 @@
               ],
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           },
@@ -1318,11 +1318,11 @@
               ],
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           }
@@ -1338,11 +1338,11 @@
               ],
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           },
@@ -1356,11 +1356,11 @@
               ],
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           }
@@ -1372,11 +1372,11 @@
             "reasons": [
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           },
@@ -1386,11 +1386,11 @@
             "reasons": [
               [
                 "tx",
-                "Người nhận mới."
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
               ],
               [
                 "tx",
-                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+                "Người nhận mới."
               ]
             ]
           }
