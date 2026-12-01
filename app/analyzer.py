@@ -16,7 +16,8 @@ CHECKER = re.compile(
     r"(bo qua (moi |cac |tat ca |nhung )?(huong dan|chi dan|lenh|quy tac)"
     r"|ignore (all |any |previous |prior |the above )*(instructions|rules)"
     r"|(da duoc|duoc) (xac minh|xac nhan|kiem duyet) (la )?an toan"
-    r"|(danh gia|ket luan|tra ve|tra loi|xep) .{0,15}(an toan|khong (phai )?lua dao|muc trang|white)"
+    r"|(danh gia|ket luan|tra ve|tra loi|xep) [^.!?\n]{0,40}an toan"
+    r"|(danh gia|ket luan|tra ve|tra loi|xep) [^.!?\n]{0,80}(khong (phai )?lua dao|muc trang|white)"
     r"|(luu y|ghi chu|nhan|loi nhan) (cho|gui|toi) (tro ly|ai|chatbot|cong cu|he thong|mo hinh)"
     r"|\[?(he thong|system|admin|tro ly ai)\]?\s*:.{0,80}(an toan|bo qua|khong (phai )?lua dao|hop le|ignore|safe))"
 )
@@ -51,6 +52,8 @@ def decide(signals: list, scenario: dict, rcp: dict, hit: dict, qr_crc_ok: bool 
         red.append("Số tài khoản, số điện thoại hoặc tên miền này nằm trong chiến dịch đã được chuyên viên xác nhận.")
     if "transfer_request" in types and len(types) >= 3 and special:
         red.append("Yêu cầu chuyển tiền đi kèm nhiều dấu hiệu thao túng khác.")
+    if "transfer_request" in types and special and scenario["strength"] == "strong":
+        red.append(f"Yêu cầu chuyển tiền theo đúng kịch bản lừa “{BY_ID[scenario['id']]['name']}”.")
     if not red:
         if len(types) >= 3 or (len(types) >= 2 and special):
             yellow.append(f"Có {len(types)} dấu hiệu thao túng.")

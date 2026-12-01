@@ -36,6 +36,8 @@ def assign(c, ws: str, check_id: int):
                 f"SELECT DISTINCT k.id, k.campaign_id, k.level FROM check_entities e JOIN checks k ON k.id=e.check_id "
                 f"WHERE e.ws=? AND e.hash IN ({q}) AND k.id<>? AND k.created_at>=?", (ws, *hashes, check_id, since)):
             linked[r["id"]] = r
+    by_entity = len(linked)
+    entity_camps = {r["campaign_id"] for r in linked.values() if r["campaign_id"]}
     mine = shingles(ck["masked_text"])
     for r in c.execute("SELECT id, campaign_id, level, masked_text FROM checks WHERE ws=? AND scenario_id=? AND id<>? "
                        "AND created_at>=?", (ws, ck["scenario_id"], check_id, since)):
@@ -50,10 +52,14 @@ def assign(c, ws: str, check_id: int):
         rows.sort(key=lambda r: (r["status"] != "approved", r["scenario_id"] != ck["scenario_id"], r["id"]))
         target, target_sc = rows[0]["id"], rows[0]["scenario_id"]
         for r in rows[1:]:
-            if r["status"] in ("watching", "review") and r["scenario_id"] == target_sc:  # chỉ gộp cụm cùng kịch bản
+            # Gộp cụm cùng kịch bản, hoặc cụm dùng chung số tài khoản, số điện thoại, tên miền với lượt này:
+            # kẻ gian đổi câu chữ thì bộ chọn kịch bản hay gán nhãn khác, nhưng đầu mối nhận tiền vẫn là một.
+            if r["status"] in ("watching", "review") and (r["scenario_id"] == target_sc or r["id"] in entity_camps):
                 c.execute("UPDATE checks SET campaign_id=? WHERE campaign_id=?", (target, r["id"]))
                 c.execute("DELETE FROM campaigns WHERE id=?", (r["id"],))
-    elif ck["level"] != "white" or any(r["level"] != "white" for r in linked.values()):
+    elif (ck["level"] != "white" or any(r["level"] != "white" for r in linked.values())
+          # Cùng số tài khoản, số điện thoại bị hỏi từ lượt thứ 3 thì đưa lên bàn chiến dịch dù tin đọc lên vô hại.
+          or by_entity >= config.CAMPAIGN_MIN - 1):
         target = c.execute("INSERT INTO campaigns(ws, scenario_id, status, created_at, last_seen) VALUES(?,?,?,?,?)",
                            (ws, ck["scenario_id"], "watching", ck["created_at"], ck["created_at"])).lastrowid
     else:
