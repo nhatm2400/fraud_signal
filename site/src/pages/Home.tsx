@@ -1,48 +1,82 @@
+import { Suspense, lazy } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { PageMeta } from "../components/PageMeta";
 import { Glass } from "../glass/Glass";
 import { sources } from "../content/sources";
+import { analysis, money } from "../demo/scenarios";
+import "./home.css";
 
-function SignalVisual() {
+// Remotion is only needed once the visitor reaches the story section.
+const StoryPlayer = lazy(() => import("../story/StoryPlayer"));
+
+const task = analysis.scenarios.task;
+
+const people = [
+  {
+    src: "/photos/grandmother.webp",
+    alt: "Một bà cụ đội nón lá mỉm cười",
+    who: "Cha mẹ, ông bà",
+    risk: "Tin nhắn từ “người thân” dùng số mới, cần tiền gấp.",
+    className: "person person--tall",
+  },
+  {
+    src: "/photos/seller.webp",
+    alt: "Một người phụ nữ nấu ăn trong gian bếp nhỏ",
+    who: "Người buôn bán nhỏ",
+    risk: "Người xưng công an, ngân hàng yêu cầu chuyển tiền “xác minh”.",
+    className: "person person--mid",
+  },
+  {
+    src: "/photos/tet-table.webp",
+    alt: "Bàn trà ngày Tết với bao lì xì và điện thoại",
+    who: "Mùa mua sắm, lễ Tết",
+    risk: "Người bán online đòi đặt cọc trước khi giao hàng.",
+    className: "person person--wide",
+  },
+  {
+    src: "/photos/young-people.webp",
+    alt: "Nhóm bạn trẻ trò chuyện trên ban công, một người cầm điện thoại",
+    who: "Sinh viên, người đi làm",
+    risk: "Việc nhẹ lương cao: nạp tiền làm nhiệm vụ, hứa hoàn hoa hồng.",
+    className: "person person--wide",
+  },
+];
+
+function HeroMedia() {
+  const reason =
+    task.tier0.signals.find((r) => r.startsWith("Lần thứ")) ??
+    task.tier0.signals[0];
   return (
-    <div
-      className="signal-visual"
-      aria-label="Minh họa FraudSignal cảnh báo trước khi chuyển tiền"
-      role="img"
-    >
-      <div className="orbit orbit-one" />
-      <div className="orbit orbit-two" />
-      <div className="orbit orbit-three" />
-      <span className="orbit-point p-one" />
-      <span className="orbit-point p-two" />
-      <span className="visual-coordinate coordinate-top">
-        TÍN HIỆU → NGỮ CẢNH → QUYẾT ĐỊNH
-      </span>
-      <div className="signal-core">
-        <Icon size={80} />
+    <figure className="hero-media" data-enter-media>
+      <img
+        className="hero-photo"
+        src="/photos/hero-pause-1200.webp"
+        srcSet="/photos/hero-pause-720.webp 720w, /photos/hero-pause-1200.webp 1200w"
+        sizes="(max-width: 900px) 92vw, 46vw"
+        width={1200}
+        height={1800}
+        alt="Một người phụ nữ đọc kỹ tin nhắn trên điện thoại"
+        fetchPriority="high"
+      />
+      <div className="hero-card hero-card--transfer" aria-hidden="true">
+        <span>Đang chờ xác nhận</span>
+        <strong>{money(task.input.amount)}</strong>
       </div>
-      <div className="visual-tag tag-top">
-        <span className="live-dot" /> Phát hiện chuỗi chuyển tiền
-      </div>
-      <div className="visual-warning">
-        <span className="warning-symbol">!</span>
+      <div className="hero-card hero-card--warning">
+        <Icon size={26} />
         <div>
-          <small>FRAUDSIGNAL · MINH HỌA</small>
-          <strong>Dừng lại một nhịp.</strong>
-          <p>Việc làm thật không bắt bạn nạp tiền.</p>
+          <strong>Dừng lại trước khi nạp thêm</strong>
+          <p>{reason}</p>
+          <span className="hero-card-meta">
+            <Icon name="check" size={15} /> Luật thật trên ví mô phỏng
+          </span>
         </div>
-        <span className="warning-corner">↗</span>
       </div>
-      <div className="visual-tag tag-bottom">
-        <Icon name="lock" size={14} /> Bạn luôn có quyền quyết định.
-      </div>
-      <span className="visual-coordinate coordinate-bottom">
-        LỚP BẢO VỆ TRƯỚC NÚT CHUYỂN TIỀN
-      </span>
-    </div>
+    </figure>
   );
 }
+
 export default function Home() {
   return (
     <>
@@ -50,24 +84,17 @@ export default function Home() {
         title="Trang chủ"
         description="FraudSignal nhận ra dấu hiệu lừa đảo ngay trong luồng chuyển tiền. Dừng một nhịp, giữ an tâm."
       />
-      <section className="container hero">
+      <section className="container hero hero--people" data-enter>
         <div className="hero-copy">
-          <p className="eyebrow">
-            <span className="live-dot" /> FRAUDSIGNAL / PRE-TRANSFER PROTECTION
-          </p>
+          <p className="eyebrow">Bảo vệ trước giao dịch</p>
           <h1>
-            Dừng một nhịp.
+            Nhận diện lừa đảo
             <br />
-            <span>Giữ an tâm.</span>
+            <span>trước khi chuyển.</span>
           </h1>
           <p className="hero-description">
-            Một tài khoản chưa bị báo cáo
-            <br className="desktop-break" /> không có nghĩa là một giao dịch an
-            toàn.
-          </p>
-          <p className="hero-detail">
-            FraudSignal nhận ra dấu hiệu lừa đảo ngay trong luồng chuyển tiền —
-            trước khi tiền rời khỏi ví bạn.
+            FraudSignal xem dấu hiệu trong giao dịch và tin nhắn, giúp bạn dừng
+            lại để xác minh người nhận.
           </p>
           <Glass className="hero-actions" refract>
             <Link to="/demo" className="button primary">
@@ -77,12 +104,8 @@ export default function Home() {
               Cách hoạt động <Icon name="chevron" size={16} />
             </Link>
           </Glass>
-          <div className="hero-footnote">
-            <Icon name="check" size={15} /> Không đăng nhập <span>·</span> Demo
-            chạy trên trình duyệt
-          </div>
         </div>
-        <SignalVisual />
+        <HeroMedia />
       </section>
       <div className="container trust-strip">
         <span>
@@ -98,14 +121,12 @@ export default function Home() {
           MoMo Tech Contest <b>2026</b>
         </span>
       </div>
-      <section className="container section problem">
+      <section
+        className="container section problem"
+        data-moment="counter-rolls"
+      >
         <div className="section-intro">
-          <p className="eyebrow">01 / KHOẢNG TRỐNG CẦN LẤP</p>
-          <h2>
-            Chưa có báo cáo.
-            <br />
-            Chưa chắc an toàn.
-          </h2>
+          <h2>Rủi ro từ tài khoản chưa bị báo cáo</h2>
           <p>
             Danh sách tài khoản nghi vấn rất cần thiết. Nhưng với một tài khoản
             mới, dấu hiệu lừa đảo có thể nằm ở câu chuyện phía sau giao dịch.
@@ -113,9 +134,12 @@ export default function Home() {
         </div>
         <div className="statistics">
           <article className="stat">
-            <span className="stat-index">A / TÀI KHOẢN</span>
+            <span className="stat-index">Tài khoản bị đánh dấu</span>
             <strong>
-              592.000<span> tài khoản</span>
+              <span className="proof-number" data-count>
+                592.000
+              </span>
+              <span> tài khoản</span>
             </strong>
             <p>được đánh dấu nghi gian lận, tính đến 11/12/2025.</p>
             <a href={sources.flagged592k.url} target="_blank" rel="noreferrer">
@@ -123,9 +147,12 @@ export default function Home() {
             </a>
           </article>
           <article className="stat">
-            <span className="stat-index">B / CAN THIỆP KỊP THỜI</span>
+            <span className="stat-index">Can thiệp kịp thời</span>
             <strong>
-              1,1 triệu<span> khách hàng</span>
+              <span className="proof-number" data-count>
+                1,1 triệu
+              </span>
+              <span> khách hàng</span>
             </strong>
             <p>dừng giao dịch sau 3,5 triệu lượt cảnh báo từ SIMO.</p>
             <a href={sources.simo.url} target="_blank" rel="noreferrer">
@@ -134,63 +161,61 @@ export default function Home() {
           </article>
         </div>
       </section>
-      <section className="container section approach">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">02 / MỘT LỚP BẢO VỆ ĐÚNG LÚC</p>
-            <h2>
-              Không chỉ nhìn số tài khoản.
-              <br />
-              <span>Hiểu cả lý do bạn chuyển.</span>
-            </h2>
-          </div>
+      <section className="container section people" aria-labelledby="people-title">
+        <h2 id="people-title">
+          Mỗi người một kịch bản lừa.
+          <br />
+          <span>Cảnh báo theo đúng tình huống của họ.</span>
+        </h2>
+        <div className="people-grid">
+          {people.map((p) => (
+            <figure key={p.src} className={p.className} data-reveal>
+              <div className="person-photo">
+                <img src={p.src} alt={p.alt} loading="lazy" decoding="async" />
+              </div>
+              <figcaption>
+                <strong>{p.who}</strong>
+                <span>{p.risk}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+      <section className="container section approach" aria-labelledby="story-title">
+        <div className="story-head">
+          <h2 id="story-title">
+            Không chỉ nhìn số tài khoản.
+            <br />
+            <span>Hiểu cả lý do bạn chuyển.</span>
+          </h2>
           <Link to="/cach-hoat-dong" className="inline-link">
             Khám phá 3 tầng <Icon name="arrow" size={18} />
           </Link>
         </div>
-        <div className="tier-preview">
-          {[
-            [
-              "00",
-              "Nhìn giao dịch",
-              "Người nhận mới? Số tiền khác thói quen? Nhiều lần nạp liên tiếp?",
-            ],
-            [
-              "01",
-              "Hỏi đúng một câu",
-              "Ai đang yêu cầu bạn chuyển tiền? Một câu trả lời để hiểu ngữ cảnh.",
-            ],
-            [
-              "02",
-              "Đọc dấu hiệu trong tin",
-              "Khi bạn chọn dán tin, bộ phân tích trích đúng câu đáng ngờ.",
-            ],
-          ].map(([n, t, d]) => (
-            <article key={n}>
-              <span className="tier-number">{n}</span>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </article>
-          ))}
-        </div>
+        <Suspense fallback={<div className="story story--loading" aria-hidden="true" />}>
+          <StoryPlayer />
+        </Suspense>
         <p className="quiet-note">
           Website minh họa bằng kết quả bộ luật chạy sẵn. Luồng xin quyền và tín
           hiệu cộng đồng được ghi nhãn mô phỏng.
         </p>
       </section>
-      <section className="container closing">
-        <p className="eyebrow">TỰ MÌNH TRẢI NGHIỆM</p>
-        <h2>
-          Một lần chạm.
-          <br />
-          Một góc nhìn khác.
-        </h2>
-        <Link className="button primary" to="/demo">
-          Thử một giao dịch mô phỏng <Icon name="arrow" size={20} />
-        </Link>
-        <span className="closing-watermark" aria-hidden="true">
-          fs.
-        </span>
+      <section className="container closing closing--photo">
+        <div className="closing-photo">
+          <img
+            src="/photos/check-hands.webp"
+            alt="Hai tay cầm điện thoại, màn hình hiện dấu xác nhận"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div className="closing-copy">
+          <p className="closing-kicker">Dừng một nhịp. Giữ an tâm.</p>
+          <h2>Xem lý do cảnh báo trước khi chuyển</h2>
+          <Link className="button primary" to="/demo">
+            Xem demo <Icon name="arrow" size={20} />
+          </Link>
+        </div>
       </section>
     </>
   );

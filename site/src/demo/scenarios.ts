@@ -17,7 +17,7 @@ export const descriptions: Record<ScenarioId, string> = {
   normal: "Một giao dịch quen thuộc. Không có câu hỏi thừa.",
   task: "Tiền nạp tăng dần. Nhận ra rủi ro trước lần chuyển tiếp theo.",
   notification:
-    "Chiến dịch đã duyệt giúp cảnh báo sớm — đầu vào chiến dịch là minh họa.",
+    "Chiến dịch đã duyệt giúp cảnh báo sớm. Đầu vào chiến dịch là minh họa.",
   deposit:
     "Không phải mọi khoản đặt cọc đều là lừa đảo. Xác minh rồi quyết định.",
 };

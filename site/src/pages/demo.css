@@ -1,0 +1,260 @@
+/* Demo: people-first scenario picker, live journey tracker, clearer stop moment.
+   Teal stays the only accent; red/amber remain semantic warning colours. */
+
+/* ---------------------------------------------------------------- scenario picker */
+.scenario-tabs [role="tablist"] {
+  gap: 6px;
+}
+.scenario-tabs button[role="tab"] {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 10px 14px 10px 10px;
+  min-height: 64px;
+  border-radius: 12px;
+  transition:
+    background 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 160ms,
+    box-shadow 260ms;
+}
+.scenario-tabs button[role="tab"]:hover {
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+}
+.scenario-tabs button[role="tab"]:active {
+  transform: scale(0.985);
+}
+.scenario-tabs button[role="tab"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.scenario-tabs button[aria-selected="true"] {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent),
+    inset 0 1px #ffffff14;
+}
+.tab-photo {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  filter: saturate(0.35);
+  opacity: 0.75;
+  transition:
+    filter 400ms,
+    opacity 400ms,
+    transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.scenario-tabs button:hover .tab-photo,
+.scenario-tabs button[aria-selected="true"] .tab-photo {
+  filter: none;
+  opacity: 1;
+}
+.scenario-tabs button[aria-selected="true"] .tab-photo {
+  transform: scale(1.06);
+}
+.tab-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.scenario-tabs .tab-copy strong {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: inherit;
+  opacity: 1;
+}
+.scenario-tabs .tab-copy small {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------------------------------------------------------------- phone */
+.phone-label {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .phone-screen-content {
+    animation: screen-forward 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .stop-banner {
+    animation: stop-arrive 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .stop-icon svg {
+    animation: stop-pulse 1s 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .reason-list > div {
+    animation: reason-in 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .reason-list > div:nth-child(1) {
+    animation-delay: 220ms;
+  }
+  .reason-list > div:nth-child(2) {
+    animation-delay: 310ms;
+  }
+  .reason-list > div:nth-child(3) {
+    animation-delay: 400ms;
+  }
+  .message-evidence mark {
+    animation: mark-sweep 700ms 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes screen-forward {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+@keyframes stop-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+  }
+}
+@keyframes stop-pulse {
+  35% {
+    transform: scale(1.25);
+  }
+}
+@keyframes reason-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes mark-sweep {
+  from {
+    background-size: 0% 2px;
+  }
+}
+.stop-icon {
+  width: 40px;
+  height: 40px;
+}
+.message-evidence mark {
+  color: inherit;
+  background-color: transparent;
+  background-image: linear-gradient(var(--stop), var(--stop));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 2px;
+  padding-bottom: 1px;
+}
+
+/* ---------------------------------------------------------------- journey tracker */
+.journey {
+  --rail: 11px;
+  position: relative;
+  list-style: none;
+  margin: 28px 0 24px;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+}
+.journey::before,
+.journey::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--rail) - 1px);
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.journey::after {
+  background: var(--accent);
+  transform-origin: top;
+  transform: scaleY(var(--journey, 0));
+  transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.journey li {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: calc(var(--rail) * 2) 1fr;
+  column-gap: 14px;
+  align-items: center;
+}
+.journey-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+  background: var(--bg);
+  transition:
+    border-color 300ms,
+    background 300ms,
+    transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.journey-title {
+  font-size: 16px;
+  color: var(--muted);
+  transition: color 300ms;
+}
+.journey-note {
+  grid-column: 2;
+  font-size: 13px;
+  color: var(--muted);
+}
+.journey .is-done .journey-mark {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.journey .is-current .journey-mark {
+  border-color: var(--accent);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 4px var(--accent);
+  transform: scale(1.12);
+}
+.journey .is-current .journey-title {
+  color: var(--fg);
+  font-weight: 600;
+}
+.journey .is-skipped .journey-title {
+  text-decoration: line-through;
+  text-decoration-color: var(--line);
+}
+
+/* ---------------------------------------------------------------- mobile */
+@media (max-width: 900px) {
+  .scenario-tabs [role="tablist"] {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .scenario-tabs button[role="tab"] {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 10px;
+    padding: 8px;
+  }
+  .tab-photo {
+    width: 36px;
+    height: 36px;
+  }
+  .scenario-tabs .tab-copy strong {
+    font-size: 14px;
+  }
+  .scenario-tabs .tab-copy small {
+    font-size: 12px;
+    white-space: normal;
+  }
+  .scenario-tabs button[role="tab"] {
+    align-items: start;
+  }
+}
+
+.demo-head > p {
+  text-wrap: pretty;
+}
+@media (prefers-color-scheme: light) {
+  .message-evidence mark {
+    background-image: linear-gradient(#b4382c, #b4382c);
+  }
+}

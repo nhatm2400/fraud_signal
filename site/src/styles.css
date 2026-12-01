@@ -529,7 +529,7 @@ input:focus-visible,
   margin: 25px 0 13px;
   white-space: nowrap;
 }
-.stat strong span {
+.stat strong > span:not(.proof-number) {
   display: block;
   font-size: 12px;
   color: var(--muted);
@@ -1226,17 +1226,6 @@ mark {
 }
 .notification-card p {
   font-size: 11px;
-}
-.phone-caption {
-  font-size: 9px;
-  text-align: center;
-  color: var(--muted);
-  margin: 20px auto 0;
-}
-.phone-caption > span {
-  font-size: 7px;
-  letter-spacing: 0.08em;
-  margin-right: 5px;
 }
 .backstage {
   padding-top: 10px;

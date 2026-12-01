@@ -20,6 +20,19 @@ import {
 } from "../demo/flow";
 import type { Dispatch } from "react";
 import type { ScenarioId } from "../data/types";
+import { JourneyTracker } from "../demo/JourneyTracker";
+import "./demo.css";
+
+// A face for each situation; captions name the situation, not the person pictured.
+const scenarioMedia: Record<ScenarioId, { src: string; who: string }> = {
+  normal: { src: "/photos/check-hands.webp", who: "Chuyển cho người quen" },
+  task: { src: "/photos/young-people.webp", who: "Việc nhẹ lương cao" },
+  notification: {
+    src: "/photos/hero-pause-720.webp",
+    who: "Cảnh báo ngay trên thông báo",
+  },
+  deposit: { src: "/photos/tet-table.webp", who: "Mua hàng online" },
+};
 
 const levelNames = {
   white: "Không thấy dấu hiệu",
@@ -202,7 +215,9 @@ function PhoneScreen({
     return (
       <>
         <div className="stop-banner">
-          <span className="stop-icon">!</span>
+          <span className="stop-icon">
+            <Icon size={22} />
+          </span>
           <small>FRAUDSIGNAL</small>
           <h2>Dừng lại</h2>
           <p>
@@ -573,28 +588,27 @@ export default function Demo() {
         title="Demo"
         description="Thử 4 kịch bản chuyển tiền mô phỏng với kết quả thật từ bộ luật FraudSignal, chạy hoàn toàn trên trình duyệt."
       />
-      <section className="container page-head demo-head">
-        <p className="eyebrow">PHÒNG TRẢI NGHIỆM / 100% TRÊN TRÌNH DUYỆT</p>
+      <section className="container page-head demo-head" data-enter>
         <div className="page-title-row">
-          <h1>
-            Demo<span className="accent">. </span>Bạn cầm lái.
-          </h1>
+          <h1>Demo chuyển tiền an toàn</h1>
           <span className="demo-safe">
             <Icon name="lock" size={16} /> Không có giao dịch thật
           </span>
         </div>
         <p>
-          Chọn một tình huống. Tự mình đi qua từng bước. Xem rõ vì sao bộ luật
-          cảnh báo.
+          Chọn một tình huống rồi thao tác trong ví. Bạn luôn là người quyết
+          định bước tiếp theo.
         </p>
       </section>
       <section className="container demo-workspace">
         <Glass className="scenario-tabs">
           <div role="tablist" aria-label="Kịch bản demo">
-            {scenarioIds.map((id, i) => (
+            {scenarioIds.map((id) => (
               <button
                 role="tab"
                 id={"tab-" + id}
+                aria-label={labels[id]}
+                aria-describedby={"tab-who-" + id}
                 aria-selected={state.scenario === id}
                 aria-controls="demo-panel"
                 tabIndex={state.scenario === id ? 0 : -1}
@@ -602,8 +616,19 @@ export default function Demo() {
                 onKeyDown={(e) => keyTab(e, id)}
                 onClick={() => dispatch({ type: "start", scenario: id })}
               >
-                <span>0{i + 1}</span>
-                {labels[id]}
+                <img
+                  className="tab-photo"
+                  src={scenarioMedia[id].src}
+                  alt=""
+                  width={44}
+                  height={44}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span className="tab-copy">
+                  <strong>{labels[id]}</strong>
+                  <small id={"tab-who-" + id}>{scenarioMedia[id].who}</small>
+                </span>
               </button>
             ))}
           </div>
@@ -626,10 +651,7 @@ export default function Demo() {
           </div>
           <div className="demo-columns">
             <div className="phone-stage">
-              <div className="phone-label">
-                <span className="live-dot" /> VÍ MÔ PHỎNG{" "}
-                <span>INTERACTIVE PROTOTYPE</span>
-              </div>
+              <p className="phone-label">Ví mô phỏng, bấm trực tiếp</p>
               <div className="phone-frame">
                 <div className="phone-status" aria-hidden="true">
                   <b>9:41</b>
@@ -648,18 +670,61 @@ export default function Demo() {
                   tabIndex={-1}
                   aria-label={"Màn " + stepNames[state.step]}
                 >
-                  <PhoneScreen state={state} dispatch={dispatch} />
+                  <div
+                    className="phone-screen-content"
+                    key={state.scenario + "-" + state.step}
+                  >
+                    <PhoneScreen state={state} dispatch={dispatch} />
+                  </div>
                 </div>
                 <div className="phone-home" aria-hidden="true">
                   <span />
                 </div>
               </div>
-              <p className="phone-caption">
-                <span>TRẠNG THÁI</span> {stepNames[state.step]} <span>·</span>{" "}
-                {labels[state.scenario]}
-              </p>
             </div>
-            <Backstage state={state} />
+            <div className="demo-companion">
+              <section
+                className="user-guide"
+                aria-label="Hướng dẫn trải nghiệm"
+              >
+                <p className="guide-step">
+                  {labels[state.scenario]} · {stepNames[state.step]}
+                </p>
+                <h2>
+                  {state.step === "stop"
+                    ? "Bạn có thể dừng để xác minh."
+                    : state.step === "ask"
+                      ? "Một câu trả lời giúp hiểu tình huống."
+                      : state.step === "pay"
+                        ? "Kiểm tra người nhận trước khi xác nhận."
+                        : state.step === "success"
+                          ? "Bạn đã hoàn tất giao dịch mẫu."
+                          : state.step === "end"
+                            ? "Bạn đã dừng trước khi chuyển."
+                            : "Thao tác như một lần chuyển tiền."}
+                </h2>
+                <p>
+                  {state.step === "stop"
+                    ? "Đọc lý do trong ví. Bạn có thể dừng chuyển, nhờ người thân hoặc xem thêm dấu hiệu trong tin mẫu."
+                    : state.step === "ask"
+                      ? "Chọn câu gần với tình huống của bạn. Bộ luật dùng ngữ cảnh này cùng lịch sử giao dịch để quyết mức."
+                      : "Bấm các nút trong điện thoại để tiếp tục. Không cần tài khoản, tin nhắn hay mã OTP thật."}
+                </p>
+                <JourneyTracker scenario={state.scenario} step={state.step} />
+                <div className="guide-assurance">
+                  <Icon name="lock" size={20} />
+                  <span>
+                    Dữ liệu mẫu ở trong trình duyệt. Không gọi API phân tích.
+                  </span>
+                </div>
+              </section>
+              <details className="technical-details">
+                <summary>
+                  Xem cách bộ luật đánh giá <Icon name="chevron" size={18} />
+                </summary>
+                <Backstage state={state} />
+              </details>
+            </div>
           </div>
         </div>
       </section>

@@ -39,6 +39,7 @@ test("task demo distinguishes real results and simulation; optional paste works"
   );
   expect(screen.getByRole("heading", { name: "Dừng lại" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /Vẫn chuyển/ })).toBeDisabled();
+  await user.click(screen.getByText("Xem cách bộ luật đánh giá"));
   expect(
     screen.getByRole("heading", {
       name: "Kết quả thật của bộ luật (chạy sẵn, chế độ offline)",

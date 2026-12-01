@@ -32,7 +32,7 @@ test("task flow using sequential keyboard only", async ({ page }) => {
     }
     throw new Error("Cannot reach " + name + " by Tab");
   }
-  await tabTo("01 Bình thường", "tab");
+  await tabTo("Bình thường", "tab");
   await page.keyboard.press("ArrowRight");
   await tabTo("Tiếp tục", "button");
   await page.keyboard.press("Enter");

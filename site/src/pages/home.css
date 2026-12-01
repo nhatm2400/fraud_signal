@@ -1,0 +1,595 @@
+/* Home: people-first visuals + Remotion story. Teal stays the only accent; the stop colour is
+   semantic (warnings) and gets its own light-mode value for contrast. */
+:root {
+  --story-stop: #ffb3a8;
+  --story-stop-bg: #3c2322;
+  --media-radius: 20px;
+  --shadow-tint: 0 30px 80px #02100d4d;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --story-stop: #9a2d24;
+    --story-stop-bg: #fbe6e1;
+    --shadow-tint: 0 30px 70px #17352924;
+  }
+}
+
+/* ---------------------------------------------------------------- hero */
+.hero--people {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 56px;
+  padding-block: 40px 56px;
+  min-height: min(calc(100dvh - 104px), 760px);
+}
+.hero-media {
+  position: relative;
+  margin: 0;
+  justify-self: end;
+  width: min(100%, 520px);
+}
+.hero-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  height: auto;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border-radius: var(--media-radius);
+  box-shadow: var(--shadow-tint);
+}
+.hero-card {
+  position: absolute;
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-tint), inset 0 1px 0 #ffffff14;
+}
+.hero-card--transfer {
+  top: 28px;
+  right: -28px;
+  padding: 14px 18px;
+  display: grid;
+  gap: 4px;
+}
+.hero-card--transfer span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.hero-card--transfer strong {
+  font-size: 22px;
+  font-weight: 550;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.hero-card--warning {
+  left: -56px;
+  right: 40px;
+  bottom: 32px;
+  display: flex;
+  gap: 14px;
+  padding: 18px 20px;
+  background: var(--story-stop-bg);
+  color: var(--story-stop);
+  border-color: color-mix(in srgb, var(--story-stop) 22%, transparent);
+}
+.hero-card--warning > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.hero-card--warning strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.hero-card--warning p {
+  margin: 6px 0 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--fg);
+  opacity: 0.86;
+}
+.hero-card-meta {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* The warning arrives after the transfer: same order the product works in. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-card {
+    animation: card-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .hero-card--transfer {
+    animation-delay: 450ms;
+  }
+  .hero-card--warning {
+    animation-delay: 1050ms;
+  }
+  .hero-card--warning > svg {
+    animation: shield-pulse 900ms 1500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes card-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.97);
+  }
+}
+@keyframes shield-pulse {
+  40% {
+    transform: scale(1.18);
+  }
+}
+
+/* ---------------------------------------------------------------- people bento */
+.people h2,
+.story-head h2 {
+  font-size: clamp(34px, 3.6vw, 50px);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  max-width: 20ch;
+}
+.people h2 span,
+.story-head h2 span {
+  color: var(--muted);
+}
+.people-grid {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto auto;
+  gap: 20px;
+}
+.person {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.person--tall {
+  grid-column: 1 / span 5;
+  grid-row: 1 / span 2;
+}
+.person--mid {
+  grid-column: 6 / span 3;
+  grid-row: 1 / span 2;
+}
+.person--wide {
+  grid-column: 9 / span 4;
+}
+.person-photo {
+  flex: 1;
+  min-height: 0;
+  border-radius: var(--media-radius);
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.person-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.person--tall .person-photo {
+  aspect-ratio: auto;
+  min-height: 520px;
+}
+.person--tall .person-photo img {
+  object-position: 50% 35%;
+}
+.person--mid .person-photo img {
+  object-position: 55% 50%;
+}
+.person--wide .person-photo {
+  aspect-ratio: 16 / 10;
+  flex: none;
+}
+.person:hover .person-photo img {
+  transform: scale(1.04);
+}
+.person figcaption {
+  display: grid;
+  gap: 4px;
+  max-width: 42ch;
+}
+.person figcaption strong {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.person figcaption span {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal] {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+/* ---------------------------------------------------------------- Remotion story */
+.story-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 32px;
+}
+.story {
+  margin-top: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 48px;
+  align-items: center;
+}
+.story--loading {
+  min-height: 420px;
+  border-radius: var(--media-radius);
+  background: var(--surface);
+}
+.story-beats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.story-beats button {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  display: grid;
+  gap: 6px;
+  padding: 20px 22px 24px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: transparent;
+  transition:
+    background 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 300ms,
+    transform 160ms;
+}
+.story-beats button:hover {
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+.story-beats button:active {
+  transform: scale(0.99);
+}
+.story-beats button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.story-beats button.is-active {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.story-beats strong {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.story-beats span {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.story-beats button:not(.is-active) strong {
+  color: var(--muted);
+}
+.story-bar {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 12px;
+  height: 2px;
+  overflow: hidden;
+}
+.story-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.story-stage {
+  position: relative;
+  margin: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-tint);
+}
+.story-stage figcaption {
+  padding: 14px 22px 16px;
+  font-size: 13px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+.story-toggle {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--fg);
+}
+.story-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* inside the Remotion canvas (640 x 500 units, scaled by the Player) */
+.story-canvas {
+  font-family: var(--font-sans);
+  color: var(--fg);
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%),
+    var(--surface);
+}
+.story-beat {
+  padding: 52px 48px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.story-label {
+  font-size: 17px;
+  color: var(--muted);
+}
+.story-amount {
+  margin-top: 14px;
+  font-size: 64px;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.story-recipient {
+  margin-top: 8px;
+  font-size: 17px;
+  color: var(--muted);
+}
+.story-chain {
+  margin-top: 34px;
+  display: flex;
+  gap: 12px;
+}
+.story-chain span {
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.story-chain .is-last {
+  color: var(--story-stop);
+  background: var(--story-stop-bg);
+  border-color: transparent;
+  font-weight: 600;
+}
+.story-signal {
+  margin: auto 0 0;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 19px;
+  line-height: 1.5;
+}
+.story-signal svg {
+  flex: none;
+  color: var(--accent);
+  margin-top: 3px;
+}
+.story-question {
+  margin-top: 12px;
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.story-answers {
+  margin-top: 34px;
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+.story-answer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  font-size: 19px;
+}
+.story-answer.is-pick {
+  border-color: color-mix(in srgb, var(--accent) calc(var(--pick, 0) * 100%), var(--line));
+  background: color-mix(in srgb, var(--accent) calc(var(--pick, 0) * 14%), transparent);
+  font-weight: calc(450 + var(--pick, 0) * 150);
+}
+.story-answer svg {
+  color: var(--accent);
+}
+.story-message {
+  margin: 18px 0 0;
+  padding: 22px 24px;
+  border-radius: 18px 18px 18px 4px;
+  background: var(--surface-2);
+  font-size: 20px;
+  line-height: 1.6;
+}
+.story-message mark {
+  color: inherit;
+  background: linear-gradient(
+      color-mix(in srgb, var(--story-stop) 30%, transparent),
+      color-mix(in srgb, var(--story-stop) 30%, transparent)
+    )
+    no-repeat 0 100% / calc(var(--sweep, 0) * 100%) 100%;
+  border-radius: 4px;
+}
+.story-warning {
+  margin-top: auto;
+  width: 100%;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--story-stop-bg);
+  color: var(--story-stop);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.story-warning strong {
+  display: block;
+  font-size: 21px;
+}
+
+/* ---------------------------------------------------------------- closing */
+.closing--photo {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 56px;
+  padding: 0;
+  overflow: hidden;
+}
+.closing-photo {
+  align-self: stretch;
+  min-height: 360px;
+}
+.closing-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 50%;
+}
+.closing-copy {
+  padding: 48px 48px 48px 0;
+}
+.closing-kicker {
+  margin: 0;
+  font-size: 15px;
+  color: var(--accent);
+  font-weight: 550;
+}
+.closing--photo h2 {
+  font-size: clamp(32px, 3.4vw, 46px);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  margin: 14px 0 30px;
+  max-width: 16ch;
+}
+
+/* ---------------------------------------------------------------- mobile */
+@media (max-width: 900px) {
+  .hero--people {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    min-height: 0;
+  }
+  .hero-media {
+    justify-self: center;
+    width: 100%;
+  }
+  .hero-photo {
+    aspect-ratio: 4 / 4.4;
+  }
+  .hero-card--transfer {
+    right: 12px;
+    top: 12px;
+  }
+  .hero-card--warning {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    margin: -64px 12px 0;
+  }
+  .people-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .person--tall,
+  .person--mid,
+  .person--wide {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .person .person-photo,
+  .person--tall .person-photo {
+    flex: none;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+  .story-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .story {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .story-stage {
+    order: -1;
+  }
+  .closing--photo {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .closing-photo {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+  .closing-copy {
+    padding: 28px 24px 32px;
+  }
+}
+
+/* motion.js wraps each hero word in span.m-w; only the second line carries the accent */
+.hero h1 > span.m-w {
+  color: var(--fg);
+}
+.closing.closing--photo {
+  padding: 0;
+}
+@media (max-width: 640px) {
+  .story-beat {
+    padding: 40px 28px 28px;
+  }
+  .story-amount {
+    font-size: 50px;
+  }
+  .story-question {
+    font-size: 30px;
+  }
+  .story-chain {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .story-message {
+    font-size: 18px;
+  }
+}

@@ -14,6 +14,7 @@ import Home from "./pages/Home";
 import Demo from "./pages/Demo";
 import HowItWorks from "./pages/HowItWorks";
 import Privacy from "./pages/Privacy";
+import { MotionLayer } from "./components/MotionLayer";
 
 const links = [
   ["/", "Trang chủ"],
@@ -67,6 +68,7 @@ function Layout() {
           </nav>
         </Glass>
       </header>
+      <MotionLayer />
       <main id="main" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Home />} />
