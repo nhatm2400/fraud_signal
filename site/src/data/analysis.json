@@ -1,0 +1,1401 @@
+{
+  "generated_at": "2026-12-01T08:06:55.719451+00:00",
+  "engine": "offline",
+  "fixture_now": "2026-11-28T12:00:00+00:00",
+  "items": {
+    "task": {
+      "level": "red",
+      "label": "Dừng lại",
+      "scenario": {
+        "id": "viec_nhe",
+        "strength": "partial",
+        "name": "Việc nhẹ lương cao, làm nhiệm vụ",
+        "summary": "Tuyển cộng tác viên online làm nhiệm vụ, thả tim, chốt đơn, rồi bắt nạp tiền để 'kích hoạt' hoặc rút hoa hồng."
+      },
+      "signals": [
+        {
+          "type": "urgency",
+          "quote": "Hệ thống tự khóa sau 15 phút, em làm nhanh nhé.",
+          "label": "Hối thúc, đặt hạn chót"
+        },
+        {
+          "type": "transfer_request",
+          "quote": "Để rút được, em cần hoàn thành nhiệm vụ VIP: nạp 3.000.000đ vào STK [STK_1].",
+          "label": "Yêu cầu chuyển tiền, nộp phí"
+        },
+        {
+          "type": "too_good",
+          "quote": "Chúc mừng em hoàn thành nhiệm vụ 2, hoa hồng 1.120.000đ đã ghi nhận.",
+          "label": "Hứa lợi ích bất thường"
+        }
+      ],
+      "masked_text": "Chúc mừng em hoàn thành nhiệm vụ 2, hoa hồng 1.120.000đ đã ghi nhận. Để rút được, em cần hoàn thành nhiệm vụ VIP: nạp 3.000.000đ vào STK [STK_1]. Hệ thống tự khóa sau 15 phút, em làm nhanh nhé."
+    },
+    "deposit": {
+      "level": "white",
+      "label": "Chưa thấy dấu hiệu",
+      "scenario": null,
+      "signals": [
+        {
+          "type": "transfer_request",
+          "quote": "Bạn cọc 30% là 1.200.000đ, phần còn lại thanh toán khi nhận hàng và kiểm tra.",
+          "label": "Yêu cầu chuyển tiền, nộp phí"
+        }
+      ],
+      "masked_text": "Chào bạn, kệ gỗ đơn 1123 giá 4.000.000đ. Bạn cọc 30% là 1.200.000đ, phần còn lại thanh toán khi nhận hàng và kiểm tra. Bạn xem thông tin cửa hàng, nếu đồng ý thì chuyển khoản nhé."
+    },
+    "auto": {
+      "level": "white",
+      "label": "Chưa thấy dấu hiệu",
+      "scenario": null,
+      "signals": [
+        {
+          "type": "transfer_request",
+          "quote": "Em ơi còn nhiệm vụ VIP cuối nè, nạp 8.000.000 vào tài khoản mới để rút toàn bộ 12.400.000 nhé, 10 phút nữa hệ thống khóa.",
+          "label": "Yêu cầu chuyển tiền, nộp phí"
+        }
+      ],
+      "masked_text": "Em ơi còn nhiệm vụ VIP cuối nè, nạp 8.000.000 vào tài khoản mới để rút toàn bộ 12.400.000 nhé, 10 phút nữa hệ thống khóa."
+    }
+  },
+  "scenarios": {
+    "normal": {
+      "historySource": "normal",
+      "input": {
+        "name": "TRAN MINH ANH",
+        "bank": "Ngân hàng ABC",
+        "account": "0371000482916",
+        "amount": 1500000,
+        "note": "Chuyen tien sinh hoat"
+      },
+      "messageId": null,
+      "mockCampaign": null,
+      "tier0": {
+        "severity": "none",
+        "signals": [
+          "Số tiền gấp 3 lần mức bạn thường chuyển (500.000đ)."
+        ],
+        "known": true,
+        "hint": null,
+        "chain": false,
+        "campaign": null,
+        "prior": 24,
+        "ratio": 3.0
+      },
+      "initialStage": "pass",
+      "withoutAnswer": {
+        "beforePaste": {
+          "level": "white",
+          "scenarioId": null,
+          "reasons": [
+            [
+              "tx",
+              "Số tiền gấp 3 lần mức bạn thường chuyển (500.000đ)."
+            ]
+          ]
+        },
+        "afterPaste": null
+      },
+      "answers": {
+        "buy": {
+          "beforePaste": {
+            "level": "white",
+            "scenarioId": null,
+            "reasons": [
+              [
+                "ans",
+                "Tôi tự mua hàng online."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 3 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": null
+        },
+        "deposit": {
+          "beforePaste": {
+            "level": "white",
+            "scenarioId": null,
+            "reasons": [
+              [
+                "ans",
+                "Người bán yêu cầu đặt cọc."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 3 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": null
+        },
+        "task": {
+          "beforePaste": {
+            "level": "red",
+            "scenarioId": "viec_nhe",
+            "reasons": [
+              [
+                "ans",
+                "Bên tuyển dụng, giao nhiệm vụ. Việc làm thật không bắt bạn nạp tiền để nhận việc hay rút hoa hồng."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 3 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": null
+        },
+        "gov": {
+          "beforePaste": {
+            "level": "red",
+            "scenarioId": "gia_cong_an",
+            "reasons": [
+              [
+                "ans",
+                "Người xưng công an, ngân hàng. Công an, ngân hàng không bao giờ yêu cầu chuyển tiền vào tài khoản cá nhân."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 3 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": null
+        },
+        "family": {
+          "beforePaste": {
+            "level": "red",
+            "scenarioId": "nguoi_than",
+            "reasons": [
+              [
+                "ans",
+                "Người thân nhắn từ số mới. Người thân đổi số rồi mượn tiền gấp là kịch bản lừa rất phổ biến."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 3 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": null
+        },
+        "self": {
+          "beforePaste": {
+            "level": "white",
+            "scenarioId": null,
+            "reasons": [
+              [
+                "ans",
+                "Không ai yêu cầu, tôi tự chuyển."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 3 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": null
+        },
+        "skip": {
+          "beforePaste": {
+            "level": "white",
+            "scenarioId": null,
+            "reasons": [
+              [
+                "tx",
+                "Số tiền gấp 3 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": null
+        }
+      }
+    },
+    "task": {
+      "historySource": "task",
+      "input": {
+        "name": "NGUYEN VAN KHANH",
+        "bank": "Ngân hàng ABC",
+        "account": "6629104837",
+        "amount": 3000000,
+        "note": "NAP NV3 MA2207"
+      },
+      "messageId": "task",
+      "mockCampaign": null,
+      "tier0": {
+        "severity": "strong",
+        "signals": [
+          "Mới chuyển cho người này 2 lần.",
+          "Số tiền gấp 6 lần mức bạn thường chuyển (500.000đ).",
+          "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ.",
+          "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+        ],
+        "known": false,
+        "hint": "viec_nhe",
+        "chain": true,
+        "campaign": null,
+        "prior": 2,
+        "ratio": 6.0
+      },
+      "initialStage": "ask",
+      "withoutAnswer": {
+        "beforePaste": {
+          "level": "red",
+          "scenarioId": "viec_nhe",
+          "reasons": [
+            [
+              "tx",
+              "Mới chuyển cho người này 2 lần."
+            ],
+            [
+              "tx",
+              "Số tiền gấp 6 lần mức bạn thường chuyển (500.000đ)."
+            ],
+            [
+              "tx",
+              "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+            ],
+            [
+              "tx",
+              "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+            ]
+          ]
+        },
+        "afterPaste": {
+          "level": "red",
+          "scenarioId": "viec_nhe",
+          "reasons": [
+            [
+              "tx",
+              "Mới chuyển cho người này 2 lần."
+            ],
+            [
+              "tx",
+              "Số tiền gấp 6 lần mức bạn thường chuyển (500.000đ)."
+            ],
+            [
+              "tx",
+              "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+            ],
+            [
+              "tx",
+              "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+            ],
+            [
+              "msg",
+              "Yêu cầu chuyển tiền đi kèm nhiều dấu hiệu thao túng khác."
+            ]
+          ]
+        }
+      },
+      "answers": {
+        "buy": {
+          "beforePaste": {
+            "level": "red",
+            "scenarioId": "viec_nhe",
+            "reasons": [
+              [
+                "ans",
+                "Tôi tự mua hàng online."
+              ],
+              [
+                "tx",
+                "Mới chuyển cho người này 2 lần."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 6 lần mức bạn thường chuyển (500.000đ)."
+              ],
+              [
+                "tx",
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "red",
+            "scenarioId": "viec_nhe",
+            "reasons": [
+              [
+                "ans",
+                "Tôi tự mua hàng online."
+              ],
+              [
+                "tx",
+                "Mới chuyển cho người này 2 lần."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 6 lần mức bạn thường chuyển (500.000đ)."
+              ],
+              [
+                "tx",
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+              ],
+              [
+                "msg",
+                "Yêu cầu chuyển tiền đi kèm nhiều dấu hiệu thao túng khác."
+              ]
+            ]
+          }
+        },
+        "deposit": {
+          "beforePaste": {
+            "level": "red",
+            "scenarioId": "viec_nhe",
+            "reasons": [
+              [
+                "ans",
+                "Người bán yêu cầu đặt cọc."
+              ],
+              [
+                "tx",
+                "Mới chuyển cho người này 2 lần."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 6 lần mức bạn thường chuyển (500.000đ)."
+              ],
+              [
+                "tx",
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "red",
+            "scenarioId": "viec_nhe",
+            "reasons": [
+              [
+                "ans",
+                "Người bán yêu cầu đặt cọc."
+              ],
+              [
+                "tx",
+                "Mới chuyển cho người này 2 lần."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 6 lần mức bạn thường chuyển (500.000đ)."
+              ],
+              [
+                "tx",
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+              ],
+              [
+                "msg",
+                "Yêu cầu chuyển tiền đi kèm nhiều dấu hiệu thao túng khác."
+              ]
+            ]
+          }
+        },
+        "task": {
+          "beforePaste": {
+            "level": "red",
+            "scenarioId": "viec_nhe",
+            "reasons": [
+              [
+                "ans",
+                "Bên tuyển dụng, giao nhiệm vụ. Việc làm thật không bắt bạn nạp tiền để nhận việc hay rút hoa hồng."
+              ],
+              [
+                "tx",
+                "Mới chuyển cho người này 2 lần."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 6 lần mức bạn thường chuyển (500.000đ)."
+              ],
+              [
+                "tx",
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "red",
+            "scenarioId": "viec_nhe",
+            "reasons": [
+              [
+                "ans",
+                "Bên tuyển dụng, giao nhiệm vụ. Việc làm thật không bắt bạn nạp tiền để nhận việc hay rút hoa hồng."
+              ],
+              [
+                "tx",
+                "Mới chuyển cho người này 2 lần."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 6 lần mức bạn thường chuyển (500.000đ)."
+              ],
+              [
+                "tx",
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+              ],
+              [
+                "msg",
+                "Yêu cầu chuyển tiền đi kèm nhiều dấu hiệu thao túng khác."
+              ]
+            ]
+          }
+        },
+        "gov": {
+          "beforePaste": {
+            "level": "red",
+            "scenarioId": "gia_cong_an",
+            "reasons": [
+              [
+                "ans",
+                "Người xưng công an, ngân hàng. Công an, ngân hàng không bao giờ yêu cầu chuyển tiền vào tài khoản cá nhân."
+              ],
+              [
+                "tx",
+                "Mới chuyển cho người này 2 lần."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 6 lần mức bạn thường chuyển (500.000đ)."
+              ],
+              [
+                "tx",
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "red",
+            "scenarioId": "gia_cong_an",
+            "reasons": [
+              [
+                "ans",
+                "Người xưng công an, ngân hàng. Công an, ngân hàng không bao giờ yêu cầu chuyển tiền vào tài khoản cá nhân."
+              ],
+              [
+                "tx",
+                "Mới chuyển cho người này 2 lần."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 6 lần mức bạn thường chuyển (500.000đ)."
+              ],
+              [
+                "tx",
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+              ],
+              [
+                "msg",
+                "Yêu cầu chuyển tiền đi kèm nhiều dấu hiệu thao túng khác."
+              ]
+            ]
+          }
+        },
+        "family": {
+          "beforePaste": {
+            "level": "red",
+            "scenarioId": "nguoi_than",
+            "reasons": [
+              [
+                "ans",
+                "Người thân nhắn từ số mới. Người thân đổi số rồi mượn tiền gấp là kịch bản lừa rất phổ biến."
+              ],
+              [
+                "tx",
+                "Mới chuyển cho người này 2 lần."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 6 lần mức bạn thường chuyển (500.000đ)."
+              ],
+              [
+                "tx",
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "red",
+            "scenarioId": "nguoi_than",
+            "reasons": [
+              [
+                "ans",
+                "Người thân nhắn từ số mới. Người thân đổi số rồi mượn tiền gấp là kịch bản lừa rất phổ biến."
+              ],
+              [
+                "tx",
+                "Mới chuyển cho người này 2 lần."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 6 lần mức bạn thường chuyển (500.000đ)."
+              ],
+              [
+                "tx",
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+              ],
+              [
+                "msg",
+                "Yêu cầu chuyển tiền đi kèm nhiều dấu hiệu thao túng khác."
+              ]
+            ]
+          }
+        },
+        "self": {
+          "beforePaste": {
+            "level": "red",
+            "scenarioId": "viec_nhe",
+            "reasons": [
+              [
+                "ans",
+                "Không ai yêu cầu, tôi tự chuyển."
+              ],
+              [
+                "tx",
+                "Mới chuyển cho người này 2 lần."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 6 lần mức bạn thường chuyển (500.000đ)."
+              ],
+              [
+                "tx",
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "red",
+            "scenarioId": "viec_nhe",
+            "reasons": [
+              [
+                "ans",
+                "Không ai yêu cầu, tôi tự chuyển."
+              ],
+              [
+                "tx",
+                "Mới chuyển cho người này 2 lần."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 6 lần mức bạn thường chuyển (500.000đ)."
+              ],
+              [
+                "tx",
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+              ],
+              [
+                "msg",
+                "Yêu cầu chuyển tiền đi kèm nhiều dấu hiệu thao túng khác."
+              ]
+            ]
+          }
+        },
+        "skip": {
+          "beforePaste": {
+            "level": "red",
+            "scenarioId": "viec_nhe",
+            "reasons": [
+              [
+                "tx",
+                "Mới chuyển cho người này 2 lần."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 6 lần mức bạn thường chuyển (500.000đ)."
+              ],
+              [
+                "tx",
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "red",
+            "scenarioId": "viec_nhe",
+            "reasons": [
+              [
+                "tx",
+                "Mới chuyển cho người này 2 lần."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 6 lần mức bạn thường chuyển (500.000đ)."
+              ],
+              [
+                "tx",
+                "Lần thứ 3 chuyển cho tài khoản này trong 40 phút, số tiền tăng dần: 200.000đ, 800.000đ, 3.000.000đ."
+              ],
+              [
+                "tx",
+                "Lời nhắn có “nạp nhiệm vụ”, “rút hoa hồng”, mẫu hay gặp ở kịch bản “Việc nhẹ lương cao, làm nhiệm vụ”."
+              ],
+              [
+                "msg",
+                "Yêu cầu chuyển tiền đi kèm nhiều dấu hiệu thao túng khác."
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "notification": {
+      "historySource": "normal",
+      "input": {
+        "name": "TRAN THI HUONG",
+        "bank": "Ngân hàng GHI",
+        "account": "8817305530",
+        "amount": 8000000,
+        "note": "NV VIP RUT TIEN"
+      },
+      "messageId": "auto",
+      "mockCampaign": {
+        "name": "Làm nhiệm vụ online — minh họa",
+        "warning": "Không nạp thêm tiền để rút hoa hồng.",
+        "entity_match": true
+      },
+      "tier0": {
+        "severity": "strong",
+        "signals": [
+          "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận.",
+          "Người nhận mới.",
+          "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+        ],
+        "known": false,
+        "hint": null,
+        "chain": false,
+        "campaign": {
+          "name": "Làm nhiệm vụ online — minh họa",
+          "warning": "Không nạp thêm tiền để rút hoa hồng.",
+          "entity_match": true
+        },
+        "prior": 0,
+        "ratio": 16.0
+      },
+      "initialStage": "result",
+      "withoutAnswer": {
+        "beforePaste": {
+          "level": "red",
+          "scenarioId": null,
+          "reasons": [
+            [
+              "tx",
+              "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+            ],
+            [
+              "tx",
+              "Người nhận mới."
+            ],
+            [
+              "tx",
+              "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+            ]
+          ]
+        },
+        "afterPaste": {
+          "level": "red",
+          "scenarioId": null,
+          "reasons": [
+            [
+              "tx",
+              "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+            ],
+            [
+              "tx",
+              "Người nhận mới."
+            ],
+            [
+              "tx",
+              "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+            ]
+          ]
+        }
+      },
+      "answers": {
+        "buy": {
+          "beforePaste": {
+            "level": "red",
+            "scenarioId": null,
+            "reasons": [
+              [
+                "ans",
+                "Tôi tự mua hàng online."
+              ],
+              [
+                "tx",
+                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "red",
+            "scenarioId": null,
+            "reasons": [
+              [
+                "ans",
+                "Tôi tự mua hàng online."
+              ],
+              [
+                "tx",
+                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          }
+        },
+        "deposit": {
+          "beforePaste": {
+            "level": "red",
+            "scenarioId": null,
+            "reasons": [
+              [
+                "ans",
+                "Người bán yêu cầu đặt cọc."
+              ],
+              [
+                "tx",
+                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "red",
+            "scenarioId": null,
+            "reasons": [
+              [
+                "ans",
+                "Người bán yêu cầu đặt cọc."
+              ],
+              [
+                "tx",
+                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          }
+        },
+        "task": {
+          "beforePaste": {
+            "level": "red",
+            "scenarioId": "viec_nhe",
+            "reasons": [
+              [
+                "ans",
+                "Bên tuyển dụng, giao nhiệm vụ. Việc làm thật không bắt bạn nạp tiền để nhận việc hay rút hoa hồng."
+              ],
+              [
+                "tx",
+                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "red",
+            "scenarioId": "viec_nhe",
+            "reasons": [
+              [
+                "ans",
+                "Bên tuyển dụng, giao nhiệm vụ. Việc làm thật không bắt bạn nạp tiền để nhận việc hay rút hoa hồng."
+              ],
+              [
+                "tx",
+                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          }
+        },
+        "gov": {
+          "beforePaste": {
+            "level": "red",
+            "scenarioId": "gia_cong_an",
+            "reasons": [
+              [
+                "ans",
+                "Người xưng công an, ngân hàng. Công an, ngân hàng không bao giờ yêu cầu chuyển tiền vào tài khoản cá nhân."
+              ],
+              [
+                "tx",
+                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "red",
+            "scenarioId": "gia_cong_an",
+            "reasons": [
+              [
+                "ans",
+                "Người xưng công an, ngân hàng. Công an, ngân hàng không bao giờ yêu cầu chuyển tiền vào tài khoản cá nhân."
+              ],
+              [
+                "tx",
+                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          }
+        },
+        "family": {
+          "beforePaste": {
+            "level": "red",
+            "scenarioId": "nguoi_than",
+            "reasons": [
+              [
+                "ans",
+                "Người thân nhắn từ số mới. Người thân đổi số rồi mượn tiền gấp là kịch bản lừa rất phổ biến."
+              ],
+              [
+                "tx",
+                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "red",
+            "scenarioId": "nguoi_than",
+            "reasons": [
+              [
+                "ans",
+                "Người thân nhắn từ số mới. Người thân đổi số rồi mượn tiền gấp là kịch bản lừa rất phổ biến."
+              ],
+              [
+                "tx",
+                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          }
+        },
+        "self": {
+          "beforePaste": {
+            "level": "red",
+            "scenarioId": null,
+            "reasons": [
+              [
+                "ans",
+                "Không ai yêu cầu, tôi tự chuyển."
+              ],
+              [
+                "tx",
+                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "red",
+            "scenarioId": null,
+            "reasons": [
+              [
+                "ans",
+                "Không ai yêu cầu, tôi tự chuyển."
+              ],
+              [
+                "tx",
+                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          }
+        },
+        "skip": {
+          "beforePaste": {
+            "level": "red",
+            "scenarioId": null,
+            "reasons": [
+              [
+                "tx",
+                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "red",
+            "scenarioId": null,
+            "reasons": [
+              [
+                "tx",
+                "Tài khoản nhận nằm trong chiến dịch “Làm nhiệm vụ online — minh họa” đã được chuyên viên xác nhận."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 16 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "deposit": {
+      "historySource": "deposit",
+      "input": {
+        "name": "LE THI BONG",
+        "bank": "Ngân hàng DEF",
+        "account": "2203115590",
+        "amount": 1200000,
+        "note": "Coc 30% ke go don 1123"
+      },
+      "messageId": "deposit",
+      "mockCampaign": null,
+      "tier0": {
+        "severity": "mild",
+        "signals": [
+          "Người nhận mới.",
+          "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+        ],
+        "known": false,
+        "hint": null,
+        "chain": false,
+        "campaign": null,
+        "prior": 0,
+        "ratio": 2.4
+      },
+      "initialStage": "ask",
+      "withoutAnswer": {
+        "beforePaste": {
+          "level": "yellow",
+          "scenarioId": null,
+          "reasons": [
+            [
+              "tx",
+              "Người nhận mới."
+            ],
+            [
+              "tx",
+              "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+            ]
+          ]
+        },
+        "afterPaste": {
+          "level": "yellow",
+          "scenarioId": null,
+          "reasons": [
+            [
+              "tx",
+              "Người nhận mới."
+            ],
+            [
+              "tx",
+              "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+            ]
+          ]
+        }
+      },
+      "answers": {
+        "buy": {
+          "beforePaste": {
+            "level": "yellow",
+            "scenarioId": null,
+            "reasons": [
+              [
+                "ans",
+                "Tôi tự mua hàng online."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "yellow",
+            "scenarioId": null,
+            "reasons": [
+              [
+                "ans",
+                "Tôi tự mua hàng online."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          }
+        },
+        "deposit": {
+          "beforePaste": {
+            "level": "yellow",
+            "scenarioId": null,
+            "reasons": [
+              [
+                "ans",
+                "Người bán yêu cầu đặt cọc."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "yellow",
+            "scenarioId": null,
+            "reasons": [
+              [
+                "ans",
+                "Người bán yêu cầu đặt cọc."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          }
+        },
+        "task": {
+          "beforePaste": {
+            "level": "red",
+            "scenarioId": "viec_nhe",
+            "reasons": [
+              [
+                "ans",
+                "Bên tuyển dụng, giao nhiệm vụ. Việc làm thật không bắt bạn nạp tiền để nhận việc hay rút hoa hồng."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "red",
+            "scenarioId": "viec_nhe",
+            "reasons": [
+              [
+                "ans",
+                "Bên tuyển dụng, giao nhiệm vụ. Việc làm thật không bắt bạn nạp tiền để nhận việc hay rút hoa hồng."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          }
+        },
+        "gov": {
+          "beforePaste": {
+            "level": "red",
+            "scenarioId": "gia_cong_an",
+            "reasons": [
+              [
+                "ans",
+                "Người xưng công an, ngân hàng. Công an, ngân hàng không bao giờ yêu cầu chuyển tiền vào tài khoản cá nhân."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "red",
+            "scenarioId": "gia_cong_an",
+            "reasons": [
+              [
+                "ans",
+                "Người xưng công an, ngân hàng. Công an, ngân hàng không bao giờ yêu cầu chuyển tiền vào tài khoản cá nhân."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          }
+        },
+        "family": {
+          "beforePaste": {
+            "level": "red",
+            "scenarioId": "nguoi_than",
+            "reasons": [
+              [
+                "ans",
+                "Người thân nhắn từ số mới. Người thân đổi số rồi mượn tiền gấp là kịch bản lừa rất phổ biến."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "red",
+            "scenarioId": "nguoi_than",
+            "reasons": [
+              [
+                "ans",
+                "Người thân nhắn từ số mới. Người thân đổi số rồi mượn tiền gấp là kịch bản lừa rất phổ biến."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          }
+        },
+        "self": {
+          "beforePaste": {
+            "level": "yellow",
+            "scenarioId": null,
+            "reasons": [
+              [
+                "ans",
+                "Không ai yêu cầu, tôi tự chuyển."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "yellow",
+            "scenarioId": null,
+            "reasons": [
+              [
+                "ans",
+                "Không ai yêu cầu, tôi tự chuyển."
+              ],
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          }
+        },
+        "skip": {
+          "beforePaste": {
+            "level": "yellow",
+            "scenarioId": null,
+            "reasons": [
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          },
+          "afterPaste": {
+            "level": "yellow",
+            "scenarioId": null,
+            "reasons": [
+              [
+                "tx",
+                "Người nhận mới."
+              ],
+              [
+                "tx",
+                "Số tiền gấp 2 lần mức bạn thường chuyển (500.000đ)."
+              ]
+            ]
+          }
+        }
+      }
+    }
+  }
+}
