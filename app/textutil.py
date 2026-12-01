@@ -68,3 +68,66 @@ def teen_normalize(folded: str):
             out.append(rep)
             pos.extend(start + min(i, len(tok) - 1) for i in range(len(rep)))
     return "".join(out), pos
+
+
+# Chữ Kirin, Hy Lạp trông giống chữ Latin: kẻ gian dùng để né bộ lọc từ khóa.
+_HOMOGLYPH = str.maketrans("аеорсхуіјѕԁАВЕКМНОРСТХУІЈЅαοτνκιΑΒΕΖΗΙΚΜΝΟΡΤΥΧ",
+                           "aeopcxyijsdABEKMHOPCTXYIJSaotvkiABEZHIKMNOPTYX")
+_LETTER = r"[^\W\d_]"
+# "c.h.u.y.ể.n", "a-n", "O T P": chữ rời nối bằng một kiểu dấu. Cách bằng khoảng trắng thì cần từ 3 chữ.
+_SPACED = re.compile(rf"(?<!\w){_LETTER}(?:([.\-*·|/]){_LETTER}(?:\1{_LETTER})*|( ){_LETTER}(?:\2{_LETTER})+)(?!\w)")
+_REPEAT = re.compile(rf"({_LETTER})\1{{2,}}")  # tiếng Việt không có chữ nào lặp 3 lần liền
+_LEET0 = re.compile(r"(?<![\d.,])0(?![\d.,%])")  # "0TP", "c0ng an"; số tiền như "500k", "0,5" giữ nguyên
+_SPACES = re.compile(r"[ \t\r\f\v]+")
+_WRAP = re.compile(r"(?<=\w)\s*\n\s*(?=[^\W_])")  # xuống dòng giữa câu (dòng sau viết thường) là ngắt từ, không phải hết câu
+
+
+def _resub(text, pos, rx, repl):
+    out, opos, last = [], [], 0
+    for m in rx.finditer(text):
+        out.append(text[last:m.start()])
+        opos.extend(pos[last:m.start()])
+        keep = repl(m)  # danh sách chỉ số (trong text) của các ký tự được giữ, hoặc (chuỗi thay, chỉ số gốc)
+        if isinstance(keep, tuple):
+            out.append(keep[0])
+            opos.extend([pos[keep[1]]] * len(keep[0]))
+        else:
+            out.append("".join(text[i] for i in keep))
+            opos.extend(pos[i] for i in keep)
+        last = m.end()
+    out.append(text[last:])
+    opos.extend(pos[last:])
+    return "".join(out), opos
+
+
+def deobfuscate(s: str):
+    """Gỡ các kiểu né luật hay gặp: ký tự ẩn, font lạ, chữ Kirin, emoji chen giữa, c.h.u.y.ể.n, gấppp, 0TP.
+    Trả (chuỗi đã gỡ, vị trí gốc của từng ký tự) để câu trích vẫn lấy đúng văn bản gốc."""
+    chars, pos = [], []
+    for i, c in enumerate(s):
+        cat = unicodedata.category(c)
+        if cat == "Cf" or c in "︎️":
+            continue
+        if cat in ("So", "Sk", "Co", "Cs") or c == "_":
+            n = " "
+        else:
+            n = unicodedata.normalize("NFKC", c).translate(_HOMOGLYPH)
+        chars.append(n)
+        pos.extend([i] * len(n))
+    text = "".join(chars)
+    text, pos = _resub(text, pos, _SPACED, lambda m: [i for i in range(m.start(), m.end()) if text[i].isalpha()])
+    text, pos = _resub(text, pos, _REPEAT, lambda m: [m.start()])
+    t3 = text
+    text, pos = _resub(text, pos, _LEET0, lambda m: ("o" if t3[m.end():m.end() + 1].islower() else "O", m.start()))
+    t4 = text
+    text, pos = _resub(text, pos, _WRAP, lambda m: (" ", m.start()) if t4[m.end()].islower() or t4[m.end()].isdigit() else list(range(m.start(), m.end())))
+    t4 = text
+    text, pos = _resub(text, pos, _SPACES, lambda m: [m.start()] if t4[m.start()] == " " else (" ", m.start()))
+    return text, pos
+
+
+def rule_text(s: str):
+    """Chuỗi để chạy luật: gỡ né luật, bỏ dấu, mở teencode. Trả kèm vị trí gốc trong s."""
+    clean, p1 = deobfuscate(s)
+    folded, p2 = teen_normalize(fold(clean))
+    return folded, [p1[i] for i in p2]

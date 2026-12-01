@@ -103,13 +103,9 @@ def tier0(history: list, acct_hash: str, amount: int, note: str, now: datetime, 
     chain = rising or (len(recent) >= 2 and not known)
     hint = next(((sid, words) for rx, sid, words in NOTE_HINTS if rx.search(fold(note or ""))), None)
 
-    sig = []
+    sig = []  # lý do nặng nhất đứng đầu: màn cảnh báo nhỏ có thể chỉ hiện vài dòng đầu
     if campaign:
         sig.append(f"Tài khoản nhận nằm trong chiến dịch “{campaign['name']}” đã được chuyên viên xác nhận.")
-    if not known:
-        sig.append("Người nhận mới." if not prior else f"Mới chuyển cho người này {len(prior)} lần.")
-    if ratio and ratio >= RATIO_MILD:
-        sig.append(f"Số tiền gấp {ratio:.0f} lần mức bạn thường chuyển ({typical:,.0f}đ).".replace(",", "."))
     if recent:
         mins = int((now - recent[0][0]).total_seconds() // 60)
         sig.append(f"Lần thứ {len(recent) + 1} chuyển cho tài khoản này trong {max(mins, 1)} phút"
@@ -117,6 +113,10 @@ def tier0(history: list, acct_hash: str, amount: int, note: str, now: datetime, 
                    + ".")
     if hint:
         sig.append(f"Lời nhắn có {hint[1]}, mẫu hay gặp ở kịch bản “{BY_ID[hint[0]]['name']}”.")
+    if ratio and ratio >= RATIO_MILD:
+        sig.append(f"Số tiền gấp {ratio:.0f} lần mức bạn thường chuyển ({typical:,.0f}đ).".replace(",", "."))
+    if not known:
+        sig.append("Người nhận mới." if not prior else f"Mới chuyển cho người này {len(prior)} lần.")
 
     strong = bool(campaign) or chain
     mild = (not known and ((ratio or 0) >= RATIO_MILD or amount >= BIG_AMOUNT)
@@ -141,7 +141,9 @@ def decide(t0: dict, answer: str, t2: dict = None):
         level = "yellow"
     if t0["severity"] == "strong":
         level = "red"  # chuỗi chuyển dồn dập hoặc tài khoản trong chiến dịch: không phụ thuộc câu trả lời
-    reasons += [("tx", s) for s in t0["signals"]]
+    tx = [("tx", s) for s in t0["signals"]]
+    # Đỏ vì giao dịch (chuỗi dồn dập, chiến dịch) chứ không vì câu trả lời: lý do giao dịch lên trước.
+    reasons = tx + reasons if t0["severity"] == "strong" and answer not in RED_ANSWERS else reasons + tx
     scenario = scenario or t0["hint"]
     if t2:
         if RANK[t2["level"]] > RANK[level]:

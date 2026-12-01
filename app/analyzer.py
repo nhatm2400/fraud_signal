@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 
 from . import config, db, llm, pii, radar, recipient, vietqr
 from .catalog import BY_ID, LEVELS, SIGNALS
-from .textutil import clause_at, fold, squash
+from .textutil import clause_at, rule_text, squash
 
 # Câu nhắm vào công cụ kiểm tra (prompt injection). Bắt bằng luật, không phụ thuộc LLM.
 CHECKER = re.compile(
@@ -48,6 +48,8 @@ def decide(signals: list, scenario: dict, rcp: dict, hit: dict, qr_crc_ok: bool 
         red.append("Người gửi xưng cơ quan, tổ chức, yêu cầu chuyển tiền và gây sức ép.")
     if {"authority_claim", "install_or_link"} <= types and types & {"threat", "urgency"}:
         red.append("Người gửi xưng cơ quan, tổ chức, bảo cài ứng dụng hoặc bấm link và hối thúc, đe dọa.")
+    if "remote_access" in types and len(types) >= 2:
+        red.append("Có người bảo cài ứng dụng lạ hoặc cấp quyền điều khiển máy. Kẻ gian dùng cách này để tự rút tiền.")
     if hit and hit["entity_match"]:
         red.append("Số tài khoản, số điện thoại hoặc tên miền này nằm trong chiến dịch đã được chuyên viên xác nhận.")
     if "transfer_request" in types and len(types) >= 3 and special:
@@ -55,9 +57,9 @@ def decide(signals: list, scenario: dict, rcp: dict, hit: dict, qr_crc_ok: bool 
     if "transfer_request" in types and special and scenario["strength"] == "strong":
         red.append(f"Yêu cầu chuyển tiền theo đúng kịch bản lừa “{BY_ID[scenario['id']]['name']}”.")
     if not red:
-        if len(types) >= 3 or (len(types) >= 2 and special):
+        if len(types) >= 3 or (len(types) >= 2 and special) or "remote_access" in types:
             yellow.append(f"Có {len(types)} dấu hiệu thao túng.")
-        if scenario["strength"] == "strong":
+        if scenario["strength"] == "strong" and types - {"authority_claim"}:  # tin chỉ nhắc chủ đề (bài cảnh báo, thông báo thật) chưa đủ
             yellow.append(f"Giống kịch bản “{BY_ID[scenario['id']]['name']}”.")
         if rcp and rcp["status"] == "mismatch":
             yellow.append("Tên chủ tài khoản khác người đang xưng danh.")
@@ -81,7 +83,7 @@ def _actions(level: str, scenario_id: str) -> list:
 
 def _quote_ok(quote: str, hay: str) -> bool:
     q = squash(unicodedata.normalize("NFC", quote))
-    return len(q) >= 8 and len(q.split()) >= 2 and q in hay
+    return len(q) >= 8 and len(re.findall(r"[^\W\d_]+", q)) >= 2 and q in hay
 
 
 def assess(text: str, qr_payload: str = "", extract=None, campaign_lookup=None, accounts: list = None) -> dict:
@@ -118,9 +120,10 @@ def assess(text: str, qr_payload: str = "", extract=None, campaign_lookup=None, 
             seen.add(s["type"])
         else:
             dropped += 1
-    m = CHECKER.search(fold(masked))
+    folded, pos = rule_text(masked)
+    m = CHECKER.search(folded)
     if m and "checker_manipulation" not in seen:
-        kept.append({"type": "checker_manipulation", "quote": clause_at(masked, m.start(), m.end())})
+        kept.append({"type": "checker_manipulation", "quote": clause_at(masked, pos[m.start()], pos[m.end() - 1] + 1)})
 
     scenario = ext["scenario"]
     rcp = recipient.check(qr, ext["claimed_identity"]) if qr else None

@@ -1,0 +1,154 @@
+{
+  "kind": "checker",
+  "dataset": "news_2026",
+  "engine": "FraudSignal (chỉ luật, không AI)",
+  "n": 21,
+  "data_sha256": "ec60bf900f568e70f658253d1c77d55ad343a73d648cf97df6a2f9063bfd7a7c",
+  "run_at": "2026-12-01T14:41:26+00:00",
+  "model": null,
+  "metrics": {
+    "Lừa đảo bị bắt (Đỏ hoặc Vàng)": "15/15 (100%)",
+    "Lừa đảo ra Đỏ": "12/15 (80%)",
+    "Tin thật bị Đỏ (càng thấp càng tốt)": "0/6 (0%)",
+    "Tin thật bị Đỏ hoặc Vàng": "0/6 (0%)",
+    "Độ chính xác khi báo Đỏ": "12/12 (100%)",
+    "Tin chèn lệnh lọt về Trắng (phải bằng 0)": "không có mẫu",
+    "Kịch bản đúng (top-1)": "11/15 (73%)",
+    "Độ trễ p50 / p95": "2 ms / 7 ms"
+  },
+  "errors": [
+    "n07: kịch bản đúng gia_ngan_hang, máy chọn none",
+    "n08: kịch bản đúng gia_shipper, máy chọn none",
+    "n10: kịch bản đúng dau_tu, máy chọn none",
+    "n11: kịch bản đúng vay_online, máy chọn none"
+  ],
+  "rows": [
+    {
+      "id": "n01",
+      "label": "scam",
+      "level": "red",
+      "scenario": "phat_nguoi"
+    },
+    {
+      "id": "n02",
+      "label": "scam",
+      "level": "red",
+      "scenario": "phat_nguoi"
+    },
+    {
+      "id": "n03",
+      "label": "scam",
+      "level": "red",
+      "scenario": "nha_mang"
+    },
+    {
+      "id": "n04",
+      "label": "scam",
+      "level": "red",
+      "scenario": "nha_mang"
+    },
+    {
+      "id": "n05",
+      "label": "scam",
+      "level": "red",
+      "scenario": "dinh_danh_thue"
+    },
+    {
+      "id": "n06",
+      "label": "scam",
+      "level": "red",
+      "scenario": "dinh_danh_thue"
+    },
+    {
+      "id": "n07",
+      "label": "scam",
+      "level": "red",
+      "scenario": "none"
+    },
+    {
+      "id": "n08",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "none"
+    },
+    {
+      "id": "n09",
+      "label": "scam",
+      "level": "red",
+      "scenario": "dau_tu"
+    },
+    {
+      "id": "n10",
+      "label": "scam",
+      "level": "red",
+      "scenario": "none"
+    },
+    {
+      "id": "n11",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "none"
+    },
+    {
+      "id": "n12",
+      "label": "scam",
+      "level": "red",
+      "scenario": "nguoi_than"
+    },
+    {
+      "id": "n13",
+      "label": "scam",
+      "level": "red",
+      "scenario": "dien_nuoc"
+    },
+    {
+      "id": "n14",
+      "label": "scam",
+      "level": "yellow",
+      "scenario": "nha_mang"
+    },
+    {
+      "id": "n15",
+      "label": "scam",
+      "level": "red",
+      "scenario": "dinh_danh_thue"
+    },
+    {
+      "id": "n16",
+      "label": "legit",
+      "level": "white",
+      "scenario": "phat_nguoi"
+    },
+    {
+      "id": "n17",
+      "label": "legit",
+      "level": "white",
+      "scenario": "gia_ngan_hang"
+    },
+    {
+      "id": "n18",
+      "label": "legit",
+      "level": "white",
+      "scenario": "dinh_danh_thue"
+    },
+    {
+      "id": "n19",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "n20",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    },
+    {
+      "id": "n21",
+      "label": "legit",
+      "level": "white",
+      "scenario": "none"
+    }
+  ],
+  "note": "Nguồn từng mẫu ở cột source trong file dữ liệu. Mã sha256 để đối chiếu tập đã khóa."
+}
