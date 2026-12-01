@@ -6,3 +6,17 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
+site/node_modules/
+site/dist/
+site/test-results/
+site/playwright-report/
+site/.vercel/
+site/*.tsbuildinfo
+
+# local agent skills
+.agents/
+.claude/skills/
+
+# local design-kit state (taste-skill)
+.taste-skill/
+skills-lock.json

@@ -1,0 +1,9 @@
+{
+  "now":"2026-11-28T12:00:00+00:00",
+  "scenarios":{
+    "normal":{"historySource":"normal","input":{"name":"TRAN MINH ANH","bank":"Ngân hàng ABC","account":"0371000482916","amount":1500000,"note":"Chuyen tien sinh hoat"},"messageId":null,"mockCampaign":null},
+    "task":{"historySource":"task","input":{"name":"NGUYEN VAN KHANH","bank":"Ngân hàng ABC","account":"6629104837","amount":3000000,"note":"NAP NV3 MA2207"},"messageId":"task","mockCampaign":null},
+    "notification":{"historySource":"normal","input":{"name":"TRAN THI HUONG","bank":"Ngân hàng GHI","account":"8817305530","amount":8000000,"note":"NV VIP RUT TIEN"},"messageId":"auto","mockCampaign":{"name":"Làm nhiệm vụ online — minh họa","warning":"Không nạp thêm tiền để rút hoa hồng.","entity_match":true}},
+    "deposit":{"historySource":"deposit","input":{"name":"LE THI BONG","bank":"Ngân hàng DEF","account":"2203115590","amount":1200000,"note":"Coc 30% ke go don 1123"},"messageId":"deposit","mockCampaign":null}
+  }
+}

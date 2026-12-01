@@ -1,0 +1,305 @@
+/* Quyền riêng tư: a live in-browser receipt, an interactive consent explorer, two explainers.
+   Teal is the only accent. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- head + receipt */
+.privacy-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  gap: 56px;
+  align-items: center;
+}
+.page-head.privacy-head h1 {
+  font-size: clamp(38px, 4.2vw, 60px);
+  line-height: 1.08;
+  letter-spacing: -0.05em;
+}
+.privacy-head > div > p {
+  max-width: 56ch;
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.receipt {
+  padding: 24px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%),
+    var(--surface);
+  box-shadow: 0 24px 60px #02100d33;
+}
+.receipt-title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.receipt-title svg {
+  color: var(--accent);
+}
+.receipt dl {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+.receipt dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 0;
+}
+.receipt dl > div + div {
+  border-top: 1px solid var(--line);
+}
+.receipt dt {
+  font-size: 15px;
+  color: var(--muted);
+}
+.receipt dd {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 550;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.receipt dd.is-ready {
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .receipt dd.is-ready {
+    animation: receipt-pop 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .receipt dl > div:nth-child(2) dd.is-ready {
+    animation-delay: 90ms;
+  }
+  .receipt dl > div:nth-child(3) dd.is-ready {
+    animation-delay: 180ms;
+  }
+}
+@keyframes receipt-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.receipt-note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- consent explorer */
+.consent h2 {
+  font-size: clamp(32px, 3.4vw, 46px);
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+.consent h2 span {
+  color: var(--muted);
+}
+.consent-lead {
+  margin: 16px 0 0;
+  max-width: 56ch;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.consent-explorer {
+  margin: 36px 0 16px;
+  padding: 8px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.level-picker {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.level-picker label {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  cursor: pointer;
+  transition:
+    background 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 260ms,
+    transform 160ms;
+}
+.level-picker label:hover {
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+}
+.level-picker label:active {
+  transform: scale(0.985);
+}
+.level-picker label.is-on {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+.level-picker input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.level-picker label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.level-num {
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.level-picker strong {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.level-picker small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.data-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+.data-col {
+  padding: 22px;
+  border-radius: 16px;
+  min-height: 300px;
+}
+.data-col--sent {
+  border: 1px dashed color-mix(in srgb, var(--muted) 50%, transparent);
+}
+.data-col--kept {
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
+}
+.data-col h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-size: 16px;
+}
+.data-col--kept h3 svg {
+  color: var(--accent);
+}
+.data-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.data-col li {
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.data-empty {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+.level-note {
+  margin: 0;
+  padding: 16px 14px 10px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .data-col li,
+  .data-empty,
+  .level-note {
+    animation: data-move 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .data-col--sent li {
+    animation-name: data-send;
+  }
+}
+@keyframes data-move {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes data-send {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+/* ---------------------------------------------------------------- explainers */
+.privacy-why {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.privacy-why article {
+  padding: 28px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+}
+.privacy-why article:first-child {
+  background: var(--surface);
+}
+.privacy-why article > svg {
+  color: var(--accent);
+}
+.privacy-why h3 {
+  margin: 14px 0 10px;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+.privacy-why p {
+  margin: 0 0 16px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.privacy-why .inline-link {
+  font-size: 14px;
+}
+
+/* ---------------------------------------------------------------- mobile */
+@media (max-width: 900px) {
+  .privacy-head,
+  .privacy-why {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+@media (max-width: 640px) {
+  .level-picker {
+    grid-template-columns: 1fr;
+  }
+  .data-split {
+    grid-template-columns: 1fr;
+  }
+  .data-col {
+    min-height: 0;
+  }
+}
