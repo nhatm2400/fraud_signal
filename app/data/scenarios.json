@@ -31,21 +31,21 @@
     "id": "dau_tu",
     "name": "Đầu tư lợi nhuận cao",
     "summary": "Mời đầu tư tiền ảo, forex, chứng khoán với lợi nhuận cam kết, có 'chuyên gia' và nhóm kín.",
-    "keywords": ["dau tu", "loi nhuan", "lai suat", "tien ao", "coin", "forex", "chuyen gia", "nhom vip", "cam ket", "hoan von", "san giao dich"],
+    "keywords": ["dau tu", "loi nhuan", "lai suat", "tien ao", "coin", "forex", "chuyen gia", "nhom vip", "cam ket", "hoan von", "san giao dich", "chung khoan", "co phieu", "lai moi ngay", "nap them", "rut loi nhuan", "goi vip", "nang cap vip"],
     "verify": ["Không có khoản đầu tư hợp pháp nào cam kết lợi nhuận cố định cao.", "Kiểm tra sàn có được cấp phép tại Việt Nam không."]
   },
   {
     "id": "viec_nhe",
     "name": "Việc nhẹ lương cao, làm nhiệm vụ",
     "summary": "Tuyển cộng tác viên online làm nhiệm vụ, thả tim, chốt đơn, rồi bắt nạp tiền để 'kích hoạt' hoặc rút hoa hồng.",
-    "keywords": ["viec nhe", "luong cao", "nhiem vu", "chot don", "hoa hong", "cong tac vien", "nap tien", "lam online", "tha tim", "kich hoat"],
+    "keywords": ["viec nhe", "luong cao", "nhiem vu", "chot don", "hoa hong", "cong tac vien", "nap tien", "lam online", "tha tim", "kich hoat", "lam nv", "nap nv", "ctv", "rut hoa hong"],
     "verify": ["Việc thật không bắt người làm nạp tiền.", "Không chuyển tiền để 'mở khóa' hoa hồng."]
   },
   {
     "id": "nguoi_than",
     "name": "Giả người thân mượn tiền",
     "summary": "Người quen đổi số, mất điện thoại hoặc dùng tài khoản mạng xã hội bị chiếm, nhắn mượn tiền gấp vào tài khoản người khác.",
-    "keywords": ["muon tien", "so moi", "doi so", "hong dien thoai", "mat dien thoai", "chuyen gap", "con day", "chau day", "me oi", "bo oi", "tai khoan ban", "toi gui lai"],
+    "keywords": ["muon tien", "so moi", "doi so", "hong dien thoai", "mat dien thoai", "chuyen gap", "con day", "chau day", "me oi", "bo oi", "tai khoan ban", "toi gui lai", "ck gap", "chuyen gap cho"],
     "verify": ["Gọi video hoặc gọi vào số cũ của người thân để hỏi trực tiếp.", "Hỏi một chuyện chỉ người thân thật mới biết."]
   },
   {
@@ -80,14 +80,14 @@
     "id": "qua_hai_quan",
     "name": "Quà gửi từ nước ngoài, phí hải quan",
     "summary": "Người quen qua mạng gửi quà hoặc tiền từ nước ngoài, rồi 'hải quan' đòi phí thông quan.",
-    "keywords": ["hai quan", "kien hang", "phi thong quan", "gui qua", "nuoc ngoai", "ket ban", "quan nhan", "do la", "usd"],
+    "keywords": ["hai quan", "kien hang", "phi thong quan", "gui qua", "nuoc ngoai", "ket ban", "quan nhan", "do la", "usd", "thue nhap khau", "kien qua", "bi giu lai", "san bay", "thong quan"],
     "verify": ["Hải quan không liên lạc qua Facebook, Zalo để thu phí.", "Không chuyển tiền cho người chỉ quen qua mạng."]
   },
   {
     "id": "lay_lai_tien",
     "name": "Hứa lấy lại tiền đã bị lừa",
     "summary": "Nhắm vào nạn nhân cũ, xưng luật sư hoặc cơ quan, hứa thu hồi tiền bị lừa nếu nộp phí dịch vụ.",
-    "keywords": ["lay lai tien", "thu hoi", "bi lua", "ho tro nan nhan", "luat su", "phi dich vu", "hoan tien bi lua"],
+    "keywords": ["lay lai tien", "thu hoi", "bi lua", "ho tro nan nhan", "luat su", "phi dich vu", "hoan tien bi lua", "lay lai", "da bi lua", "thu hoi tien", "phi xu ly", "trung tam ho tro"],
     "verify": ["Chỉ trình báo tại cơ quan công an nơi cư trú.", "Không ai thu hồi được tiền bị lừa bằng cách bắt nộp phí trước."]
   },
   {
@@ -101,7 +101,7 @@
     "id": "chuyen_nham",
     "name": "Chuyển nhầm tiền rồi đòi lại",
     "summary": "Ai đó 'chuyển nhầm' tiền vào tài khoản bạn rồi nhờ chuyển trả sang một tài khoản khác; sau đó có thể bị đòi như khoản vay.",
-    "keywords": ["chuyen nham", "nham tai khoan", "chuyen lai", "gui tra", "hoan lai giup", "tra lai tien"],
+    "keywords": ["chuyen nham", "nham tai khoan", "chuyen lai", "gui tra", "hoan lai giup", "tra lai tien", "ck nham", "nham stk", "chuyen nham tien"],
     "verify": ["Không tự chuyển trả; báo ngân hàng của bạn để họ hoàn trả đúng giao dịch gốc."]
   }
 ]

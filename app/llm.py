@@ -8,28 +8,29 @@ import re
 
 from . import config
 from .catalog import BY_ID, CLAIM_TYPES, SCENARIOS, SIGNALS
-from .textutil import clause_at, fold
+from .textutil import clause_at, fold, teen_normalize
 
 # ---------- Bộ offline (cũng là chế độ dự phòng) ----------
 
 _P = {
-    "urgency": r"\b(gap|khan cap|lap tuc|ngay bay gio|ngay hom nay|trong (vong )?\d+ ?(phut|gio|tieng)|truoc \d+ ?(h|gio)|het han|han chot|cuoi cung)\b",
+    "urgency": r"\b(gap|khan cap|nhanh (len|nha|nhe|giup|di)|lien (nha|nhe|di|tay)|lap tuc|ngay bay gio|ngay hom nay|trong (vong )?\d+ ?(phut|gio|tieng)|truoc \d+ ?(h|gio)|het han|han chot|cuoi cung)\b",
     "authority_claim": r"\b(cong an|can bo dieu tra|dieu tra vien|canh sat|vien kiem sat|toa an|(day la|ben|tu) ngan hang|ngan hang (thong bao|yeu cau|xac nhan)|dien luc|cuc thue|chi cuc thue|bhxh|bao hiem xa hoi|ubnd|bo cong an|nhan vien (ngan hang|cham soc khach hang)|tong dai vien)\b",
     "threat": r"\b(bat giam|bat giu|bat tam giam|truy na|khoi to|lenh bat|khoa (vinh vien )?(tai khoan|the)|bi khoa|phong toa|xu phat|cat dien|ngung cung cap|huy don)\b",
     "secrecy": r"\b(giu bi mat|bi mat dieu tra|bi mat|khong (duoc )?(noi|ke|chia se|bao) (voi|cho) (ai|bat ky ai|nguoi than|gia dinh))\b",
-    "transfer_request": r"\b(chuyen (khoan|tien|giup|vao|truoc|lai)|chuyen [\d.,]+ ?(d|dong|trieu|k|nghin|ngan|vnd)|chuyen [^.!?\n]{0,30}\b(vao|sang|qua) (tai khoan|so tai khoan|stk)|nop (tien|phi)|dong (phi|tien)|(?<!da )thanh toan(?! thanh cong)|nap (tien )?\d*|gui (tien|giup)|ung truoc|cho (em|anh|chi|minh|toi|con|chau|tao) muon)\b",
+    "transfer_request": r"\b(chuyen (khoan|tien|giup|vao|truoc|lai)|chuyen [\d.,]+ ?(d|dong|trieu|tr|k|cu|nghin|ngan|vnd)|ck|ckhoan|chuyen k|bank (cho|qua|vao|sang)|(vao|qua|sang|toi) (stk|tk)|chuyen [^.!?\n]{0,30}\b(vao|sang|qua) (tai khoan|so tai khoan|stk)|nop (tien|phi)|dong (phi|tien)|(?<!da )thanh toan(?! thanh cong)|nap (tien |them )?\d*|gui (tien|giup)|ung truoc|cho (em|anh|chi|minh|toi|con|chau|tao) muon)\b",
     "safe_account": r"\b(tai khoan (an toan|tam giu|cua co quan|chuyen dung|xac minh)|tam giu|chung minh (nguon )?tien|kiem tra dong tien|trong sach)\b",
-    "credential_request": r"\b(gui|cung cap|doc|nhap|bao|xin|cho .{0,12}(biet|xin))\b.{0,25}\b(otp|ma xac (thuc|nhan)|mat khau|ma pin|cvv)\b",
+    "credential_request": r"\b(gui|cung cap|doc|nhap|bao|xin|cho .{0,12}(biet|xin))\b.{0,25}\b(otp|ma xac (thuc|nhan|minh)|mat khau|mk|pass|password|ma pin|cvv)\b",
     "install_or_link": r"(https?://\S+|\b[a-z0-9-]+\.(com|net|xyz|top|info|online|site|cc|app|link|click|shop)\b|\b(cai (dat )?(ung dung|app)|tai (ung dung|app)|bam (vao )?(link|duong link)|(qua|theo|vao) (duong )?link|truy cap (link|duong link|vao)))",
-    "too_good": r"\b(loi nhuan|lai \d+ ?%|hoa hong|trung thuong|qua tang|tri an|luong cao|viec nhe|cam ket|x2|x3)\b",
-    "advance_fee": r"\b(phi (nhan|giai ngan|ho so|thong quan|giao lai|phat lai|luu kho|mo khoa|kich hoat|dich vu)|dat coc|ky quy|nop truoc|kich hoat nhiem vu)\b",
-    "channel_switch": r"\b(ket ban zalo|nhan tin zalo|qua zalo|lien he zalo|zalo \[|telegram|vao nhom|nhan rieng)\b",
+    "too_good": r"\b(loi nhuan|lai \d+ ?%|\d+ ?% (moi ngay|mot ngay|/ ?ngay)|hoa hong|thu nhap (cao|\d+)|luong \d+ ?(tr|trieu|k)|trung thuong|qua tang|tri an|luong cao|viec nhe|cam ket|x2|x3)\b",
+    "advance_fee": r"\b(phi (nhan|giai ngan|ho so|thong quan|giao lai|phat lai|luu kho|mo khoa|kich hoat|dich vu|xu ly|rut tien|nang cap|bao hiem khoan vay)|nap them (de|moi|thi)|nang cap (tai khoan|vip|goi)|thue nhap khau|dat coc|ky quy|nop truoc|kich hoat nhiem vu)\b",
+    "channel_switch": r"\b(ket ban zalo|kb zalo|add zalo|nhan tin zalo|qua zalo|lien he zalo|zalo \[|telegram|tele|vao nhom|nhan rieng|ib( rieng)?|inbox)\b",
     "new_number_relative": r"\b(so moi|doi so|mat dien thoai|hong dien thoai|con day|chau day|tai khoan ban (con|chau|em))\b",
 }
 _PATTERNS = {k: re.compile(v) for k, v in _P.items()}
 # Kiểm phủ định trên chữ CÒN DẤU: bỏ dấu thì "dùng" thành "dung" (lẫn với "đừng"). "nếu không" không phải phủ định.
-_NEGATION = re.compile(r"(?<!nếu )(\b(không|khong|đừng|chớ|ko|chẳng|nghiêm cấm|nghiem cam)\b[^.!?\n]{0,20}"
-                       r"|\b(không|khong|chưa|chua) bao (giờ|gio)\b[^.!?\n,]{0,40})$", re.IGNORECASE)
+_NEGATION = re.compile(r"(?<!nếu )(\b(không|khong|đừng|chớ|ko|kh|hok|khum|chẳng|nghiêm cấm|nghiem cam)\b[^.!?\n]{0,20}"
+                       r"|\b(không|khong|chưa|chua) bao (giờ|gio)\b[^.!?\n]{0,80}"
+                       r"|\b(không|khong|chẳng) (yêu cầu|đề nghị|gọi điện|nhắn tin)\b[^.!?\n]{0,60})$", re.IGNORECASE)
 
 _CLAIMS = [
     ("police", r"\b(cong an|can bo dieu tra|dieu tra vien|canh sat|vien kiem sat|toa an)\b"),
@@ -43,7 +44,7 @@ _CLAIMS = [
 
 
 def offline_extract(masked: str) -> dict:
-    folded = fold(masked)
+    folded, pos = teen_normalize(fold(masked))
     signals = []
     # "ngay" không dấu trong văn bản có dấu là "ngay lập tức"; bỏ dấu thì lẫn với "ngày".
     m = re.search(r"(?<!\w)ngay(?!\w)", masked.lower())
@@ -53,9 +54,10 @@ def offline_extract(masked: str) -> dict:
         if any(x["type"] == stype for x in signals):
             continue
         for m in pat.finditer(folded):
-            if _NEGATION.search(masked[max(0, m.start() - 60):m.start()]):
+            start, end = pos[m.start()], pos[m.end() - 1] + 1
+            if _NEGATION.search(masked[max(0, start - 100):start]):
                 continue
-            signals.append({"type": stype, "quote": clause_at(masked, m.start(), m.end())})
+            signals.append({"type": stype, "quote": clause_at(masked, start, end)})
             break
     best, score = "none", 0
     for s in SCENARIOS:
