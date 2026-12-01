@@ -84,7 +84,7 @@ Ví gọi `POST /api/transfer/assess` khi người dùng bấm Tiếp tục. B�
 ## Cách hệ thống quyết định
 
 1. Che số điện thoại, số tài khoản, email (`app/pii.py`). Chỉ lưu mã băm có khóa (HMAC) và 4 số cuối.
-2. Trích tín hiệu: LLM (hoặc bộ luật) trả từng tín hiệu kèm câu trích nguyên văn, chọn kịch bản trong thư viện 15 kịch bản (`app/data/scenarios.json`), nhận danh tính tự xưng. Sai định dạng thì gọi lại một lần, vẫn sai thì dùng bộ luật.
+2. Trích tín hiệu: LLM (hoặc bộ luật) trả từng tín hiệu kèm câu trích nguyên văn, chọn kịch bản trong thư viện 17 kịch bản (`app/data/scenarios.json`), nhận danh tính tự xưng. Sai định dạng thì gọi lại một lần, vẫn sai thì dùng bộ luật.
 3. Code kiểm từng câu trích có thật trong tin không; câu bịa bị bỏ và được đếm.
 4. Câu chèn lệnh nhắm vào công cụ kiểm tra được bắt bằng luật, không phụ thuộc LLM.
 5. Luật cố định quyết định mức (`decide` trong `app/analyzer.py`). LLM không thể tự hạ mức. Không bao giờ trả lời "an toàn".

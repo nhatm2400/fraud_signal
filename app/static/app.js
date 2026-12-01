@@ -3,8 +3,8 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (iso) => iso ? new Date(iso).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
 const LEVEL = { red: "Dừng lại", yellow: "Cẩn thận", white: "Chưa thấy dấu hiệu" };
-const ENGINE = { llm: "AI", "llm-cache": "AI, kết quả đã lưu", offline: "Bộ luật dự phòng, không dùng AI" };
-const FALLBACK = { quota: "Đã hết hạn mức gọi AI hôm nay", llm_error: "AI lỗi, đã chuyển sang bộ luật" };
+const ENGINE = { llm: "AI", "llm-cache": "AI, kết quả đã lưu", offline: "Bộ luật dự phòng, không dùng AI", rules: "Bộ luật đã đủ, không gọi AI" };
+const FALLBACK = { quota: "Đã hết hạn mức gọi AI hôm nay", llm_error: "AI lỗi, đã chuyển sang bộ luật", rules_red: "Luật đã ra Đỏ nên không tốn lượt gọi AI" };
 const HOLDER = { individual: "đứng tên cá nhân", organization: "đứng tên tổ chức", unknown: "chưa tra được chủ tài khoản" };
 
 async function api(path, opts = {}) {
@@ -84,6 +84,17 @@ function highlight(text, quotes) {
   return out + esc(text.slice(pos));
 }
 
+const vnd = (usd) => usd ? `${Math.round(usd * USD_VND).toLocaleString("vi-VN")} đồng` : "0 đồng";
+let USD_VND = 26000;
+function trace(r) {
+  if (!r.trace) return "";
+  const total = r.trace.reduce((a, t) => a + t.cost_usd, 0);
+  return `<details class="trace" open><summary>Hậu trường: lượt kiểm tra này chạy qua đâu</summary>
+    <table class="small">${r.trace.map((t, i) => `<tr><td>${i + 1}</td><td><b>${esc(t.step)}</b><br><span class="muted">${esc(t.by)}</span></td>
+      <td>${esc(t.detail)}</td><td class="nowrap">${t.ms} ms<br>${vnd(t.cost_usd)}</td></tr>`).join("")}</table>
+    <p class="muted small">Tổng chi phí lượt này: ${vnd(total)} (${total.toFixed(6)} USD). Chỉ bước AI tốn tiền; các bước khác chạy bằng luật trên máy chủ.</p></details>`;
+}
+
 function renderResult(r) {
   const rc = r.recipient;
   const camp = r.campaign ? `<div class="banner"><b>Chiến dịch đã được chuyên viên xác nhận: ${esc(r.campaign.name)}</b><br>${esc(r.campaign.warning || "")}</div>` : "";
@@ -106,6 +117,7 @@ function renderResult(r) {
       <div class="meta"><span class="badge">${esc(ENGINE[r.engine] || r.engine)}</span>
         ${r.fallback_reason ? `<span>${esc(FALLBACK[r.fallback_reason] || r.fallback_reason)}</span>` : ""}
         <span>${r.latency_ms} ms</span>${r.campaign_id ? `<span>Đã gom vào chiến dịch #${r.campaign_id} trên bàn chiến dịch</span>` : ""}</div>
+      ${trace(r)}
     </div>`;
 }
 
@@ -172,13 +184,29 @@ async function openCampaign(id) {
   };
 }
 
+async function loadCost() {
+  const c = await api("/api/cost");
+  USD_VND = c.usd_vnd;
+  const pct = (x) => c.checks ? `${Math.round(x / c.checks * 100)}%` : "0%";
+  return `<div class="card"><h2>Chi phí vận hành</h2>
+    <p class="muted small">Tính từ các lượt kiểm tra thật của tài khoản này, không tính dữ liệu tổng hợp. ${c.model ? `Model ${esc(c.model)}, giá ${c.price_per_1m[0]} / ${c.price_per_1m[1]} USD cho 1 triệu token vào / ra.` : "Chưa bật AI: mọi lượt chạy bằng luật, chi phí 0."}</p>
+    <table><tr><td>Số lượt kiểm tra</td><td><b>${c.checks}</b></td></tr>
+      <tr><td>Luật tự quyết, không gọi AI</td><td><b>${c.rules_only} (${pct(c.rules_only)})</b></td></tr>
+      <tr><td>Dùng lại kết quả AI đã lưu</td><td><b>${c.cache_hits} (${pct(c.cache_hits)})</b></td></tr>
+      <tr><td>Phải gọi AI</td><td><b>${c.ai_calls} (${pct(c.ai_calls)})</b></td></tr>
+      <tr><td>Tổng chi phí</td><td><b>${c.usd} USD (~${c.vnd.toLocaleString("vi-VN")} đồng)</b></td></tr>
+      <tr><td>Chi phí cho 1.000 lượt</td><td><b>${c.usd_per_1000 == null ? "chưa có lượt nào" : `${c.usd_per_1000} USD (~${Math.round(c.usd_per_1000 * c.usd_vnd).toLocaleString("vi-VN")} đồng)`}</b></td></tr>
+    </table></div>`;
+}
+
 async function loadAccuracy() {
+  const costCard = await loadCost().catch(() => "");
   const rows = await api("/api/accuracy");
   if (!rows.length) {
-    $("#accuracy").innerHTML = `<div class="card"><h2>Độ chính xác</h2><p class="muted">Chưa có số đo. Nhóm sẽ chạy <code>python -m eval.run</code> và <code>python -m eval.radar</code>, kết quả hiện ở đây. Trang này không hiển thị số nào chưa đo.</p></div>`;
+    $("#accuracy").innerHTML = costCard + `<div class="card"><h2>Độ chính xác</h2><p class="muted">Chưa có số đo. Nhóm sẽ chạy <code>python -m eval.run</code> và <code>python -m eval.radar</code>, kết quả hiện ở đây. Trang này không hiển thị số nào chưa đo.</p></div>`;
     return;
   }
-  $("#accuracy").innerHTML = rows.map((r) => `
+  $("#accuracy").innerHTML = costCard + rows.map((r) => `
     <div class="card"><h3>${r.kind === "radar" ? "Gom chiến dịch" : "Cổng kiểm tra"}: ${esc(r.dataset)} · ${esc(r.engine)}</h3>
       <p class="muted small">Đo lúc ${fmt(r.run_at)} trên ${r.n} mẫu. ${esc(r.note || "")}</p>
       <table>${Object.entries(r.metrics).map(([k, v]) => `<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join("")}</table>

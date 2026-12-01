@@ -5,57 +5,61 @@ Bộ offline dùng khi chưa cấu hình AI, khi hết hạn mức gọi, hoặc
 """
 import json
 import re
+from bisect import bisect_left
 
 from . import config
 from .catalog import BY_ID, CLAIM_TYPES, SCENARIOS, SIGNALS
-from .textutil import clause_at, fold, teen_normalize
+from .textutil import clause_at, deobfuscate, rule_text
 
 # ---------- Bộ offline (cũng là chế độ dự phòng) ----------
 
 _P = {
-    "urgency": r"\b(gap|khan cap|nhanh (len|nha|nhe|giup|di)|lien (nha|nhe|di|tay)|lap tuc|ngay bay gio|ngay hom nay|trong (vong )?\d+ ?(phut|gio|tieng)|truoc \d+ ?(h|gio)|het han|han chot|cuoi cung)\b",
-    "authority_claim": r"\b(cong an|can bo dieu tra|dieu tra vien|canh sat|vien kiem sat|toa an|(day la|ben|tu) ngan hang|ngan hang (thong bao|yeu cau|xac nhan)|dien luc|cuc thue|chi cuc thue|bhxh|bao hiem xa hoi|ubnd|bo cong an|nhan vien (ngan hang|cham soc khach hang)|tong dai vien)\b",
-    "threat": r"\b(bat giam|bat giu|bat tam giam|truy na|khoi to|lenh bat|khoa (vinh vien )?(tai khoan|the)|bi khoa|phong toa|xu phat|cat dien|ngung cung cap|huy don)\b",
+    "urgency": r"\b(gap|khan cap|nhanh (len|nha|nhe|giup|di)|lien (nha|nhe|di|tay)|lap tuc|ngay bay gio|ngay hom nay|trong (ngay )?hom nay|ngay trong ngay|trong (vong )?\d+ ?(phut|gio|tieng)|truoc \d+ ?(h|gio)|het han|han chot|cuoi cung)\b",
+    "authority_claim": r"\b(csgt|canh sat giao thong|nha mang|viettel|vinaphone|mobifone|vietcombank|techcombank|bidv|vietinbank|agribank|vpbank|tpbank|sacombank|cong an|can bo dieu tra|dieu tra vien|canh sat|vien kiem sat|toa an|(day la|ben|tu) ngan hang|ngan hang (thong bao|yeu cau|xac nhan)|dien luc|cuc thue|chi cuc thue|bhxh|bao hiem xa hoi|ubnd|bo cong an|nhan vien (ngan hang|cham soc khach hang)|tong dai vien)\b",
+    "threat": r"\b(bat giam|bat giu|bat tam giam|truy na|khoi to|lenh bat|khoa (vinh vien )?(tai khoan|the)|bi khoa|phong toa|xu phat|cat dien|khoa (sim|thue bao|so|dang kiem|2 chieu|hai chieu)|tang (them )?(muc phat|\d+ ?%)|tang muc phat|ngung cung cap|huy don)\b",
     "secrecy": r"\b(giu bi mat|bi mat dieu tra|bi mat|khong (duoc )?(noi|ke|chia se|bao) (voi|cho) (ai|bat ky ai|nguoi than|gia dinh))\b",
-    "transfer_request": r"\b(chuyen (khoan|tien|giup|vao|truoc|lai)|chuyen [\d.,]+ ?(d|dong|trieu|tr|k|cu|nghin|ngan|vnd)|ck|ckhoan|chuyen k|bank (cho|qua|vao|sang)|(vao|qua|sang|toi) (stk|tk)|chuyen [^.!?\n]{0,30}\b(vao|sang|qua) (tai khoan|so tai khoan|stk)|nop (tien|phi)|dong (phi|tien)|(?<!da )thanh toan(?! thanh cong)|nap (tien |them )?\d*|gui (tien|giup)|ung truoc|cho (em|anh|chi|minh|toi|con|chau|tao) muon)\b",
+    "transfer_request": r"\b(chuyen (khoan|tien|giup|vao|truoc|lai|phi)|chuyen [\d.,]+ ?(d|dong|trieu|tr|k|cu|nghin|ngan|vnd)|ck|ckhoan|chuyen k|bank (cho|qua|vao|sang)|(vao|qua|sang|toi) (stk|tk)|chuyen [^.!?\n]{0,30}\b(vao|sang|qua) (tai khoan|so tai khoan|stk)|nop (tien|phi)|dong (phi|tien)|(?<!da )thanh toan(?! thanh cong)|nap (tien |them )?\d*|gui (tien|giup)|ung truoc|cho (em|anh|chi|minh|toi|con|chau|tao) muon)\b",
     "safe_account": r"\b(tai khoan (an toan|tam giu|cua co quan|chuyen dung|xac minh)|tam giu|chung minh (nguon )?tien|kiem tra dong tien|trong sach)\b",
-    "credential_request": r"\b(gui|cung cap|doc|nhap|bao|xin|cho .{0,12}(biet|xin))\b.{0,25}\b(otp|ma xac (thuc|nhan|minh)|mat khau|mk|pass|password|ma pin|cvv)\b",
+    "credential_request": r"\b(gui|cung cap|doc|nhap|bao|xin|cho .{0,12}(biet|xin))\b.{0,25}\b(ma (hien )?(tren|o) man hinh|otp|ma xac (thuc|nhan|minh)|mat khau|mk|pass|password|ma pin|cvv)\b",
     "install_or_link": r"(https?://\S+|\b[a-z0-9-]+\.(com|net|xyz|top|info|online|site|cc|app|link|click|shop)\b|\b(cai (dat )?(ung dung|app)|tai (ung dung|app)|bam (vao )?(link|duong link)|(qua|theo|vao) (duong )?link|truy cap (link|duong link|vao)))",
-    "too_good": r"\b(loi nhuan|lai \d+ ?%|\d+ ?% (moi ngay|mot ngay|/ ?ngay)|hoa hong|thu nhap (cao|\d+)|luong \d+ ?(tr|trieu|k)|trung thuong|qua tang|tri an|luong cao|viec nhe|cam ket|x2|x3)\b",
-    "advance_fee": r"\b(phi (nhan|giai ngan|ho so|thong quan|giao lai|phat lai|luu kho|mo khoa|kich hoat|dich vu|xu ly|rut tien|nang cap|bao hiem khoan vay)|nap them (de|moi|thi)|nang cap (tai khoan|vip|goi)|thue nhap khau|dat coc|ky quy|nop truoc|kich hoat nhiem vu)\b",
+    "remote_access": r"(\.apk\b|\b(ho tro|dieu khien|truy cap) tu xa\b|\bcho phep (het |tat ca )?(cac )?quyen\b|\bbam cho phep (het|tat ca)\b|\b(teamviewer|ultraviewer|anydesk)\b|\bchia se man hinh\b|\b(chuyen|doi) (giao dien|ngon ngu) (app |ung dung )?(sang|qua) tieng anh\b)",
+    "too_good": r"\b(loi nhuan|lai \d+ ?%|\d+ ?% (moi ngay|mot ngay|/ ?ngay)|hoa hong|thu nhap (cao|\d+)|luong \d+ ?(tr|trieu|k)|trung thuong|qua tang|tri an|luong cao|viec nhe|cam ket|x2|x3|nap [\d.,]+ ?\w{0,5} nhan [\d.,]+)\b",
+    "advance_fee": r"\b(phi (xac minh|xac thuc|rut|bao lanh|thu tuc|nhan|giai ngan|ho so|thong quan|giao lai|phat lai|luu kho|mo khoa|kich hoat|dich vu|xu ly|rut tien|nang cap|bao hiem khoan vay)|nap them (de|moi|thi)|nang cap (tai khoan|vip|goi)|thue nhap khau|dat coc|ky quy|nop truoc|kich hoat nhiem vu)\b",
     "channel_switch": r"\b(ket ban zalo|kb zalo|add zalo|nhan tin zalo|qua zalo|lien he zalo|zalo \[|telegram|tele|vao nhom|nhan rieng|ib( rieng)?|inbox)\b",
-    "new_number_relative": r"\b(so moi|doi so|mat dien thoai|hong dien thoai|con day|chau day|tai khoan ban (con|chau|em))\b",
+    "new_number_relative": r"\b(so moi|doi so|mat dien thoai|hong dien thoai|con day|chau day|tai khoan ban (con|chau|em)|(bi )?loi (he thong|app|ung dung|ngan hang)\b[^.!?\n]{0,30}\b(khong|chua) (chuyen|rut))\b",
 }
 _PATTERNS = {k: re.compile(v) for k, v in _P.items()}
 # Kiểm phủ định trên chữ CÒN DẤU: bỏ dấu thì "dùng" thành "dung" (lẫn với "đừng"). "nếu không" không phải phủ định.
-_NEGATION = re.compile(r"(?<!nếu )(\b(không|khong|đừng|chớ|ko|kh|hok|khum|chẳng|nghiêm cấm|nghiem cam)\b[^.!?\n]{0,20}"
+_NEGATION = re.compile(r"(?<!nếu )(?<!neu )(\b(không|khong|đừng|chớ|ko|kh|hok|khum|chẳng|nghiêm cấm|nghiem cam)\b[^.!?,\n]{0,20}"
                        r"|\b(không|khong|chưa|chua) bao (giờ|gio)\b[^.!?\n]{0,80}"
                        r"|\b(không|khong|chẳng) (yêu cầu|đề nghị|gọi điện|nhắn tin)\b[^.!?\n]{0,60})$", re.IGNORECASE)
 
 _CLAIMS = [
-    ("police", r"\b(cong an|can bo dieu tra|dieu tra vien|canh sat|vien kiem sat|toa an)\b"),
+    ("police", r"\b(csgt|canh sat giao thong|cong an|can bo dieu tra|dieu tra vien|canh sat|vien kiem sat|toa an)\b"),
     ("bank", r"\b(ngan hang|vietcombank|techcombank|bidv|vietinbank|agribank|mb bank|tpbank|vpbank|acb)\b"),
     ("government", r"\b(cuc thue|chi cuc thue|bhxh|bao hiem xa hoi|ubnd|vneid|hai quan)\b"),
     ("utility", r"\b(dien luc|evn|cap nuoc)\b"),
-    ("company", r"\b(cong ty|san thuong mai|shopee|lazada|tiki|giao hang|buu dien|shipper)\b"),
+    ("company", r"\b(nha mang|viettel|vinaphone|mobifone|cong ty|san thuong mai|shopee|lazada|tiki|giao hang|buu dien|shipper)\b"),
     ("relative", r"\b(con day|chau day|(me|bo|ba) oi|so moi)\b"),
     ("shop", r"\b(shop|cua hang)\b"),
 ]
 
 
 def offline_extract(masked: str) -> dict:
-    folded, pos = teen_normalize(fold(masked))
+    folded, pos = rule_text(masked)
     signals = []
     # "ngay" không dấu trong văn bản có dấu là "ngay lập tức"; bỏ dấu thì lẫn với "ngày".
-    m = re.search(r"(?<!\w)ngay(?!\w)", masked.lower())
+    clean, cpos = deobfuscate(masked)
+    m = re.search(r"(?<!\w)ngay(?!\w)", clean.lower())
     if m:
-        signals.append({"type": "urgency", "quote": clause_at(masked, m.start(), m.end())})
+        signals.append({"type": "urgency", "quote": clause_at(masked, cpos[m.start()], cpos[m.end() - 1] + 1)})
     for stype, pat in _PATTERNS.items():
         if any(x["type"] == stype for x in signals):
             continue
         for m in pat.finditer(folded):
             start, end = pos[m.start()], pos[m.end() - 1] + 1
-            if _NEGATION.search(masked[max(0, start - 100):start]):
+            cs = bisect_left(cpos, start)  # kiểm phủ định trên chữ đã gỡ né luật nhưng còn dấu
+            if _NEGATION.search(clean[max(0, cs - 100):cs]):
                 continue
             signals.append({"type": stype, "quote": clause_at(masked, start, end)})
             break

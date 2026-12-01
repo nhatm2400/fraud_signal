@@ -84,3 +84,10 @@ def test_same_message_twice_counts_once(client):  # noqa: F811
     a = client.post("/api/transfer/assess", json=body).json()
     b = client.post("/api/transfer/assess", json=body).json()
     assert a["campaign_id"] == b["campaign_id"] and a["similar"] == b["similar"]
+
+
+def test_strong_reason_listed_first():
+    chain = HIST + [(NOW - timedelta(minutes=30), "la", 200_000), (NOW - timedelta(minutes=10), "la", 800_000)]
+    t0 = transfer.tier0(chain, "la", 3_000_000, "", NOW)
+    level, _, reasons = transfer.decide(t0, "deposit")
+    assert level == "red" and reasons[0][0] == "tx" and reasons[0][1].startswith("Lần thứ 3")

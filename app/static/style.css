@@ -88,3 +88,8 @@ th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line
   .level h2 { font-size: 24px; }
 }
 .wallet-link { color: inherit; font-weight: 600; text-decoration: none; border: 1px solid currentColor; border-radius: 8px; padding: 6px 10px; white-space: nowrap; }
+.trace{margin-top:12px}
+.trace summary{cursor:pointer;font-weight:600}
+.trace table{width:100%;border-collapse:collapse;margin-top:8px}
+.trace td{vertical-align:top;padding:6px 8px;border-top:1px solid #e5e7eb}
+.nowrap{white-space:nowrap;text-align:right}

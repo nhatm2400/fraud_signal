@@ -12,6 +12,7 @@ SIGNALS = {
     "safe_account": "Nhắc tới tài khoản 'an toàn', 'tạm giữ'",
     "credential_request": "Xin mã OTP, mật khẩu",
     "install_or_link": "Bảo cài ứng dụng hoặc bấm link",
+    "remote_access": "Bảo cấp quyền, cài app lạ để điều khiển máy",
     "too_good": "Hứa lợi ích bất thường",
     "advance_fee": "Đòi phí trước khi nhận",
     "channel_switch": "Kéo sang kênh nhắn riêng",

@@ -31,7 +31,7 @@
     "id": "dau_tu",
     "name": "Đầu tư lợi nhuận cao",
     "summary": "Mời đầu tư tiền ảo, forex, chứng khoán với lợi nhuận cam kết, có 'chuyên gia' và nhóm kín.",
-    "keywords": ["dau tu", "loi nhuan", "lai suat", "tien ao", "coin", "forex", "chuyen gia", "nhom vip", "cam ket", "hoan von", "san giao dich", "chung khoan", "co phieu", "lai moi ngay", "nap them", "rut loi nhuan", "goi vip", "nang cap vip"],
+    "keywords": ["dau tu", "loi nhuan", "lai suat", "tien ao", "coin", "forex", "chuyen gia", "nhom vip", "cam ket", "hoan von", "san giao dich", "chung khoan", "co phieu", "lai moi ngay", "nap them", "rut loi nhuan", "goi vip", "nang cap vip", "san", "tham gia thu", "phi xac minh", "phi rut", "nap", "nhan nham", "nhan nham so"],
     "verify": ["Không có khoản đầu tư hợp pháp nào cam kết lợi nhuận cố định cao.", "Kiểm tra sàn có được cấp phép tại Việt Nam không."]
   },
   {
@@ -45,7 +45,7 @@
     "id": "nguoi_than",
     "name": "Giả người thân mượn tiền",
     "summary": "Người quen đổi số, mất điện thoại hoặc dùng tài khoản mạng xã hội bị chiếm, nhắn mượn tiền gấp vào tài khoản người khác.",
-    "keywords": ["muon tien", "so moi", "doi so", "hong dien thoai", "mat dien thoai", "chuyen gap", "con day", "chau day", "me oi", "bo oi", "tai khoan ban", "toi gui lai", "ck gap", "chuyen gap cho"],
+    "keywords": ["muon tien", "so moi", "doi so", "hong dien thoai", "mat dien thoai", "chuyen gap", "con day", "chau day", "me oi", "bo oi", "tai khoan ban", "toi gui lai", "ck gap", "chuyen gap cho", "loi he thong", "chuyen giup", "gui lai", "bien lai", "toi em gui lai"],
     "verify": ["Gọi video hoặc gọi vào số cũ của người thân để hỏi trực tiếp.", "Hỏi một chuyện chỉ người thân thật mới biết."]
   },
   {
@@ -66,7 +66,7 @@
     "id": "dinh_danh_thue",
     "name": "Giả cơ quan thuế, BHXH, định danh VNeID",
     "summary": "Báo tài khoản định danh, thuế hoặc BHXH cần cập nhật, bảo cài ứng dụng lạ hoặc nhập OTP.",
-    "keywords": ["vneid", "dinh danh", "muc 2", "bhxh", "bao hiem xa hoi", "thue", "hoan thue", "cai ung dung", "tai app", "cap nhat", "bi khoa"],
+    "keywords": ["vneid", "dinh danh", "muc 2", "bhxh", "bao hiem xa hoi", "cuc thue", "nop thue", "ma so thue", "hoan thue", "cai ung dung", "tai app", "cap nhat", "bi khoa", "vssid", "bhyt", "bao hiem y te", "can cuoc", "cho phep", "apk", "ho tro tu xa", "sinh trac hoc"],
     "verify": ["Chỉ cập nhật trên ứng dụng VNeID tải từ cửa hàng chính thức.", "Cơ quan nhà nước không gửi link cài ứng dụng qua tin nhắn."]
   },
   {
@@ -103,5 +103,19 @@
     "summary": "Ai đó 'chuyển nhầm' tiền vào tài khoản bạn rồi nhờ chuyển trả sang một tài khoản khác; sau đó có thể bị đòi như khoản vay.",
     "keywords": ["chuyen nham", "nham tai khoan", "chuyen lai", "gui tra", "hoan lai giup", "tra lai tien", "ck nham", "nham stk", "chuyen nham tien"],
     "verify": ["Không tự chuyển trả; báo ngân hàng của bạn để họ hoàn trả đúng giao dịch gốc."]
+  },
+  {
+    "id": "phat_nguoi",
+    "name": "Giả CSGT báo phạt nguội",
+    "summary": "Tin nhắn xưng CSGT hoặc Bộ Công an báo xe vi phạm, dọa tăng mức phạt nếu không nộp sớm, kèm link nộp phạt giả.",
+    "keywords": ["phat nguoi", "vi pham", "den giao thong", "vuot den", "csgt", "canh sat giao thong", "nop phat", "muc phat", "dang kiem", "phuong tien", "tra cuu", "giam 50"],
+    "verify": ["Tra cứu phạt nguội trên VNeID hoặc trang csgt.vn, không bấm link trong tin nhắn.", "CSGT không thu tiền phạt qua link hay tài khoản cá nhân."]
+  },
+  {
+    "id": "nha_mang",
+    "name": "Giả nhà mạng dọa khóa thuê bao",
+    "summary": "Xưng nhà mạng báo thuê bao chưa chuẩn hóa, sắp bị khóa, bảo bấm link, cài app hoặc đọc OTP để xác thực.",
+    "keywords": ["nha mang", "thue bao", "khoa sim", "khoa 2 chieu", "chuan hoa", "sinh trac hoc", "viettel", "vinaphone", "mobifone", "sim", "xac thuc", "tong dai"],
+    "verify": ["Cập nhật thuê bao tại cửa hàng của nhà mạng hoặc ứng dụng chính thức.", "Nhà mạng không xin OTP qua điện thoại."]
   }
 ]

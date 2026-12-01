@@ -8,7 +8,7 @@ import statistics
 import time
 from datetime import datetime, timedelta, timezone
 
-from . import analyzer, pii, radar
+from . import analyzer, config, pii, radar
 from .catalog import BY_ID, LEVELS
 from .textutil import fold
 
@@ -103,13 +103,9 @@ def tier0(history: list, acct_hash: str, amount: int, note: str, now: datetime, 
     chain = rising or (len(recent) >= 2 and not known)
     hint = next(((sid, words) for rx, sid, words in NOTE_HINTS if rx.search(fold(note or ""))), None)
 
-    sig = []
+    sig = []  # lý do nặng nhất đứng đầu: màn cảnh báo nhỏ có thể chỉ hiện vài dòng đầu
     if campaign:
         sig.append(f"Tài khoản nhận nằm trong chiến dịch “{campaign['name']}” đã được chuyên viên xác nhận.")
-    if not known:
-        sig.append("Người nhận mới." if not prior else f"Mới chuyển cho người này {len(prior)} lần.")
-    if ratio and ratio >= RATIO_MILD:
-        sig.append(f"Số tiền gấp {ratio:.0f} lần mức bạn thường chuyển ({typical:,.0f}đ).".replace(",", "."))
     if recent:
         mins = int((now - recent[0][0]).total_seconds() // 60)
         sig.append(f"Lần thứ {len(recent) + 1} chuyển cho tài khoản này trong {max(mins, 1)} phút"
@@ -117,6 +113,10 @@ def tier0(history: list, acct_hash: str, amount: int, note: str, now: datetime, 
                    + ".")
     if hint:
         sig.append(f"Lời nhắn có {hint[1]}, mẫu hay gặp ở kịch bản “{BY_ID[hint[0]]['name']}”.")
+    if ratio and ratio >= RATIO_MILD:
+        sig.append(f"Số tiền gấp {ratio:.0f} lần mức bạn thường chuyển ({typical:,.0f}đ).".replace(",", "."))
+    if not known:
+        sig.append("Người nhận mới." if not prior else f"Mới chuyển cho người này {len(prior)} lần.")
 
     strong = bool(campaign) or chain
     mild = (not known and ((ratio or 0) >= RATIO_MILD or amount >= BIG_AMOUNT)
@@ -141,7 +141,9 @@ def decide(t0: dict, answer: str, t2: dict = None):
         level = "yellow"
     if t0["severity"] == "strong":
         level = "red"  # chuỗi chuyển dồn dập hoặc tài khoản trong chiến dịch: không phụ thuộc câu trả lời
-    reasons += [("tx", s) for s in t0["signals"]]
+    tx = [("tx", s) for s in t0["signals"]]
+    # Đỏ vì giao dịch (chuỗi dồn dập, chiến dịch) chứ không vì câu trả lời: lý do giao dịch lên trước.
+    reasons = tx + reasons if t0["severity"] == "strong" and answer not in RED_ANSWERS else reasons + tx
     scenario = scenario or t0["hint"]
     if t2:
         if RANK[t2["level"]] > RANK[level]:
@@ -190,7 +192,8 @@ def assess(c, ws: str, acct: str, amount: int, note: str, answer: str = None, me
         n, n_syn = c.execute("SELECT COUNT(*), COALESCE(SUM(synthetic), 0) FROM checks WHERE campaign_id=?",
                              (t2["campaign_id"],)).fetchone() if t2["campaign_id"] else (0, 0)
         t2["similar"], t2["similar_synthetic"] = n, n_syn
-        engine = {"llm": "AI (Gemini)", "llm-cache": "AI, kết quả đã lưu", "offline": "Bộ luật dự phòng, không dùng AI"}
+        engine = {"llm": "AI (Gemini)", "llm-cache": "AI, kết quả đã lưu", "offline": "Bộ luật dự phòng, không dùng AI",
+                  "rules": "Bộ luật đã ra Đỏ, không cần gọi AI"}
         why = {"quota": " AI hết hạn mức hôm nay nên dùng bộ luật dự phòng.",
                "llm_error": " Gọi AI lỗi nên dùng bộ luật dự phòng."}.get(t2.get("fallback_reason"), "")
         rows.append(_row("Tầng 2 · Đọc tin nhắn", "Máy chủ · văn bản đã che số",
@@ -199,7 +202,8 @@ def assess(c, ws: str, acct: str, amount: int, note: str, answer: str = None, me
                          + f"{len(t2['signals'])} dấu hiệu, kịch bản: "
                          f"{t2['scenario']['name'] if t2['scenario'] else 'chưa rõ'}. "
                          f"Câu trích đã kiểm có thật trong tin; bỏ {t2['dropped_quotes']} câu không khớp. "
-                         f"{t2['latency_ms']} ms, {t2['tokens_in'] + t2['tokens_out']} token." + why))
+                         f"{t2['latency_ms']} ms, {t2['tokens_in'] + t2['tokens_out']} token, chi phí "
+                         f"{t2['cost_usd'] * config.USD_VND:,.0f} đồng.".replace(",", ".") + why))
     else:
         rows.append(_row("Tầng 2 · Đọc tin nhắn", "Máy chủ · gọi AI", "Chưa có tin", "wait",
                          "Người dùng dán tin nhắn của người yêu cầu chuyển tiền thì AI mới đọc. Không bắt buộc."))
