@@ -1,4 +1,5 @@
 import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { auth, login } from "../demo/live";
 import "../pages/tools.css";
 
@@ -62,6 +63,12 @@ export function LoginGate({ children }: { children: ReactNode }) {
       <section className="container page-head tool-head">
         <p className="eyebrow">BẢN CHẠY THẬT</p>
         <h1>Đăng nhập để dùng bản chạy thật.</h1>
+        <p>
+          Chưa biết đăng nhập xong có gì?{" "}
+          <Link className="inline-link" to="/bang-dieu-khien">
+            Xem bảng điều khiển làm được gì
+          </Link>
+        </p>
       </section>
       <section className="container tool-gate">
         <LoginForm />

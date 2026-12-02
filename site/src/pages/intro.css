@@ -1,0 +1,324 @@
+/* Trang giới thiệu bảng điều khiển: xem trước giao diện, các việc làm được, ô đăng nhập. */
+.intro-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: center;
+}
+.intro-head h1 {
+  font-size: var(--fs-display);
+}
+.intro-head > div > p:not(.eyebrow) {
+  max-width: 520px;
+  font-size: var(--fs-md);
+  color: var(--muted);
+}
+.intro-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  margin-top: 28px;
+}
+
+/* Ảnh minh họa */
+.intro-preview {
+  margin: 0;
+}
+.intro-frame {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--bg);
+  box-shadow: 0 30px 80px #02100d40;
+  transform: rotate(-1.2deg);
+  transition: transform var(--m-panel, 200ms) var(--ease, ease);
+}
+.intro-preview:hover .intro-frame {
+  transform: none;
+}
+.intro-side {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px 0;
+  border-right: 1px solid var(--line);
+}
+.intro-side b {
+  width: 22px;
+  height: 22px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--accent);
+  color: transparent;
+  margin-bottom: 8px;
+}
+.intro-side span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+.intro-side .is-on {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+.intro-main {
+  display: grid;
+  gap: 12px;
+  padding: 22px;
+}
+.intro-q {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 550;
+  letter-spacing: -0.04em;
+}
+.intro-input {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12px;
+}
+.intro-verdict {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--stop-bg);
+  color: var(--stop-ink);
+}
+.intro-verdict small {
+  display: block;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
+.intro-verdict strong {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.intro-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.intro-cards span {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+}
+.intro-cards b {
+  color: var(--fg);
+  font-size: 22px;
+  font-weight: 600;
+}
+.intro-preview figcaption {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+
+/* Các việc làm được */
+.intro-features {
+  display: grid;
+  gap: 32px;
+}
+.intro-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px;
+}
+.intro-card {
+  grid-column: span 3;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.intro-card.is-wide {
+  grid-column: span 4;
+}
+.intro-card:nth-child(2) {
+  grid-column: span 2;
+}
+.intro-card h3 {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+.intro-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+}
+.intro-card small {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.intro-ic {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
+}
+.intro-levels {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+}
+.intro-levels li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.intro-lv {
+  display: inline-flex;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 56px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.intro-lv.red {
+  background: var(--stop-bg);
+  color: var(--stop-ink);
+}
+.intro-lv.yellow {
+  background: var(--caution-bg);
+  color: var(--caution-ink);
+}
+.intro-lv.white {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+.intro-card .intro-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--fg);
+  font-size: var(--fs-sm);
+}
+.intro-row span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.intro-card .intro-camp {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  color: var(--fg);
+}
+.intro-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--stop-bg);
+  color: var(--stop-ink);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.intro-meter {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.intro-meter i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  animation: intro-grow 900ms var(--ease, ease) both;
+}
+@keyframes intro-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.intro-privacy {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.intro-privacy svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+/* Đăng nhập */
+.intro-login {
+  display: grid;
+  justify-items: center;
+  scroll-margin-top: 100px;
+}
+.intro-login .tool-login {
+  width: min(100%, 440px);
+}
+.intro-signed {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+}
+.intro-signed p {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (max-width: 960px) {
+  .intro-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .intro-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intro-card,
+  .intro-card.is-wide,
+  .intro-card:nth-child(2) {
+    grid-column: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-frame,
+  .intro-meter i {
+    transition: none;
+    animation: none;
+  }
+}

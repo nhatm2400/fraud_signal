@@ -117,9 +117,6 @@ export default function Home() {
         <span>
           <Icon name="lock" size={17} /> Minh bạch về dữ liệu
         </span>
-        <span className="contest-label">
-          MoMo Tech Contest <b>2026</b>
-        </span>
       </div>
       <section
         className="container section problem"

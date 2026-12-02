@@ -1,0 +1,177 @@
+/* Chiến dịch: thẻ cảnh báo cho người dùng, dải chế độ quản trị. */
+.cp {
+  display: grid;
+  gap: 20px;
+}
+.cp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+.cp-head p {
+  max-width: 560px;
+  margin: 6px 0 0;
+  line-height: 1.65;
+}
+.cp-small {
+  font-size: var(--fs-xs);
+}
+.cp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.cp-card {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  height: 100%;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  scroll-margin-top: 90px;
+}
+.cp-card.is-focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.cp-card h3 {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+.cp-card p {
+  margin: 0;
+}
+.cp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cp-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--caution-bg);
+  color: var(--caution-ink);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.cp-tag.is-confirmed {
+  background: var(--stop-bg);
+  color: var(--stop-ink);
+}
+.cp-tag i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.cp-said {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  line-height: 1.6;
+}
+.cp-said span {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.cp-warn {
+  line-height: 1.65;
+}
+.cp-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.cp-stats b {
+  color: var(--fg);
+  font-size: var(--fs-md);
+}
+.cp-todo {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.cp-todo h4 {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.cp-todo ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cp-todo li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 8px;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+.cp-todo svg {
+  margin-top: 3px;
+  color: var(--accent);
+}
+.cp-grid.is-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.cp-grid.is-list .cp-card {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 12px 28px;
+  padding: 20px 22px;
+}
+.cp-grid.is-list .cp-card > * {
+  grid-column: 1;
+}
+.cp-grid.is-list .cp-card > .cp-todo {
+  grid-column: 2;
+  grid-row: 1 / span 6;
+  align-self: stretch;
+  align-content: start;
+  padding: 0 0 0 24px;
+  border-top: 0;
+  border-left: 1px solid var(--line);
+}
+.cp-grid.is-list .cp-said {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .cp-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .cp-card {
+    padding: 20px;
+  }
+  .cp-grid.is-list .cp-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cp-grid.is-list .cp-card > .cp-todo {
+    grid-column: 1;
+    grid-row: auto;
+    padding: 12px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}

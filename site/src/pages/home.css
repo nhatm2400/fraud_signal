@@ -53,13 +53,13 @@
   gap: 4px;
 }
 .hero-card--transfer span {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 .hero-card--transfer strong {
-  font-size: 22px;
-  font-weight: 550;
-  letter-spacing: -0.04em;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  letter-spacing: -0.015em;
   font-variant-numeric: tabular-nums;
 }
 .hero-card--warning {
@@ -79,13 +79,13 @@
 }
 .hero-card--warning strong {
   display: block;
-  font-size: 18px;
+  font-size: var(--fs-lg);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
 }
 .hero-card--warning p {
   margin: 6px 0 10px;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   line-height: 1.55;
   color: var(--fg);
   opacity: 0.86;
@@ -94,7 +94,7 @@
   display: inline-flex;
   gap: 6px;
   align-items: center;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
@@ -128,9 +128,9 @@
 /* ---------------------------------------------------------------- people bento */
 .people h2,
 .story-head h2 {
-  font-size: clamp(34px, 3.6vw, 50px);
+  font-size: var(--fs-display);
   line-height: 1.12;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
   max-width: 20ch;
 }
 .people h2 span,
@@ -198,12 +198,12 @@
   max-width: 42ch;
 }
 .person figcaption strong {
-  font-size: 17px;
+  font-size: var(--fs-md);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
 }
 .person figcaption span {
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.55;
   color: var(--muted);
 }
@@ -279,12 +279,12 @@
   border-color: var(--line);
 }
 .story-beats strong {
-  font-size: 19px;
+  font-size: var(--fs-lg);
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.015em;
 }
 .story-beats span {
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.55;
   color: var(--muted);
 }
@@ -317,7 +317,7 @@
 }
 .story-stage figcaption {
   padding: 14px 22px 16px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--muted);
   border-top: 1px solid var(--line);
 }
@@ -355,19 +355,19 @@
   align-items: flex-start;
 }
 .story-label {
-  font-size: 17px;
+  font-size: var(--fs-md);
   color: var(--muted);
 }
 .story-amount {
   margin-top: 14px;
-  font-size: 64px;
+  font-size: var(--fs-display);
   font-weight: 500;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
 }
 .story-recipient {
   margin-top: 8px;
-  font-size: 17px;
+  font-size: var(--fs-md);
   color: var(--muted);
 }
 .story-chain {
@@ -379,7 +379,7 @@
   padding: 10px 16px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  font-size: 18px;
+  font-size: var(--fs-lg);
   font-variant-numeric: tabular-nums;
 }
 .story-chain .is-last {
@@ -393,7 +393,7 @@
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  font-size: 19px;
+  font-size: var(--fs-lg);
   line-height: 1.5;
 }
 .story-signal svg {
@@ -403,10 +403,10 @@
 }
 .story-question {
   margin-top: 12px;
-  font-size: 36px;
+  font-size: var(--fs-xl);
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
 }
 .story-answers {
   margin-top: 34px;
@@ -421,7 +421,7 @@
   padding: 16px 20px;
   border-radius: 14px;
   border: 1px solid var(--line);
-  font-size: 19px;
+  font-size: var(--fs-lg);
 }
 .story-answer.is-pick {
   border-color: color-mix(in srgb, var(--accent) calc(var(--pick, 0) * 100%), var(--line));
@@ -436,7 +436,7 @@
   padding: 22px 24px;
   border-radius: 18px 18px 18px 4px;
   background: var(--surface-2);
-  font-size: 20px;
+  font-size: var(--fs-lg);
   line-height: 1.6;
 }
 .story-message mark {
@@ -458,12 +458,12 @@
   border-radius: 14px;
   background: var(--story-stop-bg);
   color: var(--story-stop);
-  font-size: 17px;
+  font-size: var(--fs-md);
   line-height: 1.5;
 }
 .story-warning strong {
   display: block;
-  font-size: 21px;
+  font-size: var(--fs-lg);
 }
 
 /* ---------------------------------------------------------------- closing */
@@ -491,14 +491,14 @@
 }
 .closing-kicker {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--fs-md);
   color: var(--accent);
-  font-weight: 550;
+  font-weight: 600;
 }
 .closing--photo h2 {
-  font-size: clamp(32px, 3.4vw, 46px);
+  font-size: var(--fs-xl);
   line-height: 1.15;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.025em;
   margin: 14px 0 30px;
   max-width: 16ch;
 }
@@ -580,16 +580,16 @@
     padding: 40px 28px 28px;
   }
   .story-amount {
-    font-size: 50px;
+    font-size: var(--fs-display);
   }
   .story-question {
-    font-size: 30px;
+    font-size: var(--fs-xl);
   }
   .story-chain {
     flex-wrap: wrap;
     gap: 8px;
   }
   .story-message {
-    font-size: 18px;
+    font-size: var(--fs-lg);
   }
 }
