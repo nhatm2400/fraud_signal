@@ -795,6 +795,7 @@
   }
   .hero-actions {
     display: flex;
+    flex-wrap: wrap;
   }
   .hero-actions .button {
     font-size: 14px;

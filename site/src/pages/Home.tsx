@@ -1,5 +1,6 @@
 import { Suspense, lazy } from "react";
 import { Link } from "react-router-dom";
+import { APP_URL } from "../content/app";
 import { Icon } from "../components/Icon";
 import { PageMeta } from "../components/PageMeta";
 import { Glass } from "../glass/Glass";
@@ -103,6 +104,9 @@ export default function Home() {
             <Link to="/cach-hoat-dong" className="button text-button">
               Cách hoạt động <Icon name="chevron" size={16} />
             </Link>
+            <a href={APP_URL} className="button text-button" target="_blank" rel="noreferrer">
+              Dùng thử bản thật <Icon name="chevron" size={16} />
+            </a>
           </Glass>
         </div>
         <HeroMedia />
