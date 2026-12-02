@@ -14,14 +14,18 @@ import Home from "./pages/Home";
 import Demo from "./pages/Demo";
 import HowItWorks from "./pages/HowItWorks";
 import Privacy from "./pages/Privacy";
+import Check from "./pages/Check";
+import Campaigns from "./pages/Campaigns";
+import Accuracy from "./pages/Accuracy";
 import { MotionLayer } from "./components/MotionLayer";
-import { APP_URL } from "./content/app";
 
 const links = [
   ["/", "Trang chủ"],
-  ["/demo", "Demo"],
+  ["/demo", "Demo ví"],
+  ["/kiem-tra", "Kiểm tra tin"],
+  ["/chien-dich", "Chiến dịch"],
+  ["/do-chinh-xac", "Độ chính xác"],
   ["/cach-hoat-dong", "Cách hoạt động"],
-  ["/rieng-tu", "Quyền riêng tư"],
 ];
 function Layout() {
   const [open, setOpen] = useState(false);
@@ -62,9 +66,6 @@ function Layout() {
                   {label}
                 </NavLink>
               ))}
-              <a href={APP_URL} target="_blank" rel="noreferrer">
-                Dùng thử bản thật
-              </a>
             </div>
             <span className="nav-note">
               <span className="live-dot" /> Bảo vệ trước giao dịch
@@ -79,6 +80,9 @@ function Layout() {
           <Route path="/demo" element={<Demo />} />
           <Route path="/cach-hoat-dong" element={<HowItWorks />} />
           <Route path="/rieng-tu" element={<Privacy />} />
+          <Route path="/kiem-tra" element={<Check />} />
+          <Route path="/chien-dich" element={<Campaigns />} />
+          <Route path="/do-chinh-xac" element={<Accuracy />} />
           <Route
             path="*"
             element={

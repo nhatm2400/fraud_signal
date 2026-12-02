@@ -1,5 +1,13 @@
 # Caddy tự xin và gia hạn chứng chỉ HTTPS cho DOMAIN (đặt trong .env).
+# Một địa chỉ duy nhất: /api/* tới FastAPI, còn lại là web React (đường dẫn lạ trả index.html để router xử lý).
 {$DOMAIN} {
 	encode gzip
-	reverse_proxy app:8000
+	handle /api/* {
+		reverse_proxy app:8000
+	}
+	handle {
+		root * /srv/site
+		try_files {path} /index.html
+		file_server
+	}
 }

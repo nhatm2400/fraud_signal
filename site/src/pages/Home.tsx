@@ -1,6 +1,5 @@
 import { Suspense, lazy } from "react";
 import { Link } from "react-router-dom";
-import { APP_URL } from "../content/app";
 import { Icon } from "../components/Icon";
 import { PageMeta } from "../components/PageMeta";
 import { Glass } from "../glass/Glass";
@@ -104,9 +103,6 @@ export default function Home() {
             <Link to="/cach-hoat-dong" className="button text-button">
               Cách hoạt động <Icon name="chevron" size={16} />
             </Link>
-            <a href={APP_URL} className="button text-button" target="_blank" rel="noreferrer">
-              Dùng thử bản thật <Icon name="chevron" size={16} />
-            </a>
           </Glass>
         </div>
         <HeroMedia />
@@ -165,7 +161,10 @@ export default function Home() {
           </article>
         </div>
       </section>
-      <section className="container section people" aria-labelledby="people-title">
+      <section
+        className="container section people"
+        aria-labelledby="people-title"
+      >
         <h2 id="people-title">
           Mỗi người một kịch bản lừa.
           <br />
@@ -185,7 +184,10 @@ export default function Home() {
           ))}
         </div>
       </section>
-      <section className="container section approach" aria-labelledby="story-title">
+      <section
+        className="container section approach"
+        aria-labelledby="story-title"
+      >
         <div className="story-head">
           <h2 id="story-title">
             Không chỉ nhìn số tài khoản.
@@ -196,7 +198,9 @@ export default function Home() {
             Khám phá 3 tầng <Icon name="arrow" size={18} />
           </Link>
         </div>
-        <Suspense fallback={<div className="story story--loading" aria-hidden="true" />}>
+        <Suspense
+          fallback={<div className="story story--loading" aria-hidden="true" />}
+        >
           <StoryPlayer />
         </Suspense>
         <p className="quiet-note">

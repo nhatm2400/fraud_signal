@@ -1,4 +1,4 @@
-import { initial, reduce } from "./flow";
+import { currentDecision, initial, reduce } from "./flow";
 test("normal passes and task stops for every answer", () => {
   expect(reduce(initial("normal"), { type: "next" }).step).toBe("pay");
   for (const value of [
@@ -60,4 +60,28 @@ test("invalid actions cannot bypass payment, and family back preserves countdown
   });
   const family = reduce(stop, { type: "family" });
   expect(reduce(family, { type: "back" })).toEqual(stop);
+});
+test("a live server result replaces the precomputed one, stale ones are ignored", () => {
+  const ask = reduce(initial("deposit"), { type: "next" });
+  const s =
+    ask.step === "ask"
+      ? reduce(ask, { type: "answer", value: "deposit" })
+      : ask;
+  const key = `deposit|${s.answer ?? ""}|0`;
+  const red = {
+    stage: "result" as const,
+    level: "red" as const,
+    reasons: [{ tag: "Tin nhắn", text: "Máy chủ nói dừng" }],
+    tiers: [],
+  };
+  expect(reduce(s, { type: "live", key: "task||0", result: red })).toBe(s);
+  const live = reduce(s, { type: "live", key, result: red });
+  expect(live.step).toBe("stop");
+  expect(currentDecision(live).reasons[0]).toEqual([
+    "Tin nhắn",
+    "Máy chủ nói dừng",
+  ]);
+  // Người dùng đã chọn vẫn tiếp tục thì kết quả về muộn không kéo họ về màn dừng.
+  const warned = { ...s, step: "pay" as const, warned: true };
+  expect(reduce(warned, { type: "live", key, result: red }).step).toBe("pay");
 });

@@ -1,4 +1,5 @@
 import hmac
+import re
 import json
 import logging
 import time
@@ -6,9 +7,8 @@ from typing import Literal, Optional
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 
-from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -34,14 +34,38 @@ app = FastAPI(title="FraudSignal", version="0.1.0", lifespan=lifespan, docs_url=
               description="Kiểm tra tin nhắn trước khi chuyển tiền và gom chiến dịch lừa đảo cho chuyên viên rủi ro.")
 app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, same_site="lax",
                    https_only=config.HTTPS_ONLY, max_age=12 * 3600)
-app.mount("/static", StaticFiles(directory=config.BASE / "static"), name="static")
+app.add_middleware(CORSMiddleware, allow_origin_regex=config.CORS_ORIGIN_REGEX, allow_methods=["GET", "POST"],
+                   allow_headers=["Content-Type", "X-Guest"], max_age=600)
 
 
-def current_user(request: Request) -> str:
+_GUEST = re.compile(r"g-[0-9a-f]{32}")
+
+
+def current_user(request: Request, x_guest: str = Header("", max_length=40)) -> str:
+    """Giám khảo đăng nhập bằng cookie; khách vào web thì trình duyệt tự sinh một mã khách (header X-Guest),
+    mỗi mã có dữ liệu tổng hợp riêng. Chi phí AI vẫn bị chặn bởi LLM_DAILY_GLOBAL."""
     u = request.session.get("u")
-    if not u or u not in config.DEMO_ACCOUNTS:
+    if u in config.DEMO_ACCOUNTS:
+        return u
+    if not _GUEST.fullmatch(x_guest):
         raise HTTPException(401, "Chưa đăng nhập")
-    return u
+    with db.connect() as c:
+        seeded = c.execute("SELECT 1 FROM checks WHERE ws=? LIMIT 1", (x_guest,)).fetchone()
+    if not seeded:
+        _seed_guest(x_guest)
+    return x_guest
+
+
+def _seed_guest(ws: str):
+    stale = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(timespec="seconds")
+    with db.connect() as c:  # mỗi khách ~150 dòng: xóa khách bỏ đi quá 1 ngày, và giới hạn số khách để đĩa không đầy
+        for (old,) in c.execute("SELECT ws FROM checks WHERE ws LIKE 'g-%' GROUP BY ws HAVING MAX(created_at)<?",
+                                (stale,)).fetchall():
+            db.wipe_workspace(c, old)
+        n = c.execute("SELECT COUNT(DISTINCT ws) FROM checks WHERE ws LIKE 'g-%'").fetchone()[0]
+    if n >= config.GUEST_MAX:
+        raise HTTPException(503, "Đang có quá nhiều người dùng thử, bạn thử lại sau ít phút")
+    seed.reset_workspace(ws)
 
 
 class LoginIn(BaseModel):
@@ -69,16 +93,6 @@ class ScenarioIn(BaseModel):
 class ApproveIn(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     warning: str = Field(min_length=10, max_length=600)
-
-
-@app.get("/")
-def index():
-    return FileResponse(config.BASE / "static" / "index.html")
-
-
-@app.get("/vi")
-def wallet_page():
-    return FileResponse(config.BASE / "static" / "transfer.html")
 
 
 @app.get("/api/health")

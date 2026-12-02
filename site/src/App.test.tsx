@@ -12,14 +12,17 @@ beforeEach(() => {
 });
 test.each([
   ["/", "Trang chủ"],
-  ["/demo", "Demo"],
+  ["/demo", "Demo ví"],
+  ["/kiem-tra", "Kiểm tra tin"],
+  ["/chien-dich", "Chiến dịch"],
+  ["/do-chinh-xac", "Độ chính xác"],
   ["/cach-hoat-dong", "Cách hoạt động"],
-  ["/rieng-tu", "Quyền riêng tư"],
-  ["/nope", "Không tìm thấy trang"],
+  ["/rieng-tu", ""],
+  ["/nope", ""],
 ])("route %s has one h1 and active navigation", (path, title) => {
   render(<App router="memory" initialPath={path} />);
   expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-  if (path != "/nope")
+  if (title)
     expect(
       screen
         .getAllByRole("link", { name: title })
@@ -70,14 +73,70 @@ test("home links its two statistics to sources and menu toggles", () => {
     "true",
   );
 });
-test("every page links to the real app", () => {
-  for (const path of ["/", "/demo"]) {
-    const { unmount } = render(<App router="memory" initialPath={path} />);
-    const links = screen.getAllByRole("link", { name: /Dùng thử bản thật/ });
-    expect(links.length).toBeGreaterThanOrEqual(2);
-    links.forEach((a) =>
-      expect(a.getAttribute("href")).toBe("https://fraudsignal.duckdns.org"),
-    );
-    unmount();
-  }
+
+test("check page sends the message with the guest id and shows the result", async () => {
+  const calls: [string, RequestInit][] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init: RequestInit) => {
+      calls.push([url, init]);
+      const body = url.endsWith("/api/samples")
+        ? [
+            {
+              id: "s",
+              title: "Giả shipper",
+              text: "Phí giao lại 25.000đ",
+              qr: "",
+            },
+          ]
+        : url.endsWith("/api/cost")
+          ? { usd_vnd: 26000 }
+          : {
+              level: "red",
+              reasons: ["Có link lạ"],
+              note: null,
+              signals: [],
+              scenario: null,
+              recipient: null,
+              qr: null,
+              qr_error: null,
+              campaign: null,
+              actions: ["Dừng lại"],
+              masked_text: null,
+              engine: "rules",
+              fallback_reason: null,
+              latency_ms: 5,
+              campaign_id: 7,
+              trace: [
+                {
+                  step: "Bộ luật",
+                  by: "Máy chủ",
+                  detail: "Ra Đỏ",
+                  ms: 1,
+                  cost_usd: 0,
+                },
+              ],
+            };
+      return new Response(JSON.stringify(body), { status: 200 });
+    }),
+  );
+  const user = userEvent.setup();
+  render(<App router="memory" initialPath="/kiem-tra" />);
+  await user.click(await screen.findByRole("button", { name: "Giả shipper" }));
+  await user.click(screen.getByRole("button", { name: /Kiểm tra giúp tôi/ }));
+  expect(await screen.findByText("Có link lạ")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /chiến dịch #7/ })).toHaveAttribute(
+    "href",
+    "/chien-dich?id=7",
+  );
+  const [url, init] = calls.find(([u]) => u.endsWith("/api/check"))!;
+  expect(url).toBe("/api/check");
+  expect(JSON.parse(init.body as string)).toEqual({
+    text: "Phí giao lại 25.000đ",
+    qr: "",
+  });
+  expect((init.headers as Record<string, string>)["X-Guest"]).toMatch(
+    /^g-[0-9a-f]{32}$/,
+  );
+  vi.unstubAllGlobals();
 });

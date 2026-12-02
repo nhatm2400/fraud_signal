@@ -1,5 +1,6 @@
 import { analysis } from "./scenarios";
-import type { AnswerId, ScenarioId } from "../data/types";
+import type { AnswerId, Decision, ScenarioId } from "../data/types";
+import { liveKey, type LiveResult } from "./live";
 export type Step =
   | "notif"
   | "bank"
@@ -22,12 +23,14 @@ export type State = {
   countdown: number;
   m1: boolean;
   m2: boolean;
+  live: LiveResult | null;
 };
 export type Action =
   | { type: "start"; scenario: ScenarioId }
   | { type: "answer"; value: AnswerId }
   | { type: "verify"; value: boolean }
   | { type: "toggle"; level: 1 | 2 }
+  | { type: "live"; key: string; result: LiveResult }
   | {
       type:
         | "next"
@@ -51,8 +54,16 @@ export const initial = (scenario: ScenarioId): State => ({
   countdown: 0,
   m1: false,
   m2: false,
+  live: null,
 });
-export function currentDecision(s: State) {
+export function currentDecision(s: State): Decision {
+  // Kết quả từ máy chủ thật thắng kết quả chạy sẵn; chạy sẵn chỉ là dự phòng khi mất mạng.
+  if (s.live?.stage === "result" && s.live.level)
+    return {
+      level: s.live.level,
+      scenarioId: null,
+      reasons: (s.live.reasons ?? []).map((r) => [r.tag, r.text]),
+    };
   const a = analysis.scenarios[s.scenario];
   const pair = s.answer ? a.answers[s.answer] : a.withoutAnswer;
   return (s.evidence && pair.afterPaste) || pair.beforePaste;
@@ -68,6 +79,13 @@ function result(s: State): State {
 }
 export function reduce(s: State, a: Action): State {
   if (a.type === "start") return initial(a.scenario);
+  if (a.type === "live") {
+    // Bỏ kết quả về muộn của một lượt cũ.
+    if (a.key !== liveKey(s) || !["stop", "pay"].includes(s.step)) return s;
+    const next = { ...s, live: a.result };
+    return a.result.stage === "result" && !s.warned ? result(next) : next;
+  }
+  if (a.type === "answer" || a.type === "paste") s = { ...s, live: null };
   if (a.type === "next") {
     if (s.step === "notif") return { ...s, step: "bank" };
     if (s.step === "bank")

@@ -21,7 +21,7 @@ copy .env.example .env      # rồi sửa .env: đổi SECRET_KEY, HASH_KEY, m�
 uvicorn app.main:app --reload --port 8000
 ```
 
-Mở http://localhost:8000/vi, đăng nhập bằng một tài khoản trong `DEMO_ACCOUNTS` (không có `.env` thì là `demo`/`demo`, chỉ để chạy trên máy). Trang này là mô phỏng ví: màn điện thoại chuyển tiền bên trái, bảng hậu trường bên phải. http://localhost:8000 là bàn chiến dịch của chuyên viên và trang độ chính xác.
+Máy chủ chỉ có API. Giao diện là web React trong `site/`: chạy `npm install` rồi `npm run dev` trong thư mục đó, mở http://127.0.0.1:5173 (Vite tự chuyển `/api` tới cổng 8000). Không cần đăng nhập: trình duyệt tự sinh một mã khách và có dữ liệu riêng. Các trang: Demo ví (`/demo`), Kiểm tra tin (`/kiem-tra`), Bàn chiến dịch (`/chien-dich`), Độ chính xác (`/do-chinh-xac`).
 
 Trên Linux hoặc macOS thì thay hai dòng đầu bằng `python3 -m venv .venv && source .venv/bin/activate` và `cp .env.example .env`. Muốn chạy bằng Docker: `docker compose up -d --build`, xem [DEPLOY.md](DEPLOY.md).
 
@@ -70,7 +70,7 @@ python -m eval.perf                                              # tốc độ b
 - `data/test.jsonl` chưa có. Người không viết prompt soạn và khóa tập này (khoảng 200 mẫu: 100 lừa đảo viết lại từ cảnh báo công khai có link nguồn, 80 tin thật dễ nhầm, 20 tin chèn lệnh). Định dạng mỗi dòng giống `data/dev.jsonl`.
 - Số đo bàn chiến dịch chạy trên dữ liệu tổng hợp do chính nhóm sinh (seed khác bản demo) nên chỉ chứng minh cơ chế, không phải hiệu quả ngoài đời. Mốc "phát hiện" được ghi ngay lúc chạy, và có đếm cụm báo nhầm.
 
-## Luồng chuyển tiền trong ví (`/vi`, `app/transfer.py`)
+## Luồng chuyển tiền trong ví (`/demo`, `app/transfer.py`)
 
 Ví gọi `POST /api/transfer/assess` khi người dùng bấm Tiếp tục. Bảng hậu trường hiện đúng kết quả máy chủ trả về.
 
@@ -113,8 +113,8 @@ app/recipient.py    kiểm người nhận
 app/vietqr.py       giải mã VietQR
 app/pii.py          che dữ liệu cá nhân
 app/seed.py         dữ liệu tổng hợp và kịch bản mẫu
-app/static/         giao diện (HTML, CSS, JS thuần)
 eval/               script đo số
+site/               web React (mọi giao diện), build lên Amplify hoặc Caddy
 tests/              test
 ```
 
@@ -130,7 +130,7 @@ Mã nguồn mở dùng trong dự án:
 | itsdangerous | ký cookie phiên đăng nhập | BSD-3 |
 | boto3 | gọi Amazon Bedrock (nhánh dự phòng, mặc định không dùng) | Apache-2.0 |
 | Caddy (ảnh Docker `caddy:2`) | HTTPS khi deploy | Apache-2.0 |
-| jsQR 1.4.0 (đóng gói sẵn ở `app/static/vendor`, kèm giấy phép) | đọc ảnh mã QR trên trình duyệt | Apache-2.0 |
+| jsQR 1.4.0 (đóng gói sẵn ở `site/public/vendor`, kèm giấy phép) | đọc ảnh mã QR trên trình duyệt | Apache-2.0 |
 | pytest | test | MIT |
 
 Dịch vụ bên ngoài: Google Gemini API qua Google AI Studio (LLM, khi bật; chỉ nhận văn bản đã che số), Amazon Bedrock (nếu chọn nhánh này), API tra tên chủ tài khoản (khi cấu hình).

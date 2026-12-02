@@ -18,7 +18,9 @@ services:
       retries: 3
 
   caddy:
-    image: caddy:2
+    build:
+      context: .
+      dockerfile: Dockerfile.web
     restart: unless-stopped
     depends_on: [app]
     ports:

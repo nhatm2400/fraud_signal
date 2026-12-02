@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { Icon } from "../components/Icon";
 import { PageMeta } from "../components/PageMeta";
@@ -23,6 +23,7 @@ import type { ScenarioId } from "../data/types";
 import { JourneyTracker } from "../demo/JourneyTracker";
 import "./demo.css";
 import { APP_URL } from "../content/app";
+import { LIVE, assessLive, liveKey } from "../demo/live";
 
 // A face for each situation; captions name the situation, not the person pictured.
 const scenarioMedia: Record<ScenarioId, { src: string; who: string }> = {
@@ -55,10 +56,13 @@ const stepNames = {
 function Evidence({ state }: { state: State }) {
   const id = analysis.scenarios[state.scenario].messageId;
   if (!id || !state.evidence) return null;
-  const msg = analysis.items[id];
-  const quotes = msg.signals
-    .map((s) => s.quote)
-    .sort((a, b) => b.length - a.length);
+  const offline = analysis.items[id];
+  const live = state.live?.masked_text ? state.live : null;
+  const msg = {
+    masked_text: live?.masked_text ?? offline.masked_text,
+    quotes: live ? (live.quotes ?? []) : offline.signals.map((s) => s.quote),
+  };
+  const quotes = [...msg.quotes].sort((a, b) => b.length - a.length);
   let parts: { text: string; mark: boolean }[] = [
     { text: msg.masked_text, mark: false },
   ];
@@ -77,11 +81,14 @@ function Evidence({ state }: { state: State }) {
     );
   return (
     <div className="message-evidence">
-      <small>TIN MẪU ĐÃ CHE SỐ · PHÂN TÍCH CHẠY SẴN</small>
+      <small>
+        TIN MẪU ĐÃ CHE SỐ ·{" "}
+        {live ? "PHÂN TÍCH TRỰC TIẾP" : "PHÂN TÍCH CHẠY SẴN"}
+      </small>
       <p>
         {parts.map((p, i) => (p.mark ? <mark key={i}>{p.text}</mark> : p.text))}
       </p>
-      {msg.signals.length === 0 && (
+      {msg.quotes.length === 0 && (
         <p className="muted">
           Bộ luật không trích được dấu hiệu trong tin này. Không đồng nghĩa giao
           dịch chắc chắn an toàn.
@@ -434,99 +441,146 @@ function PhoneScreen({
     </>
   );
 }
-function Backstage({ state }: { state: State }) {
+function LiveTiers({ state }: { state: State }) {
+  const decision = currentDecision(state);
+  const evaluated = state.live?.stage === "result";
+  return (
+    <section className="real-results">
+      <h3>Kết quả trực tiếp từ máy chủ FraudSignal</h3>
+      {state.live!.tiers.map((t, i) => (
+        <div className="pipeline-row" key={t.n}>
+          <span className="pipeline-number">{String(i).padStart(2, "0")}</span>
+          <div>
+            <h4>
+              {t.n} <span className="tiny-badge">{t.s}</span>
+            </h4>
+            <p>{t.d}</p>
+            <small className="muted">{t.w}</small>
+          </div>
+        </div>
+      ))}
+      {evaluated && (
+        <div className={"decision-result " + decision.level}>
+          <Icon name="shield" size={21} />
+          <div>
+            <small>BỘ LUẬT QUYẾT MỨC</small>
+            <strong>{levelNames[decision.level]}</strong>
+          </div>
+          <span>✓</span>
+        </div>
+      )}
+      <p className="data-caption">
+        Vừa gọi API thật tại <code>{APP_URL.replace("https://", "") || location.host}</code> trên
+        lịch sử ví mô phỏng. Tin nhắn được che số trước khi AI đọc.
+      </p>
+    </section>
+  );
+}
+function Backstage({ state, failed }: { state: State; failed: boolean }) {
   const fixture = analysis.scenarios[state.scenario],
     decision = currentDecision(state);
   const evaluated = !["bank", "notif", "ask"].includes(state.step);
+  const live = !!state.live;
   return (
     <aside className="backstage" aria-label="Bảng hậu trường">
       <div className="backstage-heading">
         <span className="eyebrow">BÊN TRONG FRAUDSIGNAL</span>
         <span className="offline-badge">
-          <span className="live-dot" /> OFFLINE
+          <span className="live-dot" /> {live ? "TRỰC TIẾP" : "OFFLINE"}
         </span>
       </div>
       <h2>Không phải hộp đen.</h2>
       <p className="backstage-lead">
         Bạn thấy cảnh báo. Đây là những gì tạo nên nó.
       </p>
-      <section className="real-results">
-        <h3>Kết quả thật của bộ luật (chạy sẵn, chế độ offline)</h3>
-        <div className="pipeline-row">
-          <span className="pipeline-number">00</span>
-          <div>
-            <h4>
-              Luật giao dịch <span className="tiny-badge">LUẬT THẬT</span>
-            </h4>
-            <p>
-              {fixture.tier0.severity === "none"
-                ? "Không vượt ngưỡng. Tiếp tục mà không hỏi."
-                : fixture.tier0.severity === "strong"
-                  ? "Vượt ngưỡng mạnh."
-                  : "Vượt ngưỡng cần xác minh."}
-            </p>
-            <ul>
-              {fixture.tier0.signals.map((text) => (
-                <li key={text}>{text}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <div className="pipeline-row">
-          <span className="pipeline-number">01</span>
-          <div>
-            <h4>Một câu hỏi</h4>
-            <p>
-              {fixture.initialStage === "pass"
-                ? "Không cần hỏi ở giao dịch này."
-                : fixture.initialStage === "result"
-                  ? "Bỏ qua: tài khoản thuộc chiến dịch giả đã duyệt."
-                  : state.answer
-                    ? answers.find(([id]) => id === state.answer)?.[1]
-                    : "Chờ câu trả lời của bạn."}
-            </p>
-          </div>
-        </div>
-        <div className="pipeline-row">
-          <span className="pipeline-number">02</span>
-          <div>
-            <h4>Dấu hiệu trong tin nhắn</h4>
-            <p>
-              {state.evidence
-                ? "Đã nạp kết quả phân tích tin mẫu. Câu trích được lấy từ JSON thật."
-                : "Chưa dán tin. Không dùng kết quả phân tích tin nhắn để quyết mức."}
-            </p>
-            {state.evidence && fixture.messageId && (
+      {LIVE[state.scenario] && evaluated && !live && (
+        <p className="data-caption" role="status">
+          {failed
+            ? "Không gọi được máy chủ. Đang hiện kết quả chạy sẵn của cùng bộ luật."
+            : "Đang gọi máy chủ FraudSignal…"}
+        </p>
+      )}
+      {live ? (
+        <LiveTiers state={state} />
+      ) : (
+        <section className="real-results">
+          <h3>Kết quả thật của bộ luật (chạy sẵn, chế độ offline)</h3>
+          <div className="pipeline-row">
+            <span className="pipeline-number">00</span>
+            <div>
+              <h4>
+                Luật giao dịch <span className="tiny-badge">LUẬT THẬT</span>
+              </h4>
+              <p>
+                {fixture.tier0.severity === "none"
+                  ? "Không vượt ngưỡng. Tiếp tục mà không hỏi."
+                  : fixture.tier0.severity === "strong"
+                    ? "Vượt ngưỡng mạnh."
+                    : "Vượt ngưỡng cần xác minh."}
+              </p>
               <ul>
-                {analysis.items[fixture.messageId].signals.map((sig) => (
-                  <li key={sig.type}>
-                    {sig.label}: “{sig.quote}”
-                  </li>
+                {fixture.tier0.signals.map((text) => (
+                  <li key={text}>{text}</li>
                 ))}
               </ul>
-            )}
+            </div>
           </div>
-        </div>
-        <div
-          className={
-            "decision-result " + (evaluated ? decision.level : "waiting")
-          }
-        >
-          <Icon name="shield" size={21} />
-          <div>
-            <small>BỘ LUẬT QUYẾT MỨC</small>
-            <strong>
-              {evaluated ? levelNames[decision.level] : "Chờ bước đánh giá"}
-            </strong>
+          <div className="pipeline-row">
+            <span className="pipeline-number">01</span>
+            <div>
+              <h4>Một câu hỏi</h4>
+              <p>
+                {fixture.initialStage === "pass"
+                  ? "Không cần hỏi ở giao dịch này."
+                  : fixture.initialStage === "result"
+                    ? "Bỏ qua: tài khoản thuộc chiến dịch giả đã duyệt."
+                    : state.answer
+                      ? answers.find(([id]) => id === state.answer)?.[1]
+                      : "Chờ câu trả lời của bạn."}
+              </p>
+            </div>
           </div>
-          <span>{evaluated ? "✓" : "…"}</span>
-        </div>
-        <p className="data-caption">
-          Luật chạy thật trên lịch sử ví mô phỏng{" "}
-          <code>SCENARIOS.{fixture.historySource}</code>, mốc 28/11/2026. Không
-          phải đánh giá một giao dịch đang diễn ra.
-        </p>
-      </section>
+          <div className="pipeline-row">
+            <span className="pipeline-number">02</span>
+            <div>
+              <h4>Dấu hiệu trong tin nhắn</h4>
+              <p>
+                {state.evidence
+                  ? "Đã nạp kết quả phân tích tin mẫu. Câu trích được lấy từ JSON thật."
+                  : "Chưa dán tin. Không dùng kết quả phân tích tin nhắn để quyết mức."}
+              </p>
+              {state.evidence && fixture.messageId && (
+                <ul>
+                  {analysis.items[fixture.messageId].signals.map((sig) => (
+                    <li key={sig.type}>
+                      {sig.label}: “{sig.quote}”
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+          <div
+            className={
+              "decision-result " + (evaluated ? decision.level : "waiting")
+            }
+          >
+            <Icon name="shield" size={21} />
+            <div>
+              <small>BỘ LUẬT QUYẾT MỨC</small>
+              <strong>
+                {evaluated ? levelNames[decision.level] : "Chờ bước đánh giá"}
+              </strong>
+            </div>
+            <span>{evaluated ? "✓" : "…"}</span>
+          </div>
+          <p className="data-caption">
+            Luật chạy thật trên lịch sử ví mô phỏng{" "}
+            <code>SCENARIOS.{fixture.historySource}</code>, mốc 28/11/2026.
+            Không phải đánh giá một giao dịch đang diễn ra.
+          </p>
+        </section>
+      )}
       <section className="simulated-results">
         <h3>
           <span className="simulation-dot" /> Thiết kế mô phỏng
@@ -542,8 +596,9 @@ function Backstage({ state }: { state: State }) {
           </p>
         )}
         <p>
-          Không chạy AI/embedding trên thiết bị. Không gọi API, không gửi giao
-          dịch, không có số lượt cộng đồng thật.
+          {LIVE[state.scenario]
+            ? "Ví, số dư và giao dịch là giả. Đánh giá thì chạy thật trên máy chủ: luật, AI đọc tin và Bàn chiến dịch. Không có tiền thật được chuyển."
+            : "Kịch bản này cần một chiến dịch đã được chuyên viên duyệt nên dùng kết quả chạy sẵn. Không gọi API, không gửi giao dịch."}
         </p>
       </section>
     </aside>
@@ -551,6 +606,22 @@ function Backstage({ state }: { state: State }) {
 }
 export default function Demo() {
   const [state, dispatch] = useReducer(reduce, initial("normal"));
+  const [failedKey, setFailedKey] = useState("");
+  const key = liveKey(state);
+  const evaluated = state.step === "stop" || state.step === "pay";
+  useEffect(() => {
+    if (!LIVE[state.scenario] || !evaluated || state.live) return;
+    let gone = false;
+    assessLive(state).then(
+      (result) => !gone && dispatch({ type: "live", key, result }),
+      () => !gone && setFailedKey(key),
+    );
+    return () => {
+      gone = true;
+    };
+    // state.live đổi khi kết quả về; chỉ gọi lại khi đổi lượt (key) hoặc vừa tới bước đánh giá.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, evaluated]);
   const screenRef = useRef<HTMLDivElement>(null);
   const previous = useRef(state.step);
   useEffect(() => {
@@ -587,7 +658,7 @@ export default function Demo() {
     <>
       <PageMeta
         title="Demo"
-        description="Thử 4 kịch bản chuyển tiền mô phỏng với kết quả thật từ bộ luật FraudSignal, chạy hoàn toàn trên trình duyệt."
+        description="Thử 4 kịch bản chuyển tiền mô phỏng. Mỗi lượt được đánh giá thật trên máy chủ FraudSignal: luật, AI đọc tin, bảng Hậu trường."
       />
       <section className="container page-head demo-head" data-enter>
         <div className="page-title-row">
@@ -599,14 +670,6 @@ export default function Demo() {
         <p>
           Chọn một tình huống rồi thao tác trong ví. Bạn luôn là người quyết
           định bước tiếp theo.
-        </p>
-        <p>
-          Đây là bản chạy sẵn. Muốn thử với tin nhắn của bạn, có AI, bảng Hậu
-          trường và chi phí từng lượt:{" "}
-          <a href={APP_URL} target="_blank" rel="noreferrer">
-            Dùng thử bản thật
-          </a>
-          .
         </p>
       </section>
       <section className="container demo-workspace">
@@ -723,15 +786,17 @@ export default function Demo() {
                 <div className="guide-assurance">
                   <Icon name="lock" size={20} />
                   <span>
-                    Dữ liệu mẫu ở trong trình duyệt. Không gọi API phân tích.
+                    {LIVE[state.scenario]
+                      ? "Ví và tiền là giả. Đánh giá chạy thật trên máy chủ, tin nhắn được che số trước khi AI đọc."
+                      : "Dữ liệu mẫu ở trong trình duyệt. Không gọi API phân tích."}
                   </span>
                 </div>
               </section>
-              <details className="technical-details">
+              <details className="technical-details" open>
                 <summary>
                   Xem cách bộ luật đánh giá <Icon name="chevron" size={18} />
                 </summary>
-                <Backstage state={state} />
+                <Backstage state={state} failed={failedKey === key} />
               </details>
             </div>
           </div>
