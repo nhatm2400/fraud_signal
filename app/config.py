@@ -35,6 +35,9 @@ DEMO_ACCOUNTS = dict(
     p.split(":", 1) for p in _env("DEMO_ACCOUNTS", "demo:demo").split(",") if ":" in p
 )
 
+# Web giới thiệu (Amplify, máy dev) gọi API ví từ tên miền khác, không cookie, bằng mã khách gửi qua header X-Guest.
+CORS_ORIGIN_REGEX = _env("CORS_ORIGIN_REGEX", r"https://[a-z0-9-]+\.[a-z0-9]+\.amplifyapp\.com|http://(localhost|127\.0\.0\.1):\d+")
+
 LLM_PROVIDER = _env("LLM_PROVIDER", "offline")  # offline | gemini | bedrock
 # Gemini qua key Google AI Studio. Đổi model thì kiểm thinkingLevel model đó nhận (Gemini 2.5 không nhận).
 GEMINI_API_KEY = _env("GEMINI_API_KEY", "")

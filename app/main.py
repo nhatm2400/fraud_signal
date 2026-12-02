@@ -1,4 +1,5 @@
 import hmac
+import re
 import json
 import logging
 import time
@@ -6,7 +7,8 @@ from typing import Literal, Optional
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
@@ -34,6 +36,8 @@ app = FastAPI(title="FraudSignal", version="0.1.0", lifespan=lifespan, docs_url=
               description="Kiểm tra tin nhắn trước khi chuyển tiền và gom chiến dịch lừa đảo cho chuyên viên rủi ro.")
 app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, same_site="lax",
                    https_only=config.HTTPS_ONLY, max_age=12 * 3600)
+app.add_middleware(CORSMiddleware, allow_origin_regex=config.CORS_ORIGIN_REGEX, allow_methods=["GET", "POST"],
+                   allow_headers=["Content-Type", "X-Guest"], max_age=600)
 app.mount("/static", StaticFiles(directory=config.BASE / "static"), name="static")
 
 
@@ -42,6 +46,19 @@ def current_user(request: Request) -> str:
     if not u or u not in config.DEMO_ACCOUNTS:
         raise HTTPException(401, "Chưa đăng nhập")
     return u
+
+
+_GUEST = re.compile(r"g-[0-9a-f]{32}")
+
+
+def wallet_user(request: Request, x_guest: str = Header("", max_length=40)) -> str:
+    """Ví mô phỏng mở cho khách không đăng nhập: mỗi trình duyệt tự sinh một mã khách, có dữ liệu riêng.
+    Chi phí AI vẫn bị chặn bởi LLM_DAILY_GLOBAL."""
+    if request.session.get("u") in config.DEMO_ACCOUNTS:
+        return request.session["u"]
+    if _GUEST.fullmatch(x_guest):
+        return x_guest
+    raise HTTPException(401, "Chưa đăng nhập")
 
 
 class LoginIn(BaseModel):
@@ -144,20 +161,20 @@ def check(body: CheckIn, user: str = Depends(current_user)):
 
 
 @app.post("/api/transfer/scenario")
-def transfer_scenario(body: ScenarioIn, user: str = Depends(current_user)):
+def transfer_scenario(body: ScenarioIn, user: str = Depends(wallet_user)):
     with db.connect() as c:
         transfer.reset_wallet(c, user, body.name)
     return {"ok": True, "llm": config.llm_enabled()}
 
 
 @app.post("/api/transfer/assess")
-def transfer_assess(body: TransferIn, user: str = Depends(current_user)):
+def transfer_assess(body: TransferIn, user: str = Depends(wallet_user)):
     with db.connect() as c:
         return transfer.assess(c, user, body.acct, body.amount, body.note, body.answer, body.message)
 
 
 @app.post("/api/transfer/complete")
-def transfer_complete(body: TransferIn, user: str = Depends(current_user)):
+def transfer_complete(body: TransferIn, user: str = Depends(wallet_user)):
     with db.connect() as c:
         transfer.record(c, user, body.acct, body.amount)
     return {"ok": True}

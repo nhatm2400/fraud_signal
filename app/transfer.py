@@ -203,7 +203,7 @@ def assess(c, ws: str, acct: str, amount: int, note: str, answer: str = None, me
                          f"{t2['scenario']['name'] if t2['scenario'] else 'chưa rõ'}. "
                          f"Câu trích đã kiểm có thật trong tin; bỏ {t2['dropped_quotes']} câu không khớp. "
                          f"{t2['latency_ms']} ms, {t2['tokens_in'] + t2['tokens_out']} token, chi phí "
-                         f"{t2['cost_usd'] * config.USD_VND:,.0f} đồng.".replace(",", ".") + why))
+                         + f"{t2['cost_usd'] * config.USD_VND:,.0f}".replace(",", ".") + " đồng." + why))
     else:
         rows.append(_row("Tầng 2 · Đọc tin nhắn", "Máy chủ · gọi AI", "Chưa có tin", "wait",
                          "Người dùng dán tin nhắn của người yêu cầu chuyển tiền thì AI mới đọc. Không bắt buộc."))

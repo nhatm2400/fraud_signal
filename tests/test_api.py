@@ -60,3 +60,25 @@ def test_workspaces_are_isolated_and_reset(client):
 def test_empty_check_rejected(client):
     login(client)
     assert client.post("/api/check", json={"text": "  ", "qr": ""}).status_code == 422
+
+
+def test_guest_wallet_without_login(client):
+    g = {"X-Guest": "g-" + "a" * 32}
+    tx = {"acct": "6629104837", "amount": 3_000_000, "note": "NAP NV3 MA2207"}
+    assert client.post("/api/transfer/scenario", json={"name": "task"}).status_code == 401
+    assert client.post("/api/transfer/scenario", json={"name": "task"}, headers={"X-Guest": "g-bad"}).status_code == 401
+    assert client.post("/api/transfer/scenario", json={"name": "task"}, headers=g).status_code == 200
+    assert client.post("/api/transfer/assess", json=tx, headers=g).json()["stage"] == "ask"
+    r = client.post("/api/transfer/assess", json={**tx, "answer": "task"}, headers=g).json()
+    assert r["level"] == "red" and r["tiers"]
+    # Khách chỉ dùng được ví, không vào Bàn chiến dịch.
+    assert client.get("/api/campaigns", headers=g).status_code == 401
+    assert client.post("/api/check", json={"text": "x"}, headers=g).status_code == 401
+
+
+def test_cors_allows_amplify_only(client):
+    pre = {"Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type,x-guest"}
+    ok = client.options("/api/transfer/assess", headers={**pre, "Origin": "https://main.d1abc2.amplifyapp.com"})
+    assert ok.headers.get("access-control-allow-origin") == "https://main.d1abc2.amplifyapp.com"
+    bad = client.options("/api/transfer/assess", headers={**pre, "Origin": "https://evil.example.com"})
+    assert "access-control-allow-origin" not in bad.headers
