@@ -45,15 +45,29 @@ function guestId(): string {
   return memoryGuest;
 }
 
-async function post<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(APP_URL + path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-Guest": guestId() },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(25000),
-  });
-  if (!res.ok) throw new Error(`${path}: ${res.status}`);
-  return res.json() as Promise<T>;
+/** Gọi API FraudSignal bằng mã khách. Có body thì POST, không thì GET. Lỗi mang câu tiếng Việt của máy chủ. */
+export async function api<T>(path: string, body?: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(APP_URL + path, {
+      method: body === undefined ? "GET" : "POST",
+      headers: { "Content-Type": "application/json", "X-Guest": guestId() },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(25000),
+    });
+  } catch (err) {
+    throw new Error(
+      (err as Error).name === "TimeoutError"
+        ? "Máy chủ phản hồi quá lâu, thử lại sau"
+        : "Mất kết nối, thử lại sau",
+    );
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok)
+    throw new Error(
+      typeof data.detail === "string" ? data.detail : "Có lỗi, thử lại sau",
+    );
+  return data as T;
 }
 
 /** Nạp lại lịch sử ví của kịch bản rồi đánh giá giao dịch trên máy chủ thật. */
@@ -70,8 +84,8 @@ export async function assessLive(s: {
         (m) => m.id === fx.messageId,
       )?.text
     : undefined;
-  await post("/api/transfer/scenario", { name });
-  return post<LiveResult>("/api/transfer/assess", {
+  await api("/api/transfer/scenario", { name });
+  return api<LiveResult>("/api/transfer/assess", {
     acct: fx.input.account,
     amount: fx.input.amount,
     note: fx.input.note,

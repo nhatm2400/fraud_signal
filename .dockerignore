@@ -5,3 +5,7 @@ __pycache__
 venv
 .venv
 tests
+site/node_modules
+site/dist
+site/test-results
+site/playwright-report

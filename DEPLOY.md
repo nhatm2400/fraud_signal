@@ -56,6 +56,8 @@ docker compose ps                         # app phải là healthy
 curl https://fraudsignal.duckdns.org/api/health     # {"ok":true,"llm":true}
 ```
 
+Caddy phục vụ cả web (build từ `site/` trong lúc `docker compose up --build`) và API, nên https://fraudsignal.duckdns.org mở ra web đầy đủ. Bản trên Amplify (`amplify.yml` ở gốc repo) là cùng web đó, gọi API ở địa chỉ này.
+
 `"llm": false` nghĩa là thiếu `LLM_PROVIDER=gemini` hoặc `GEMINI_API_KEY`.
 
 Cả hai container tự chạy lại khi máy chủ khởi động lại. Dữ liệu nằm trong volume `app-data`, không mất khi build lại.

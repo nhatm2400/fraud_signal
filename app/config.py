@@ -57,6 +57,7 @@ VIETQR_LOOKUP_URL = _env("VIETQR_LOOKUP_URL", "")
 VIETQR_CLIENT_ID = _env("VIETQR_CLIENT_ID", "")
 VIETQR_API_KEY = _env("VIETQR_API_KEY", "")
 
+GUEST_MAX = int(_env("GUEST_MAX", "500"))  # số khách dùng thử cùng lúc tối đa (mỗi khách ~300 KB)
 RESEED_AFTER_DAYS = 3     # dữ liệu tổng hợp cũ hơn thì tự nạp lại khi đăng nhập
 CAMPAIGN_MIN = 3          # số lượt để một cụm thành "cần duyệt"
 CAMPAIGN_WINDOW_DAYS = 14  # chỉ gom với lượt hỏi trong khoảng này

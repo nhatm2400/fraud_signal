@@ -470,7 +470,7 @@ function LiveTiers({ state }: { state: State }) {
         </div>
       )}
       <p className="data-caption">
-        Vừa gọi API thật tại <code>{APP_URL.replace("https://", "")}</code> trên
+        Vừa gọi API thật tại <code>{APP_URL.replace("https://", "") || location.host}</code> trên
         lịch sử ví mô phỏng. Tin nhắn được che số trước khi AI đọc.
       </p>
     </section>

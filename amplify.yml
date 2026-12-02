@@ -1,0 +1,21 @@
+# Amplify chỉ build web (thư mục site). API chạy trên Lightsail, web gọi tới qua VITE_APP_URL.
+version: 1
+applications:
+  - appRoot: site
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - nvm install 22
+            - nvm use 22
+            - npm ci --no-audit --no-fund
+        build:
+          commands:
+            - nvm use 22 && VITE_APP_URL=https://fraudsignal.duckdns.org npm run build
+      artifacts:
+        baseDirectory: dist
+        files:
+          - "**/*"
+      cache:
+        paths:
+          - node_modules/**/*
