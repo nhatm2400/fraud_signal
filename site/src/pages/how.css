@@ -20,13 +20,13 @@
   align-items: center;
 }
 .page-head.how-head h1 {
-  font-size: clamp(38px, 4vw, 56px);
+  font-size: var(--fs-display);
   line-height: 1.08;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.035em;
 }
 .how-head > div > p {
   max-width: 52ch;
-  font-size: 17px;
+  font-size: var(--fs-md);
   line-height: 1.7;
   color: var(--muted);
   text-wrap: pretty;
@@ -44,7 +44,7 @@
 }
 .how-photo figcaption {
   margin-top: 12px;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 
@@ -80,7 +80,7 @@
   padding: 14px 16px;
   border-radius: 14px;
   border: 1px solid var(--line);
-  font-size: 15px;
+  font-size: var(--fs-md);
   color: var(--muted);
   transition:
     color 300ms,
@@ -151,11 +151,11 @@
   color: var(--accent);
 }
 .diagram-decision strong {
-  font-size: 17px;
-  letter-spacing: -0.02em;
+  font-size: var(--fs-md);
+  letter-spacing: normal;
 }
 .diagram-decision span {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   line-height: 1.5;
   color: var(--muted);
   max-width: 30ch;
@@ -170,7 +170,7 @@
   padding: 8px 12px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 .diagram-levels .is-lit {
@@ -181,7 +181,7 @@
 }
 .diagram-caption {
   margin-top: 12px;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
@@ -203,20 +203,20 @@
   opacity: 1;
 }
 .tier-tag {
-  font-size: 14px;
-  font-weight: 550;
+  font-size: var(--fs-sm);
+  font-weight: 600;
   color: var(--accent);
 }
 .pipeline-tiers h2 {
   margin: 10px 0 12px;
-  font-size: clamp(30px, 3vw, 40px);
-  letter-spacing: -0.04em;
+  font-size: var(--fs-xl);
+  letter-spacing: -0.025em;
   line-height: 1.15;
 }
 .pipeline-tiers > li > p {
   margin: 0;
   max-width: 52ch;
-  font-size: 16px;
+  font-size: var(--fs-md);
   line-height: 1.7;
   color: var(--muted);
 }
@@ -231,7 +231,7 @@
 .tier-example > small {
   display: block;
   margin-bottom: 12px;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 .example-list,
@@ -245,12 +245,12 @@
 .example-list li {
   padding-left: 16px;
   border-left: 2px solid var(--accent);
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.6;
 }
 .example-ask p {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--fs-md);
   font-weight: 600;
 }
 .example-chip {
@@ -262,14 +262,14 @@
   border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
   background: color-mix(in srgb, var(--accent) 10%, transparent);
-  font-size: 15px;
+  font-size: var(--fs-md);
 }
 .example-chip svg {
   color: var(--accent);
 }
 .example-ask .example-result {
   font-weight: 400;
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.6;
   color: var(--muted);
 }
@@ -278,19 +278,19 @@
   gap: 4px;
 }
 .example-quotes strong {
-  font-size: 14px;
+  font-size: var(--fs-sm);
   color: var(--how-stop);
 }
 .example-quotes q {
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.6;
 }
 
 /* ---------------------------------------------------------------- review flow */
 .review h2,
 .boundaries h2 {
-  font-size: clamp(32px, 3.4vw, 46px);
-  letter-spacing: -0.045em;
+  font-size: var(--fs-xl);
+  letter-spacing: -0.025em;
   line-height: 1.12;
 }
 .review h2 span {
@@ -299,7 +299,7 @@
 .review-lead {
   margin: 18px 0 0;
   max-width: 56ch;
-  font-size: 17px;
+  font-size: var(--fs-md);
   line-height: 1.7;
   color: var(--muted);
 }
@@ -345,11 +345,11 @@
   color: var(--accent-ink);
 }
 .review-flow strong {
-  font-size: 18px;
-  letter-spacing: -0.02em;
+  font-size: var(--fs-lg);
+  letter-spacing: -0.015em;
 }
 .review-flow li > span:last-child {
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.6;
   color: var(--muted);
   max-width: 30ch;
@@ -399,7 +399,7 @@
   align-items: center;
   gap: 10px;
   margin: 0 0 18px;
-  font-size: 19px;
+  font-size: var(--fs-lg);
 }
 .bound-panel--real h3 svg {
   color: var(--accent);
@@ -415,12 +415,12 @@
 .bound-panel li {
   padding: 8px 12px;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   background: var(--surface-2);
 }
 .bound-panel p {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   line-height: 1.6;
   color: var(--muted);
 }

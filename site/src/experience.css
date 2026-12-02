@@ -3,6 +3,13 @@
 :root {
   font-family: "Inter Variable", Inter, system-ui, sans-serif;
   --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
+  /* Thang chữ chung cho cả trang giới thiệu và bảng điều khiển: 6 cỡ, 3 độ đậm (400 · 500 · 600). */
+  --fs-xs: 12px;
+  --fs-sm: 14px;
+  --fs-md: 16px;
+  --fs-lg: 20px;
+  --fs-xl: 28px;
+  --fs-display: clamp(44px, 4.4vw, 56px);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --action: var(--accent);
   --ink: var(--fg);
@@ -21,10 +28,10 @@
 }
 .product-warning-title {
   display: block;
-  font-size: 22px;
+  font-size: var(--fs-lg);
   line-height: 1.3;
-  letter-spacing: -0.025em;
-  font-weight: 550;
+  letter-spacing: -0.015em;
+  font-weight: 600;
 }
 .phone-screen:focus-visible {
   outline: 2px solid var(--accent);
@@ -46,27 +53,26 @@
   }
 }
 .eyebrow {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   letter-spacing: 0.02em;
   text-transform: none;
 }
 .nav-links a {
-  font-size: 14px;
+  font-size: var(--fs-sm);
   min-height: 44px;
   display: flex;
   align-items: center;
 }
 .nav-note {
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .button {
-  font-size: 15px;
+  font-size: var(--fs-md);
   white-space: nowrap;
   min-height: 48px;
 }
-.footer p,
-.footer > a {
-  font-size: 13px;
+.footer p {
+  font-size: var(--fs-sm);
 }
 .footer p {
   line-height: 1.65;
@@ -78,13 +84,13 @@
   grid-template-columns: 1fr 1fr;
 }
 .hero h1 {
-  font-size: clamp(42px, 4.1vw, 61px);
-  letter-spacing: -0.055em;
+  font-size: var(--fs-display);
+  letter-spacing: -0.035em;
   line-height: 1.12;
   margin: 25px 0;
 }
 .hero-description {
-  font-size: 18px;
+  font-size: var(--fs-lg);
   line-height: 1.75;
   max-width: 440px;
 }
@@ -92,7 +98,7 @@
   margin-top: 28px;
 }
 .hero-fact {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--muted);
   margin-top: 20px;
 }
@@ -125,18 +131,18 @@
   padding: 32px 24px 24px;
 }
 .product-transfer > span {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 .product-transfer > strong {
   display: block;
-  font-size: clamp(30px, 3.1vw, 44px);
+  font-size: var(--fs-xl);
   font-weight: 500;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.025em;
   margin: 12px 0;
 }
 .product-transfer p {
-  font-size: 14px;
+  font-size: var(--fs-sm);
 }
 .product-transfer p span {
   color: var(--muted);
@@ -165,12 +171,12 @@
   color: #ffb3a8;
 }
 .product-warning h2 {
-  font-size: 22px;
+  font-size: var(--fs-lg);
   line-height: 1.3;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.015em;
 }
 .product-warning p {
-  font-size: 14px;
+  font-size: var(--fs-sm);
   line-height: 1.65;
   margin-top: 12px;
   color: #efc1b9;
@@ -198,11 +204,11 @@
   font-size: 14px;
 }
 .trust-strip {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   padding-block: 25px;
 }
 .trust-strip .contest-label {
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .section {
   padding-top: 100px;
@@ -217,7 +223,7 @@
 .privacy-now p:not(.eyebrow),
 .consent-levels p,
 .privacy-details p {
-  font-size: 16px;
+  font-size: var(--fs-md);
   line-height: 1.75;
 }
 .section-intro > p:last-child {
@@ -227,67 +233,67 @@
   gap: 56px;
 }
 .stat-index {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   letter-spacing: 0;
 }
 .stat p {
-  font-size: 15px;
+  font-size: var(--fs-md);
   min-height: 90px;
 }
 .stat a {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   min-height: 44px;
 }
 .stat strong > span:not(.proof-number) {
-  font-size: 14px;
+  font-size: var(--fs-sm);
 }
 .tier-preview article {
   padding-block: 32px;
 }
 .tier-number {
-  font-size: 14px;
+  font-size: var(--fs-sm);
 }
 .quiet-note {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   line-height: 1.75;
 }
 .inline-link {
-  font-size: 15px;
+  font-size: var(--fs-md);
   min-height: 44px;
 }
 .closing {
   padding: 48px;
 }
 .closing h2 {
-  font-size: 40px;
+  font-size: var(--fs-display);
   max-width: 700px;
 }
 .page-head > p:last-child {
-  font-size: 17px;
+  font-size: var(--fs-md);
 }
 .demo-head {
   padding-top: 52px;
   padding-bottom: 32px;
 }
 .demo-head h1 {
-  font-size: 46px;
+  font-size: var(--fs-display);
 }
 .demo-safe {
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .scenario-tabs button {
-  font-size: 14px;
+  font-size: var(--fs-sm);
   min-height: 52px;
 }
 .scenario-tabs button > span {
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .scenario-summary p {
-  font-size: 14px;
+  font-size: var(--fs-sm);
   line-height: 1.65;
 }
 .reset-button {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   min-height: 44px;
   padding: 8px;
 }
@@ -335,7 +341,7 @@
   font-size: 13px;
 }
 .transaction dd {
-  font-size: 14px;
+  font-size: var(--fs-sm);
 }
 .transaction > div {
   padding-block: 14px;
@@ -420,17 +426,17 @@
   padding: 24px 0;
 }
 .guide-step {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--accent);
   margin-bottom: 20px;
 }
 .user-guide h2 {
-  font-size: 36px;
+  font-size: var(--fs-xl);
   line-height: 1.25;
   max-width: 460px;
 }
 .user-guide > p:not(.guide-step) {
-  font-size: 16px;
+  font-size: var(--fs-md);
   color: var(--muted);
   margin-top: 22px;
 }
@@ -438,7 +444,7 @@
   display: flex;
   gap: 12px;
   align-items: start;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--muted);
   line-height: 1.7;
 }
@@ -458,7 +464,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 15px;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   cursor: pointer;
   list-style: none;
   min-height: 60px;
@@ -477,46 +483,46 @@
   padding: 0 20px 20px;
 }
 .backstage > h2 {
-  font-size: 26px;
+  font-size: var(--fs-xl);
 }
 .backstage-heading .eyebrow {
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .backstage-lead {
-  font-size: 14px;
+  font-size: var(--fs-sm);
 }
 .real-results {
   padding: 16px;
 }
 .real-results > h3 {
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .pipeline-row h4 {
-  font-size: 14px;
+  font-size: var(--fs-sm);
 }
 .pipeline-row p,
 .pipeline-row li {
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .pipeline-number {
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .data-caption,
 .data-caption code {
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .simulated-results h3,
 .simulated-results p {
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .decision-result small {
   font-size: 10px;
 }
 .demo-disclaimer p {
-  font-size: 14px;
+  font-size: var(--fs-sm);
 }
 .demo-disclaimer small {
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .desk-row strong {
   font-size: 15px;
@@ -533,10 +539,10 @@
   font-size: 14px;
 }
 .check-list li {
-  font-size: 16px;
+  font-size: var(--fs-md);
 }
 .architecture-tier .eyebrow {
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 @media (hover: hover) and (pointer: fine) {
   .answer-list button:hover {
@@ -595,10 +601,10 @@
     gap: 28px;
   }
   .hero h1 {
-    font-size: 46px;
+    font-size: var(--fs-display);
   }
   .hero-description {
-    font-size: 17px;
+    font-size: var(--fs-md);
   }
   .product-toolbar,
   .product-transfer,
@@ -610,10 +616,10 @@
     gap: 10px;
   }
   .product-warning h2 {
-    font-size: 20px;
+    font-size: var(--fs-lg);
   }
   .product-warning p {
-    font-size: 13px;
+    font-size: var(--fs-sm);
   }
   .transfer-chain {
     font-size: 11px;
@@ -623,13 +629,13 @@
     gap: 32px;
   }
   .user-guide h2 {
-    font-size: 30px;
+    font-size: var(--fs-xl);
   }
   .nav-note {
     display: none;
   }
   .trust-strip > span {
-    font-size: 12px;
+    font-size: var(--fs-xs);
   }
   .trust-strip .contest-label {
     display: none;
@@ -649,11 +655,11 @@
     min-height: calc(100svh - 88px);
   }
   .hero h1 {
-    font-size: clamp(38px, 7vw, 52px);
+    font-size: var(--fs-display);
     margin: 18px 0;
   }
   .hero-description {
-    font-size: 16px;
+    font-size: var(--fs-md);
     line-height: 1.7;
     max-width: 600px;
   }
@@ -661,7 +667,7 @@
     margin-top: 22px;
   }
   .hero-fact {
-    font-size: 12px;
+    font-size: var(--fs-xs);
     margin-top: 12px;
   }
   .hero-product {
@@ -673,16 +679,16 @@
     padding: 20px;
   }
   .product-transfer > strong {
-    font-size: 30px;
+    font-size: var(--fs-xl);
   }
   .product-transfer > span {
-    font-size: 12px;
+    font-size: var(--fs-xs);
   }
   .product-warning h2 {
-    font-size: 19px;
+    font-size: var(--fs-lg);
   }
   .product-warning p {
-    font-size: 13px;
+    font-size: var(--fs-sm);
   }
   .product-outcome {
     padding: 12px 20px;
@@ -691,7 +697,7 @@
     gap: 16px 24px;
   }
   .trust-strip > span {
-    font-size: 12px;
+    font-size: var(--fs-xs);
   }
   .section {
     padding-top: 64px;
@@ -704,40 +710,40 @@
     min-height: 90px;
   }
   .stat strong {
-    font-size: 32px;
+    font-size: var(--fs-xl);
   }
   .tier-preview p {
-    font-size: 16px;
+    font-size: var(--fs-md);
   }
   .closing {
     padding: 32px 24px;
   }
   .closing h2 {
-    font-size: 32px;
+    font-size: var(--fs-xl);
   }
   .page-head {
     padding-top: 44px;
   }
   .page-head h1,
   .demo-head h1 {
-    font-size: 36px;
+    font-size: var(--fs-xl);
   }
   .page-head > p:last-child {
-    font-size: 16px;
+    font-size: var(--fs-md);
   }
   .scenario-tabs button {
-    font-size: 13px;
+    font-size: var(--fs-sm);
     gap: 7px;
   }
   .scenario-summary {
     padding-bottom: 16px;
   }
   .scenario-summary p {
-    font-size: 13px;
+    font-size: var(--fs-sm);
     max-width: 72%;
   }
   .reset-button {
-    font-size: 12px;
+    font-size: var(--fs-xs);
   }
   .demo-columns {
     display: flex;
@@ -754,7 +760,7 @@
     padding-top: 8px;
   }
   .user-guide h2 {
-    font-size: 30px;
+    font-size: var(--fs-xl);
     max-width: 100%;
   }
   .phone-frame {
@@ -780,24 +786,24 @@
   }
   .privacy-now p:not(.eyebrow),
   .privacy-details p {
-    font-size: 15px;
+    font-size: var(--fs-md);
   }
   .footer p {
-    font-size: 12px;
+    font-size: var(--fs-xs);
   }
 }
 @media (max-width: 400px) {
   .hero h1 {
-    font-size: 36px;
+    font-size: var(--fs-xl);
   }
   .hero .eyebrow {
-    font-size: 12px;
+    font-size: var(--fs-xs);
   }
   .hero-actions {
     display: flex;
   }
   .hero-actions .button {
-    font-size: 14px;
+    font-size: var(--fs-sm);
     padding: 12px;
     gap: 8px;
     flex: 1;
@@ -809,7 +815,7 @@
     padding: 16px;
   }
   .product-transfer > strong {
-    font-size: 28px;
+    font-size: var(--fs-xl);
   }
   .transfer-chain {
     margin: 0 16px 18px;
@@ -827,10 +833,10 @@
     display: none;
   }
   .product-warning h2 {
-    font-size: 18px;
+    font-size: var(--fs-lg);
   }
   .product-warning p {
-    font-size: 12px;
+    font-size: var(--fs-xs);
     margin-top: 8px;
   }
   .product-outcome > span {
@@ -861,13 +867,13 @@
     font-size: 9px;
   }
   .scenario-tabs button {
-    font-size: 12px;
+    font-size: var(--fs-xs);
   }
   .scenario-tabs button > span {
-    font-size: 11px;
+    font-size: var(--fs-xs);
   }
   .stat strong {
-    font-size: 28px;
+    font-size: var(--fs-xl);
   }
   .stat p {
     min-height: 110px;

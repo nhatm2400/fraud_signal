@@ -1,0 +1,135 @@
+/* Tổng quan: dải bắt đầu, hai thẻ cảnh báo/lịch sử, một dòng độ chính xác. */
+.ov-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 28px 32px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, var(--surface)), var(--surface) 60%);
+}
+.ov-start h2 {
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.ov-start p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-md);
+}
+.ov-start-go {
+  text-decoration: none;
+}
+
+.ov-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 20px;
+  align-items: start;
+}
+.ov-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.ov-week {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.ov-week span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ov-week b {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.ov-crow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: calc(100% + 20px);
+  min-height: 58px;
+  margin: 0 -10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  color: var(--fg);
+  text-decoration: none;
+}
+.ov-crow:hover {
+  background: var(--surface-2);
+}
+.ov-crow:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ov-crow .hs-main b {
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ov-ok {
+  color: var(--stop-ink);
+  font-weight: 600;
+}
+.ov-count {
+  display: grid;
+  justify-items: end;
+  line-height: 1.15;
+}
+.ov-count b {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+.ov-count small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.ov-trust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.ov-trust > svg {
+  color: var(--accent);
+}
+.ov-trust p {
+  margin: 0 auto 0 0;
+}
+.ov-trust b {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+@media (max-width: 1023px) {
+  .ov-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .ov-start {
+    padding: 22px 20px;
+  }
+}

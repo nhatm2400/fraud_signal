@@ -1,0 +1,131 @@
+/* Độ chính xác: một con số lớn dễ hiểu, chi tiết kỹ thuật gấp lại. */
+.ac-hero {
+  gap: 18px;
+  padding: 36px 40px 34px;
+  border-radius: var(--radius-l);
+}
+.ac-big {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-xl);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+.ac-big .ui-num {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--fg);
+  font-size: var(--fs-display);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.ac-lede {
+  max-width: 640px;
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.65;
+}
+.ac-sub {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ac-sub > div {
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.ac-sub b {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.ac-sub span {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.ac-tech {
+  gap: 0;
+  padding: 0;
+}
+.ac-tech > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 24px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.ac-tech > summary::-webkit-details-marker {
+  display: none;
+}
+.ac-tech > summary > span {
+  display: grid;
+  gap: 2px;
+}
+.ac-tech > summary small {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+.ac-tech > summary > svg {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform var(--m-panel) var(--ease);
+}
+.ac-tech[open] > summary > svg {
+  transform: rotate(90deg);
+}
+.ac-tech > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 16px;
+}
+.ac-tech-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 4px 24px 24px;
+}
+.ac-tech-body .tool-card {
+  min-width: 0;
+  overflow-x: auto;
+}
+.ac-wide {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1023px) {
+  .ac-hero {
+    padding: 26px 20px;
+  }
+  .ac-big .ui-num {
+    font-size: var(--fs-display);
+  }
+  .ac-tech-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 4px 16px 18px;
+  }
+  .ac-tech > summary {
+    padding: 10px 18px;
+  }
+}
+@media (max-width: 600px) {
+  .ac-sub {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-tech > summary > svg {
+    transition: none;
+  }
+}

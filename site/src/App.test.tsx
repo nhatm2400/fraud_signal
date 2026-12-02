@@ -13,9 +13,10 @@ beforeEach(() => {
 test.each([
   ["/", "Trang chủ"],
   ["/demo", "Demo ví"],
-  ["/kiem-tra", "Kiểm tra tin"],
-  ["/chien-dich", "Chiến dịch"],
-  ["/do-chinh-xac", "Độ chính xác"],
+  ["/bang-dieu-khien", "Bảng điều khiển"],
+  ["/kiem-tra", "Bảng điều khiển"],
+  ["/chien-dich", "Bảng điều khiển"],
+  ["/do-chinh-xac", "Bảng điều khiển"],
   ["/cach-hoat-dong", "Cách hoạt động"],
   ["/rieng-tu", ""],
   ["/nope", ""],

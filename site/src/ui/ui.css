@@ -1,0 +1,217 @@
+/* Mảnh giao diện dùng chung trong bảng điều khiển: thẻ, nhãn mức, công tắc phân đoạn, thanh đo. */
+.ui-card {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.ui-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-height: 44px;
+}
+.ui-card-head h2,
+.ui-h-card {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  letter-spacing: normal;
+}
+.ui-h-md {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+.ui-h-sm {
+  margin: 4px 0 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+.ui-muted {
+  color: var(--muted);
+}
+.ui-num {
+  font-variant-numeric: tabular-nums;
+}
+.ui-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Nhãn mức: luôn có chữ, màu chỉ để nhấn mạnh. */
+.ui-lv {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ui-lv.red {
+  background: var(--stop-bg);
+  color: var(--stop-ink);
+}
+.ui-lv.yellow {
+  background: var(--caution-bg);
+  color: var(--caution-ink);
+}
+.ui-lv.white {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+.ui-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.ui-dot.red {
+  background: var(--dot-stop);
+}
+.ui-dot.yellow {
+  background: var(--dot-caution);
+}
+.ui-dot.white {
+  background: var(--accent);
+}
+
+/* Công tắc phân đoạn (bộ lọc, lưới/danh sách). */
+.ui-seg {
+  display: inline-flex;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.ui-seg-b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ui-seg-b:hover {
+  color: var(--fg);
+}
+.ui-seg-b[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: 0 1px 0 var(--line);
+}
+.ui-seg-b:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Thanh đo. */
+.ui-bar {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.ui-bar.lg {
+  height: 8px;
+}
+.ui-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: left;
+  animation: shell-grow 700ms var(--ease) both;
+}
+
+/* Trạng thái trống. */
+.ui-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+}
+.ui-empty svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--accent);
+}
+.ui-empty b {
+  color: var(--fg);
+  font-weight: 600;
+}
+.ui-empty p {
+  margin: 0;
+}
+
+/* Hộp xác nhận thao tác không hoàn tác. */
+.ui-confirm {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--stop-bg);
+  color: var(--stop-ink);
+}
+.ui-confirm p {
+  margin: 0;
+}
+.ui-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 1023px) {
+  .ui-card {
+    padding: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-bar i {
+    animation: none;
+  }
+}
+.ui-err {
+  margin: 0;
+  color: var(--stop-ink);
+  font-size: var(--fs-sm);
+}

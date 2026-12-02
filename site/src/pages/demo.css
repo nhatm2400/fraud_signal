@@ -59,14 +59,14 @@
   min-width: 0;
 }
 .scenario-tabs .tab-copy strong {
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: normal;
   color: inherit;
   opacity: 1;
 }
 .scenario-tabs .tab-copy small {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -194,13 +194,13 @@
     transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .journey-title {
-  font-size: 16px;
+  font-size: var(--fs-md);
   color: var(--muted);
   transition: color 300ms;
 }
 .journey-note {
   grid-column: 2;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 .journey .is-done .journey-mark {
@@ -239,10 +239,10 @@
     height: 36px;
   }
   .scenario-tabs .tab-copy strong {
-    font-size: 14px;
+    font-size: var(--fs-sm);
   }
   .scenario-tabs .tab-copy small {
-    font-size: 12px;
+    font-size: var(--fs-xs);
     white-space: normal;
   }
   .scenario-tabs button[role="tab"] {

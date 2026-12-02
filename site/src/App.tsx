@@ -14,22 +14,23 @@ import { Glass } from "./glass/Glass";
 import Home from "./pages/Home";
 import Demo from "./pages/Demo";
 import HowItWorks from "./pages/HowItWorks";
-import Privacy from "./pages/Privacy";
 import Check from "./pages/Check";
 import Campaigns from "./pages/Campaigns";
 import Accuracy from "./pages/Accuracy";
+import Overview from "./pages/Overview";
+import DashboardIntro from "./pages/DashboardIntro";
+import { AppShell } from "./shell/AppShell";
 import { MotionLayer } from "./components/MotionLayer";
 import { LoginGate, useSession } from "./components/Login";
-import { logout } from "./demo/live";
 
 const links = [
   ["/", "Trang chủ"],
   ["/demo", "Demo ví"],
-  ["/kiem-tra", "Kiểm tra tin"],
-  ["/chien-dich", "Chiến dịch"],
-  ["/do-chinh-xac", "Độ chính xác"],
+  ["/bang-dieu-khien", "Bảng điều khiển"],
   ["/cach-hoat-dong", "Cách hoạt động"],
 ];
+// Các trang công cụ gộp dưới một mục "Bảng điều khiển" trên thanh điều hướng.
+const DASH_PATHS = ["/bang-dieu-khien", "/tong-quan", "/kiem-tra", "/chien-dich", "/do-chinh-xac", "/dang-nhap"];
 function Layout() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
@@ -65,15 +66,31 @@ function Layout() {
               id="nav-links"
               className={"nav-links " + (open ? "is-open" : "")}
             >
-              {links.map(([path, label]) => (
-                <NavLink key={path} to={path} end={path === "/"}>
-                  {label}
-                </NavLink>
-              ))}
+              {links.map(([path, label]) =>
+                path === "/bang-dieu-khien" ? (
+                  // Đã đăng nhập thì nút "Vào bảng điều khiển" bên phải thay cho mục này.
+                  !session && (
+                    <Link
+                      key={path}
+                      to={path}
+                      aria-current={DASH_PATHS.includes(location.pathname) ? "page" : undefined}
+                    >
+                      {label}
+                    </Link>
+                  )
+                ) : (
+                  <NavLink key={path} to={path} end={path === "/"}>
+                    {label}
+                  </NavLink>
+                ),
+              )}
               {session ? (
-                <button className="nav-auth" onClick={logout}>
-                  Đăng xuất ({session.user})
-                </button>
+                <Link className="nav-auth nav-user" to="/tong-quan">
+                  <span className="nav-avatar" aria-hidden="true">
+                    {session.user.slice(0, 2).toUpperCase()}
+                  </span>
+                  Vào bảng điều khiển
+                </Link>
               ) : (
                 <NavLink className="nav-auth" to="/dang-nhap">
                   Đăng nhập
@@ -89,7 +106,15 @@ function Layout() {
           <Route path="/" element={<Home />} />
           <Route path="/demo" element={<Demo />} />
           <Route path="/cach-hoat-dong" element={<HowItWorks />} />
-          <Route path="/rieng-tu" element={<Privacy />} />
+          <Route path="/bang-dieu-khien" element={<DashboardIntro />} />
+          <Route
+            path="/tong-quan"
+            element={
+              <LoginGate>
+                <Overview />
+              </LoginGate>
+            }
+          />
           <Route
             path="/kiem-tra"
             element={
@@ -118,7 +143,7 @@ function Layout() {
             path="/dang-nhap"
             element={
               <LoginGate>
-                <Navigate to="/demo" replace />
+                <Navigate to="/tong-quan" replace />
               </LoginGate>
             }
           />
@@ -143,15 +168,26 @@ function Layout() {
           </Link>
           <p>Dừng một nhịp. Giữ an tâm.</p>
         </div>
-        <div>
-          <p>Bài dự thi MoMo Tech Contest 2026</p>
-          <p>Ví trong demo là mô phỏng · Không thực hiện giao dịch thật</p>
-        </div>
-        <Link to="/rieng-tu">
-          Quyền riêng tư <Icon name="arrow" size={16} />
-        </Link>
+        <p>Ví trong demo là mô phỏng · Không thực hiện giao dịch thật</p>
       </footer>
     </>
+  );
+}
+// Đã đăng nhập: bốn trang công cụ nằm trong khung bảng điều khiển. Chưa đăng nhập: vẫn là trang giới thiệu + ô đăng nhập.
+function Root() {
+  const session = useSession();
+  return (
+    <Routes>
+      {session && (
+        <Route element={<AppShell user={session.user} />}>
+          <Route path="/tong-quan" element={<Overview />} />
+          <Route path="/kiem-tra" element={<Check />} />
+          <Route path="/chien-dich" element={<Campaigns />} />
+          <Route path="/do-chinh-xac" element={<Accuracy />} />
+        </Route>
+      )}
+      <Route path="*" element={<Layout />} />
+    </Routes>
   );
 }
 export default function App({
@@ -163,11 +199,11 @@ export default function App({
 }) {
   return router === "memory" ? (
     <MemoryRouter initialEntries={[initialPath]}>
-      <Layout />
+      <Root />
     </MemoryRouter>
   ) : (
     <BrowserRouter>
-      <Layout />
+      <Root />
     </BrowserRouter>
   );
 }

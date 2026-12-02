@@ -3,10 +3,10 @@
   padding-bottom: 32px;
 }
 .tool-head h1 {
-  font-size: clamp(34px, 4.2vw, 56px);
+  font-size: var(--fs-display);
 }
 .tool-head > p:last-child {
-  font-size: 16px;
+  font-size: var(--fs-md);
 }
 .tool-grid {
   display: grid;
@@ -31,22 +31,22 @@
   display: grid;
   gap: 14px;
   min-width: 0;
-  font-size: 15px;
+  font-size: var(--fs-md);
 }
 .tool-card h3 {
-  font-size: 15px;
+  font-size: var(--fs-md);
   margin-top: 8px;
   color: var(--muted);
   font-weight: 600;
 }
 .tool-title {
-  font-size: 22px;
-  letter-spacing: -0.02em;
+  font-size: var(--fs-lg);
+  letter-spacing: -0.015em;
 }
 .tool-label {
   display: grid;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 .tool-card textarea,
@@ -58,7 +58,7 @@
   background: var(--surface-2);
   color: var(--fg);
   font: inherit;
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.6;
   resize: vertical;
 }
@@ -69,7 +69,7 @@
 }
 .tool-card summary {
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   color: var(--accent);
 }
 .tool-card details[open] > summary {
@@ -89,7 +89,7 @@
   background: var(--surface-2);
   border-radius: 999px;
   padding: 8px 14px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .tool-chip:hover {
   border-color: color-mix(in srgb, var(--accent) 60%, transparent);
@@ -99,11 +99,11 @@
 }
 .tool-error {
   color: var(--stop);
-  font-size: 14px;
+  font-size: var(--fs-sm);
 }
 .tool-note,
 .tool-meta {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 .tool-meta {
@@ -138,7 +138,7 @@
 .tool-signal {
   display: grid;
   gap: 2px;
-  font-size: 14px;
+  font-size: var(--fs-sm);
 }
 .tool-signal q {
   color: var(--muted);
@@ -147,7 +147,7 @@
   background: var(--surface-2);
   border-radius: 10px;
   padding: 14px;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   white-space: pre-wrap;
 }
 .tool-msg mark {
@@ -189,11 +189,11 @@
   background: var(--surface);
   border-radius: 12px;
   padding: 14px;
-  font-size: 14px;
+  font-size: var(--fs-sm);
 }
 .tool-camp small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .tool-camp.is-active {
   border-color: var(--accent);
@@ -203,7 +203,7 @@
 }
 .tool-pill {
   display: inline-block;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 500;
   padding: 2px 8px;
   border-radius: 999px;
@@ -228,18 +228,18 @@
   background: var(--surface-2);
   border-radius: 10px;
   padding: 12px;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 .tool-stats b {
   display: block;
-  font-size: 18px;
+  font-size: var(--fs-lg);
   color: var(--fg);
 }
 .tool-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--fs-sm);
 }
 .tool-table th,
 .tool-table td {
@@ -256,7 +256,7 @@
   overflow-y: auto;
   display: grid;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 .tool-timeline > div {
   display: grid;
@@ -316,7 +316,7 @@
 .nav-links .nav-auth {
   border: 0;
   background: none;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   min-height: 44px;
   padding: 11px 15px;
   border-radius: 9px;
@@ -324,6 +324,19 @@
   display: flex;
   align-items: center;
   white-space: nowrap;
+}
+.nav-links .nav-user {
+  gap: 10px;
+}
+.nav-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
 }
 .tool-gate {
   padding-bottom: 80px;
