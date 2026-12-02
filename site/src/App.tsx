@@ -6,6 +6,7 @@ import {
   Route,
   Routes,
   Link,
+  Navigate,
   useLocation,
 } from "react-router-dom";
 import { Icon } from "./components/Icon";
@@ -18,6 +19,8 @@ import Check from "./pages/Check";
 import Campaigns from "./pages/Campaigns";
 import Accuracy from "./pages/Accuracy";
 import { MotionLayer } from "./components/MotionLayer";
+import { LoginGate, useSession } from "./components/Login";
+import { logout } from "./demo/live";
 
 const links = [
   ["/", "Trang chủ"],
@@ -30,6 +33,7 @@ const links = [
 function Layout() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const session = useSession();
   useEffect(() => {
     setOpen(false);
     window.scrollTo?.(0, 0);
@@ -66,10 +70,16 @@ function Layout() {
                   {label}
                 </NavLink>
               ))}
+              {session ? (
+                <button className="nav-auth" onClick={logout}>
+                  Đăng xuất ({session.user})
+                </button>
+              ) : (
+                <NavLink className="nav-auth" to="/dang-nhap">
+                  Đăng nhập
+                </NavLink>
+              )}
             </div>
-            <span className="nav-note">
-              <span className="live-dot" /> Bảo vệ trước giao dịch
-            </span>
           </nav>
         </Glass>
       </header>
@@ -80,9 +90,38 @@ function Layout() {
           <Route path="/demo" element={<Demo />} />
           <Route path="/cach-hoat-dong" element={<HowItWorks />} />
           <Route path="/rieng-tu" element={<Privacy />} />
-          <Route path="/kiem-tra" element={<Check />} />
-          <Route path="/chien-dich" element={<Campaigns />} />
-          <Route path="/do-chinh-xac" element={<Accuracy />} />
+          <Route
+            path="/kiem-tra"
+            element={
+              <LoginGate>
+                <Check />
+              </LoginGate>
+            }
+          />
+          <Route
+            path="/chien-dich"
+            element={
+              <LoginGate>
+                <Campaigns />
+              </LoginGate>
+            }
+          />
+          <Route
+            path="/do-chinh-xac"
+            element={
+              <LoginGate>
+                <Accuracy />
+              </LoginGate>
+            }
+          />
+          <Route
+            path="/dang-nhap"
+            element={
+              <LoginGate>
+                <Navigate to="/demo" replace />
+              </LoginGate>
+            }
+          />
           <Route
             path="*"
             element={

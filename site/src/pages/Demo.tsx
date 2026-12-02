@@ -24,6 +24,8 @@ import { JourneyTracker } from "../demo/JourneyTracker";
 import "./demo.css";
 import { APP_URL } from "../content/app";
 import { LIVE, assessLive, liveKey } from "../demo/live";
+import { Link } from "react-router-dom";
+import { useSession } from "../components/Login";
 
 // A face for each situation; captions name the situation, not the person pictured.
 const scenarioMedia: Record<ScenarioId, { src: string; who: string }> = {
@@ -470,13 +472,15 @@ function LiveTiers({ state }: { state: State }) {
         </div>
       )}
       <p className="data-caption">
-        Vừa gọi API thật tại <code>{APP_URL.replace("https://", "") || location.host}</code> trên
+        Vừa gọi API thật tại{" "}
+        <code>{APP_URL.replace("https://", "") || location.host}</code> trên
         lịch sử ví mô phỏng. Tin nhắn được che số trước khi AI đọc.
       </p>
     </section>
   );
 }
 function Backstage({ state, failed }: { state: State; failed: boolean }) {
+  const signedIn = !!useSession();
   const fixture = analysis.scenarios[state.scenario],
     decision = currentDecision(state);
   const evaluated = !["bank", "notif", "ask"].includes(state.step);
@@ -495,9 +499,19 @@ function Backstage({ state, failed }: { state: State; failed: boolean }) {
       </p>
       {LIVE[state.scenario] && evaluated && !live && (
         <p className="data-caption" role="status">
-          {failed
-            ? "Không gọi được máy chủ. Đang hiện kết quả chạy sẵn của cùng bộ luật."
-            : "Đang gọi máy chủ FraudSignal…"}
+          {!signedIn ? (
+            <>
+              Đang hiện kết quả chạy sẵn của cùng bộ luật.{" "}
+              <Link className="inline-link" to="/dang-nhap">
+                Đăng nhập
+              </Link>{" "}
+              để xem kết quả trực tiếp từ máy chủ.
+            </>
+          ) : failed ? (
+            "Không gọi được máy chủ. Đang hiện kết quả chạy sẵn của cùng bộ luật."
+          ) : (
+            "Đang gọi máy chủ FraudSignal…"
+          )}
         </p>
       )}
       {live ? (
@@ -609,8 +623,9 @@ export default function Demo() {
   const [failedKey, setFailedKey] = useState("");
   const key = liveKey(state);
   const evaluated = state.step === "stop" || state.step === "pay";
+  const session = useSession();
   useEffect(() => {
-    if (!LIVE[state.scenario] || !evaluated || state.live) return;
+    if (!session || !LIVE[state.scenario] || !evaluated || state.live) return;
     let gone = false;
     assessLive(state).then(
       (result) => !gone && dispatch({ type: "live", key, result }),
@@ -621,7 +636,7 @@ export default function Demo() {
     };
     // state.live đổi khi kết quả về; chỉ gọi lại khi đổi lượt (key) hoặc vừa tới bước đánh giá.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, evaluated]);
+  }, [key, evaluated, session]);
   const screenRef = useRef<HTMLDivElement>(null);
   const previous = useRef(state.step);
   useEffect(() => {

@@ -21,7 +21,7 @@ copy .env.example .env      # rồi sửa .env: đổi SECRET_KEY, HASH_KEY, m�
 uvicorn app.main:app --reload --port 8000
 ```
 
-Máy chủ chỉ có API. Giao diện là web React trong `site/`: chạy `npm install` rồi `npm run dev` trong thư mục đó, mở http://127.0.0.1:5173 (Vite tự chuyển `/api` tới cổng 8000). Không cần đăng nhập: trình duyệt tự sinh một mã khách và có dữ liệu riêng. Các trang: Demo ví (`/demo`), Kiểm tra tin (`/kiem-tra`), Bàn chiến dịch (`/chien-dich`), Độ chính xác (`/do-chinh-xac`).
+Máy chủ chỉ có API. Giao diện là web React trong `site/`: chạy `npm install` rồi `npm run dev` trong thư mục đó, mở http://127.0.0.1:5173 (Vite tự chuyển `/api` tới cổng 8000). Kiểm tra tin, Bàn chiến dịch, Độ chính xác và phần chạy trực tiếp của Demo ví cần đăng nhập bằng một tài khoản trong `DEMO_ACCOUNTS`; máy chủ cấp mã ký số (hạn 12 giờ), web gửi kèm mỗi lần gọi API. Chưa đăng nhập thì Demo ví dùng kết quả chạy sẵn. Các trang: Demo ví (`/demo`), Kiểm tra tin (`/kiem-tra`), Bàn chiến dịch (`/chien-dich`), Độ chính xác (`/do-chinh-xac`).
 
 Trên Linux hoặc macOS thì thay hai dòng đầu bằng `python3 -m venv .venv && source .venv/bin/activate` và `cp .env.example .env`. Muốn chạy bằng Docker: `docker compose up -d --build`, xem [DEPLOY.md](DEPLOY.md).
 

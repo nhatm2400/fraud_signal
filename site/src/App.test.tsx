@@ -74,13 +74,15 @@ test("home links its two statistics to sources and menu toggles", () => {
   );
 });
 
-test("check page sends the message with the guest id and shows the result", async () => {
+test("check page asks for login, then sends the message with the token", async () => {
   const calls: [string, RequestInit][] = [];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init: RequestInit) => {
       calls.push([url, init]);
-      const body = url.endsWith("/api/samples")
+      const body = url.endsWith("/api/login")
+        ? { user: "giamkhao1", token: "tok" }
+        : url.endsWith("/api/samples")
         ? [
             {
               id: "s",
@@ -122,6 +124,9 @@ test("check page sends the message with the guest id and shows the result", asyn
   );
   const user = userEvent.setup();
   render(<App router="memory" initialPath="/kiem-tra" />);
+  await user.type(screen.getByLabelText("Tên đăng nhập"), "giamkhao1");
+  await user.type(screen.getByLabelText("Mật khẩu"), "pw");
+  await user.click(screen.getByRole("button", { name: "Đăng nhập" }));
   await user.click(await screen.findByRole("button", { name: "Giả shipper" }));
   await user.click(screen.getByRole("button", { name: /Kiểm tra giúp tôi/ }));
   expect(await screen.findByText("Có link lạ")).toBeInTheDocument();
@@ -135,8 +140,10 @@ test("check page sends the message with the guest id and shows the result", asyn
     text: "Phí giao lại 25.000đ",
     qr: "",
   });
-  expect((init.headers as Record<string, string>)["X-Guest"]).toMatch(
-    /^g-[0-9a-f]{32}$/,
+  expect((init.headers as Record<string, string>).Authorization).toBe(
+    "Bearer tok",
   );
+  await user.click(screen.getByRole("button", { name: /Đăng xuất/ }));
+  expect(screen.getByLabelText("Mật khẩu")).toBeInTheDocument();
   vi.unstubAllGlobals();
 });
