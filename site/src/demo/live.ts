@@ -28,30 +28,56 @@ export const liveKey = (s: {
   evidence: boolean;
 }) => `${s.scenario}|${s.answer ?? ""}|${s.evidence ? 1 : 0}`;
 
-let memoryGuest = "";
-function guestId(): string {
+// Phiên đăng nhập giám khảo: mã ký số máy chủ cấp, gửi kèm mỗi lần gọi API (không dùng cookie vì web và API khác tên miền).
+type Session = { user: string; token: string } | null;
+const KEY = "fs-session";
+function readSession(): Session {
   try {
-    const saved = localStorage.getItem("fs-guest");
-    if (saved && /^g-[0-9a-f]{32}$/.test(saved)) return saved;
+    const v = JSON.parse(localStorage.getItem(KEY) || "null");
+    return v?.user && v?.token ? v : null;
   } catch {
-    /* trình duyệt chặn bộ nhớ: dùng mã trong phiên */
+    return null;
   }
-  memoryGuest ||= "g-" + crypto.randomUUID().replace(/-/g, "");
-  try {
-    localStorage.setItem("fs-guest", memoryGuest);
-  } catch {
-    /* như trên */
-  }
-  return memoryGuest;
 }
+let session = readSession();
+const listeners = new Set<() => void>();
+function setSession(s: Session) {
+  session = s;
+  try {
+    if (s) localStorage.setItem(KEY, JSON.stringify(s));
+    else localStorage.removeItem(KEY);
+  } catch {
+    /* trình duyệt chặn bộ nhớ: chỉ giữ trong phiên */
+  }
+  listeners.forEach((f) => f());
+}
+export const auth = {
+  get: () => session,
+  subscribe(f: () => void) {
+    listeners.add(f);
+    return () => void listeners.delete(f);
+  },
+};
+export async function login(username: string, password: string) {
+  setSession(
+    await api<{ user: string; token: string }>("/api/login", {
+      username,
+      password,
+    }),
+  );
+}
+export const logout = () => setSession(null);
 
-/** Gọi API FraudSignal bằng mã khách. Có body thì POST, không thì GET. Lỗi mang câu tiếng Việt của máy chủ. */
+/** Gọi API FraudSignal kèm mã đăng nhập. Có body thì POST, không thì GET. Lỗi mang câu tiếng Việt của máy chủ. */
 export async function api<T>(path: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
     res = await fetch(APP_URL + path, {
       method: body === undefined ? "GET" : "POST",
-      headers: { "Content-Type": "application/json", "X-Guest": guestId() },
+      headers: {
+        "Content-Type": "application/json",
+        ...(session && { Authorization: "Bearer " + session.token }),
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(25000),
     });
@@ -63,6 +89,7 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
     );
   }
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && session) setSession(null); // mã hết hạn: về màn đăng nhập
   if (!res.ok)
     throw new Error(
       typeof data.detail === "string" ? data.detail : "Có lỗi, thử lại sau",
@@ -78,6 +105,7 @@ export async function assessLive(s: {
 }): Promise<LiveResult> {
   const name = LIVE[s.scenario];
   if (!name) throw new Error("no live wallet for " + s.scenario);
+  if (!session) throw new Error("Chưa đăng nhập");
   const fx = analysis.scenarios[s.scenario];
   const text = s.evidence
     ? (messages as { id: string; text: string }[]).find(

@@ -313,3 +313,24 @@
     background: #b9842a;
   }
 }
+.nav-links .nav-auth {
+  border: 0;
+  background: none;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 11px 15px;
+  border-radius: 9px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.tool-gate {
+  padding-bottom: 80px;
+}
+.tool-login {
+  max-width: 440px;
+}
+.tool-login > .button {
+  justify-self: start;
+}

@@ -1,5 +1,4 @@
 import hmac
-import re
 import json
 import logging
 import time
@@ -10,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
+from itsdangerous import BadSignature, URLSafeTimedSerializer
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import analyzer, config, db, radar, seed, transfer, vietqr
@@ -35,37 +35,25 @@ app = FastAPI(title="FraudSignal", version="0.1.0", lifespan=lifespan, docs_url=
 app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, same_site="lax",
                    https_only=config.HTTPS_ONLY, max_age=12 * 3600)
 app.add_middleware(CORSMiddleware, allow_origin_regex=config.CORS_ORIGIN_REGEX, allow_methods=["GET", "POST"],
-                   allow_headers=["Content-Type", "X-Guest"], max_age=600)
+                   allow_headers=["Content-Type", "Authorization"], max_age=600)
 
 
-_GUEST = re.compile(r"g-[0-9a-f]{32}")
+_TOKENS = URLSafeTimedSerializer(config.SECRET_KEY, salt="api-token")
+TOKEN_AGE = 12 * 3600
 
 
-def current_user(request: Request, x_guest: str = Header("", max_length=40)) -> str:
-    """Giám khảo đăng nhập bằng cookie; khách vào web thì trình duyệt tự sinh một mã khách (header X-Guest),
-    mỗi mã có dữ liệu tổng hợp riêng. Chi phí AI vẫn bị chặn bởi LLM_DAILY_GLOBAL."""
+def current_user(request: Request, authorization: str = Header("", max_length=512)) -> str:
+    """Đăng nhập bằng cookie (cùng tên miền) hoặc mã ký số "Bearer ..." (web Amplify gọi khác tên miền,
+    cookie hay bị trình duyệt chặn). Chỉ tài khoản trong DEMO_ACCOUNTS mới gọi được, nên AI không bị gọi bừa."""
     u = request.session.get("u")
-    if u in config.DEMO_ACCOUNTS:
-        return u
-    if not _GUEST.fullmatch(x_guest):
+    if not u and authorization.startswith("Bearer "):
+        try:
+            u = _TOKENS.loads(authorization[7:], max_age=TOKEN_AGE)
+        except BadSignature:
+            u = None
+    if not u or u not in config.DEMO_ACCOUNTS:
         raise HTTPException(401, "Chưa đăng nhập")
-    with db.connect() as c:
-        seeded = c.execute("SELECT 1 FROM checks WHERE ws=? LIMIT 1", (x_guest,)).fetchone()
-    if not seeded:
-        _seed_guest(x_guest)
-    return x_guest
-
-
-def _seed_guest(ws: str):
-    stale = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(timespec="seconds")
-    with db.connect() as c:  # mỗi khách ~150 dòng: xóa khách bỏ đi quá 1 ngày, và giới hạn số khách để đĩa không đầy
-        for (old,) in c.execute("SELECT ws FROM checks WHERE ws LIKE 'g-%' GROUP BY ws HAVING MAX(created_at)<?",
-                                (stale,)).fetchall():
-            db.wipe_workspace(c, old)
-        n = c.execute("SELECT COUNT(DISTINCT ws) FROM checks WHERE ws LIKE 'g-%'").fetchone()[0]
-    if n >= config.GUEST_MAX:
-        raise HTTPException(503, "Đang có quá nhiều người dùng thử, bạn thử lại sau ít phút")
-    seed.reset_workspace(ws)
+    return u
 
 
 class LoginIn(BaseModel):
@@ -126,7 +114,7 @@ def login(body: LoginIn, request: Request):
     stale = datetime.now(timezone.utc) - timedelta(days=config.RESEED_AFTER_DAYS)
     if last is None or datetime.fromisoformat(last) < stale:  # dữ liệu mẫu cũ thì nạp lại để mốc thời gian còn mới
         seed.reset_workspace(body.username)
-    return {"user": body.username}
+    return {"user": body.username, "token": _TOKENS.dumps(body.username)}
 
 
 @app.post("/api/logout")

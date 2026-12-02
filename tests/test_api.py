@@ -62,37 +62,23 @@ def test_empty_check_rejected(client):
     assert client.post("/api/check", json={"text": "  ", "qr": ""}).status_code == 422
 
 
-def test_guest_wallet_without_login(client):
-    g = {"X-Guest": "g-" + "a" * 32}
+def test_token_login_without_cookie(client):
     tx = {"acct": "6629104837", "amount": 3_000_000, "note": "NAP NV3 MA2207"}
     assert client.post("/api/transfer/scenario", json={"name": "task"}).status_code == 401
-    assert client.post("/api/transfer/scenario", json={"name": "task"}, headers={"X-Guest": "g-bad"}).status_code == 401
-    assert client.post("/api/transfer/scenario", json={"name": "task"}, headers=g).status_code == 200
-    assert client.post("/api/transfer/assess", json=tx, headers=g).json()["stage"] == "ask"
-    r = client.post("/api/transfer/assess", json={**tx, "answer": "task"}, headers=g).json()
+    token = client.post("/api/login", json={"username": "judge1", "password": "pw1"}).json()["token"]
+    client.cookies.clear()  # web Amplify gọi khác tên miền: chỉ có mã, không có cookie
+    h = {"Authorization": "Bearer " + token}
+    assert client.get("/api/campaigns").status_code == 401
+    assert client.get("/api/campaigns", headers={"Authorization": "Bearer " + token[:-2] + "xx"}).status_code == 401
+    assert client.get("/api/me", headers=h).json()["user"] == "judge1"
+    assert client.post("/api/transfer/scenario", json={"name": "task"}, headers=h).status_code == 200
+    assert client.post("/api/transfer/assess", json=tx, headers=h).json()["stage"] == "ask"
+    r = client.post("/api/transfer/assess", json={**tx, "answer": "task"}, headers=h).json()
     assert r["level"] == "red" and r["tiers"]
 
 
-def test_guest_gets_own_seeded_workspace(client, monkeypatch):
-    g = {"X-Guest": "g-" + "b" * 32}
-    assert client.get("/api/campaigns").status_code == 401
-    camps = client.get("/api/campaigns", headers=g).json()
-    assert camps and any(c["status"] == "approved" for c in camps)
-    s = next(x for x in SAMPLES if x["id"] == "cong_an_qr")
-    r = client.post("/api/check", json={"text": s["text"], "qr": s["qr"]}, headers=g).json()
-    assert r["level"] == "red" and r["campaign_id"]
-    assert client.get("/api/cost", headers=g).json()["checks"] >= 1
-    # Khách khác không thấy chiến dịch của khách này.
-    other = {"X-Guest": "g-" + "c" * 32}
-    assert client.get(f"/api/campaigns/{r['campaign_id']}", headers=other).status_code == 404
-    # Đủ số khách thì khách mới bị từ chối, khách cũ vẫn dùng được.
-    monkeypatch.setattr("app.config.GUEST_MAX", 1)
-    assert client.get("/api/campaigns", headers={"X-Guest": "g-" + "d" * 32}).status_code == 503
-    assert client.get("/api/campaigns", headers=g).status_code == 200
-
-
 def test_cors_allows_amplify_only(client):
-    pre = {"Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type,x-guest"}
+    pre = {"Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type,authorization"}
     ok = client.options("/api/transfer/assess", headers={**pre, "Origin": "https://main.d1abc2.amplifyapp.com"})
     assert ok.headers.get("access-control-allow-origin") == "https://main.d1abc2.amplifyapp.com"
     bad = client.options("/api/transfer/assess", headers={**pre, "Origin": "https://evil.example.com"})
