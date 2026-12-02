@@ -671,14 +671,6 @@ export default function Demo() {
           Chọn một tình huống rồi thao tác trong ví. Bạn luôn là người quyết
           định bước tiếp theo.
         </p>
-        <p>
-          Đây là bản chạy sẵn. Muốn thử với tin nhắn của bạn, có AI, bảng Hậu
-          trường và chi phí từng lượt:{" "}
-          <a href={APP_URL} target="_blank" rel="noreferrer">
-            Dùng thử bản thật
-          </a>
-          .
-        </p>
       </section>
       <section className="container demo-workspace">
         <Glass className="scenario-tabs">

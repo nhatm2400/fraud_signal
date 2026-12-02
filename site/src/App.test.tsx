@@ -70,14 +70,3 @@ test("home links its two statistics to sources and menu toggles", () => {
     "true",
   );
 });
-test("every page links to the real app", () => {
-  for (const path of ["/", "/demo"]) {
-    const { unmount } = render(<App router="memory" initialPath={path} />);
-    const links = screen.getAllByRole("link", { name: /Dùng thử bản thật/ });
-    expect(links.length).toBeGreaterThanOrEqual(2);
-    links.forEach((a) =>
-      expect(a.getAttribute("href")).toBe("https://fraudsignal.duckdns.org"),
-    );
-    unmount();
-  }
-});

@@ -15,7 +15,6 @@ import Demo from "./pages/Demo";
 import HowItWorks from "./pages/HowItWorks";
 import Privacy from "./pages/Privacy";
 import { MotionLayer } from "./components/MotionLayer";
-import { APP_URL } from "./content/app";
 
 const links = [
   ["/", "Trang chủ"],
@@ -62,9 +61,6 @@ function Layout() {
                   {label}
                 </NavLink>
               ))}
-              <a href={APP_URL} target="_blank" rel="noreferrer">
-                Dùng thử bản thật
-              </a>
             </div>
             <span className="nav-note">
               <span className="live-dot" /> Bảo vệ trước giao dịch
