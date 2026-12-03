@@ -72,3 +72,21 @@ def test_breakdown_by_variant():
     b = breakdown.breakdown([SCAM, LEGIT], res)
     assert b["by_variant"]["base"] == {"n": 1, "caught": 1, "red": 1, "white": 0}
     assert b["legit_by_group"]["otp"] == {"n": 1, "caught": 0, "red": 0, "white": 1}
+
+
+def test_eval_retries_transient_llm_errors(tmp_path, monkeypatch):
+    from app import llm
+    calls = []
+
+    def flaky(m, q=None):
+        calls.append(1)
+        if len(calls) < 3:
+            raise RuntimeError("503 Service Unavailable")
+        return {**llm.offline_extract(m), "engine": "llm", "tokens_in": 0, "tokens_out": 0}
+
+    monkeypatch.setattr(checker.config, "llm_enabled", lambda: True)
+    monkeypatch.setattr(checker, "RETRY_WAITS", (0, 0, 0))
+    monkeypatch.setattr(llm, "llm_extract", flaky)
+    out = checker.run(write_jsonl(tmp_path / "c.jsonl", [LEGIT]), "pipeline")
+    assert len(calls) == 3
+    assert out["metrics"]["Lượt AI lỗi phải dùng luật"].startswith("0/1")
