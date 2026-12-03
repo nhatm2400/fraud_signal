@@ -67,7 +67,7 @@ function Reopen({ e, onClose }: { e: HistoryEntry; onClose: () => void }) {
       </div>
       <p className="hs-quote">“{e.preview}”</p>
       <p className="hs-meta">
-        Giống chiêu: <b>{e.scenario ?? NO_SCENARIO}</b>
+        Giống hình thức: <b>{e.scenario ?? NO_SCENARIO}</b>
       </p>
       <h3 className="qc-h">Bạn nên làm gì</h3>
       <ol className="qc-steps">

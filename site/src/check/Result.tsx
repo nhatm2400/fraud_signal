@@ -128,7 +128,7 @@ export function Result({ r, rate, saved }: { r: CheckResult; rate: number; saved
       </div>
       {r.scenario && (
         <p>
-          Giống chiêu lừa: <b>{r.scenario.name}</b>
+          Giống hình thức lừa đảo: <b>{r.scenario.name}</b>
         </p>
       )}
       <h3 className="qc-h">Vì sao</h3>

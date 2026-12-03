@@ -5,7 +5,7 @@ import { LEVEL_SHORT, whenLabel } from "../history/useHistory";
 import "../ui/ui.css";
 import "./history.css";
 
-export const NO_SCENARIO = "Không giống chiêu nào đã biết";
+export const NO_SCENARIO = "Không giống hình thức lừa đảo nào đã biết";
 export const reopenHref = (id: string, search = "") => {
   const q = new URLSearchParams(search);
   q.set("mo", id);
