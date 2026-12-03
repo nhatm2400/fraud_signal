@@ -175,3 +175,44 @@
     border-top: 1px solid var(--line);
   }
 }
+/* Phần chuyên viên duyệt trong mỗi thẻ */
+.cp-review {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.cp-review summary {
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent);
+}
+.cp-review[open] {
+  display: grid;
+  gap: 10px;
+}
+.cp-review[open] summary {
+  margin-bottom: 4px;
+}
+.cp-review label {
+  font-weight: 500;
+}
+.cp-review textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  resize: vertical;
+}
+.cp-review textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.cp-audit {
+  margin: 0;
+  padding-left: 18px;
+}

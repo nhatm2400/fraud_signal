@@ -3,11 +3,12 @@ import { useSearchParams } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { api } from "../demo/live";
 import { Segmented } from "../ui/Segmented";
+import { Review } from "./Review";
 import { isConfirmed, statusText, timeAgo, visibleFirst, type Camp, type Detail } from "./types";
 import "../ui/ui.css";
 import "./campaigns.css";
 
-type Card = Camp & { warning: string | null; said: string | null };
+type Card = Camp & { warning: string | null; said: string | null; detail: Detail | null };
 
 const TODO = [
   "Không chuyển tiền và không bấm đường dẫn trong tin giống như vậy.",
@@ -21,12 +22,12 @@ async function loadCards(): Promise<Card[]> {
   return Promise.all(
     list.map(async (c) => {
       const d = await api<Detail>(`/api/campaigns/${c.id}`).catch(() => null);
-      return { ...c, warning: d?.warning ?? null, said: d?.timeline[0]?.quote ?? null };
+      return { ...c, warning: d?.warning ?? null, said: d?.timeline[0]?.quote ?? null, detail: d };
     }),
   );
 }
 
-function CampaignCard({ c, focus }: { c: Card; focus: boolean }) {
+function CampaignCard({ c, focus, reload }: { c: Card; focus: boolean; reload: () => void }) {
   return (
     <article className={"cp-card" + (focus ? " is-focus" : "")} id={`cd-${c.id}`} aria-labelledby={`cd-t-${c.id}`}>
       <div className="cp-top">
@@ -63,6 +64,7 @@ function CampaignCard({ c, focus }: { c: Card; focus: boolean }) {
           ))}
         </ul>
       </div>
+      {c.detail && <Review key={c.detail.status} d={c.detail} accounts={c.accounts} onChanged={reload} />}
     </article>
   );
 }
@@ -75,9 +77,11 @@ export function CampaignCards() {
   const [cards, setCards] = useState<Card[] | null>(null);
   const [error, setError] = useState("");
 
-  useEffect(() => {
+  const reload = () => {
+    setError("");
     loadCards().then(setCards, (e: Error) => setError(e.message));
-  }, []);
+  };
+  useEffect(reload, []);
   useEffect(() => {
     if (cards && focusId) document.getElementById(`cd-${focusId}`)?.scrollIntoView?.({ block: "start" });
   }, [cards, focusId]);
@@ -124,7 +128,7 @@ export function CampaignCards() {
       {!!cards?.length && (
         <div className={"cp-grid" + (view === "list" ? " is-list" : "")}>
           {cards.map((c) => (
-            <CampaignCard key={c.id} c={c} focus={c.id === focusId} />
+            <CampaignCard key={c.id} c={c} focus={c.id === focusId} reload={reload} />
           ))}
         </div>
       )}
