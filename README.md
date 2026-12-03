@@ -2,8 +2,6 @@
 
 **Dừng một nhịp. Giữ an tâm.** Kiểm tra tin nhắn và mã QR ngay trước khi chuyển tiền, rồi gom các tin giống nhau thành chiến dịch lừa đảo cho đội rủi ro.
 
-Đội **Ctrl + A** · MoMo Tech Contest 2026 · Chủ đề Chống lừa đảo
-
 Hai phía của cùng một hệ thống:
 
 - **Cổng kiểm tra** (người dùng): dùng trước khi chuyển tiền. Hệ thống chỉ ra câu gây sức ép trong tin nhắn, kiểm người nhận trong mã VietQR có khớp với người đang xưng danh không, rồi trả 1 trong 3 mức: Dừng lại, Cẩn thận, Chưa thấy dấu hiệu. Không bao giờ trả lời "an toàn".
