@@ -120,7 +120,7 @@ def _converse(system: str, user: str, max_tokens: int = 900):
         modelId=config.BEDROCK_MODEL_ID,
         system=[{"text": system}],
         messages=[{"role": "user", "content": [{"text": user}]}],
-        inferenceConfig={"maxTokens": max_tokens, "temperature": 0},
+        inferenceConfig={"maxTokens": max_tokens},  # không đặt temperature: một số model (Kimi K3, model có suy luận) từ chối trường này
     )
     text = "".join(b.get("text", "") for b in resp["output"]["message"]["content"])
     usage = resp.get("usage", {})
