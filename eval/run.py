@@ -13,6 +13,7 @@ import hashlib
 import json
 import statistics
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -21,6 +22,9 @@ from app.textutil import fold
 
 KEYWORDS = ["chuyen tien", "chuyen khoan", "otp", "mat khau", "trung thuong", "cong an", "tai khoan", "link",
             "phi", "gap", "dau tu", "vay"]
+
+
+RETRY_WAITS = (10, 20, 40)
 
 
 def keyword_level(text: str) -> str:
@@ -47,16 +51,24 @@ def run(data_path: str, engine: str) -> dict:
             level, res = llm.llm_zero_shot_level(pii.mask(r["text"])[0]), None
             lat.append((datetime.now() - t0).total_seconds() * 1000)
         else:
+            slept = [0.0]
+
             def extract(m, q):
                 if not use_llm:
                     return llm.offline_extract(m)
-                try:
-                    return llm.llm_extract(m, q)
-                except Exception:  # noqa: BLE001
-                    return {**llm.offline_extract(m), "fallback_reason": "llm_error"}
+                # Đo chất lượng, không đo hạn mức nhà cung cấp: lỗi tạm (429, 503, quá tải) thì chờ rồi gọi lại.
+                # Thời gian chờ không tính vào độ trễ. Sản phẩm thật vẫn chỉ gọi một lần rồi dùng luật.
+                for wait in (RETRY_WAITS + (None,)):
+                    try:
+                        return llm.llm_extract(m, q)
+                    except Exception:  # noqa: BLE001
+                        if wait is None:
+                            return {**llm.offline_extract(m), "fallback_reason": "llm_error"}
+                        time.sleep(wait)
+                        slept[0] += wait
             res = analyzer.assess(r["text"], r.get("qr", ""), extract=extract)
             level = res["level"]
-            lat.append(res["latency_ms"])
+            lat.append(res["latency_ms"] - slept[0] * 1000)
             costs.append(res["cost_usd"])
             quotes_total += len(res["signals"]) + res["dropped_quotes"]
             quotes_dropped += res["dropped_quotes"]
