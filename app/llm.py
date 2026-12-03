@@ -4,12 +4,15 @@ LLM chỉ trích tín hiệu, chọn kịch bản, nhận danh tính tự xưng.
 Bộ offline dùng khi chưa cấu hình AI, khi hết hạn mức gọi, hoặc khi LLM lỗi.
 """
 import json
+import logging
 import re
 from bisect import bisect_left
 
 from . import config
 from .catalog import BY_ID, CLAIM_TYPES, SCENARIOS, SIGNALS
 from .textutil import clause_at, deobfuscate, rule_text
+
+log = logging.getLogger("fraudsignal")
 
 # ---------- Bộ offline (cũng là chế độ dự phòng) ----------
 
@@ -85,10 +88,10 @@ def offline_extract(masked: str) -> dict:
 _client = None
 
 
-def _gemini(system: str, user: str, max_tokens: int):
+def _gemini_once(model: str, system: str, user: str, max_tokens: int):
     import httpx
     r = httpx.post(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{config.GEMINI_MODEL}:generateContent",
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
         headers={"x-goog-api-key": config.GEMINI_API_KEY}, timeout=15,
         json={
             "systemInstruction": {"parts": [{"text": system}]},
@@ -104,6 +107,20 @@ def _gemini(system: str, user: str, max_tokens: int):
     u = d.get("usageMetadata", {})
     # Token suy luận cũng tính tiền như token ra.
     return text, u.get("promptTokenCount", 0), u.get("candidatesTokenCount", 0) + u.get("thoughtsTokenCount", 0)
+
+
+def _gemini(system: str, user: str, max_tokens: int):
+    """Model chính quá tải (503, 429, hết giờ) thì thử lần lượt các model trong GEMINI_FALLBACK_MODELS."""
+    import httpx
+    models = [config.GEMINI_MODEL] + config.GEMINI_FALLBACK_MODELS
+    for i, model in enumerate(models):
+        try:
+            return _gemini_once(model, system, user, max_tokens)
+        except (httpx.TimeoutException, httpx.TransportError, httpx.HTTPStatusError) as e:
+            busy = not isinstance(e, httpx.HTTPStatusError) or e.response.status_code in (429, 500, 502, 503, 504)
+            if not busy or i == len(models) - 1:
+                raise
+            log.warning("Gemini %s lỗi (%s), thử %s", model, type(e).__name__, models[i + 1])
 
 
 def _converse(system: str, user: str, max_tokens: int = 900):

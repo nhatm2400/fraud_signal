@@ -43,6 +43,8 @@ LLM_PROVIDER = _env("LLM_PROVIDER", "offline")  # offline | gemini | bedrock
 GEMINI_API_KEY = _env("GEMINI_API_KEY", "")
 GEMINI_MODEL = _env("GEMINI_MODEL", "gemini-3.1-flash-lite")
 GEMINI_THINKING = _env("GEMINI_THINKING", "minimal")
+# Model dự phòng, cách nhau dấu phẩy, thử theo thứ tự khi model chính quá tải. Chỉ dùng model Gemini 3 (nhận thinkingLevel).
+GEMINI_FALLBACK_MODELS = [m.strip() for m in _env("GEMINI_FALLBACK_MODELS", "").split(",") if m.strip()]
 BEDROCK_MODEL_ID = _env("BEDROCK_MODEL_ID", "")
 AWS_REGION = _env("AWS_REGION", "ap-southeast-1")
 LLM_DAILY_PER_ACCOUNT = int(_env("LLM_DAILY_PER_ACCOUNT", "150"))
