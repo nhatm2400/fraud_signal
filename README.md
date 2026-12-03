@@ -22,7 +22,7 @@ Các trang: Demo ví (`/demo`), Kiểm tra tin (`/kiem-tra`), Chiến dịch (`/
 | Giao diện | React 19, TypeScript, Vite, React Router; build tĩnh lên AWS Amplify Hosting |
 | API | Python 3.12, FastAPI, Uvicorn |
 | Lưu trữ | SQLite (chế độ WAL) trên ổ đĩa máy chủ |
-| AI | Google Gemini (`gemini-3.1-flash-lite`) qua Google AI Studio; nhánh Amazon Bedrock dự phòng |
+| AI | Google Gemini (`gemini-3.5-flash-lite`, tự chuyển sang model dự phòng khi quá tải) qua Google AI Studio; nhánh Amazon Bedrock dự phòng |
 | Hạ tầng | Docker Compose trên AWS Lightsail (Singapore), Caddy tự cấp HTTPS, tên miền DuckDNS |
 
 Kiến trúc: trình duyệt tải web từ Amplify, gọi API `/api/*` trên Lightsail. Trang dự phòng DuckDNS phục vụ cả web lẫn API từ cùng máy chủ, nên vẫn dùng được nếu Amplify gặp sự cố.
@@ -65,7 +65,7 @@ Dữ liệu mẫu trên bàn chiến dịch tự nạp khi đăng nhập lần �
 Mặc định `LLM_PROVIDER=offline`: chỉ dùng bộ luật, không gọi AI, không tốn tiền. Giao diện ghi rõ "Bộ luật dự phòng, không dùng AI".
 
 ## Bật AI
-
+Khi model chính quá tải (lỗi 503, 429, hết giờ), hệ thống thử lần lượt các model trong `GEMINI_FALLBACK_MODELS` (cách nhau dấu phẩy) trước khi dùng bộ luật.
 Trong `.env` đặt `LLM_PROVIDER=gemini`, `GEMINI_API_KEY=<key>`, và giá `PRICE_IN_PER_1K`, `PRICE_OUT_PER_1K` để trang Độ chính xác tính được chi phí. Đổi model bằng `GEMINI_MODEL`. Nhánh Amazon Bedrock: `LLM_PROVIDER=bedrock`, `BEDROCK_MODEL_ID`, `AWS_REGION`.
 
 - Hệ thống chỉ gửi cho AI bản tin đã che số điện thoại, số tài khoản, email.
